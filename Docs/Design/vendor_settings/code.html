@@ -1,0 +1,615 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings · Vendor Settings — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden flex items-center justify-between bg-deep-forest text-on-deep-forest px-gutter-md py-gutter-sm border-b-2 border-deep-forest">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface text-deep-forest">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded border border-on-deep-forest text-on-deep-forest">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-60 shrink-0 bg-deep-forest text-on-deep-forest min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <a href="#overview" class="hidden lg:flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+        </a>
+
+        <nav aria-label="Vendor navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#deliveries" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Deliveries</span>
+          </a>
+          <a href="#verification-history" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Verification History</span>
+          </a>
+          <a href="#settings" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-nigerian-gold text-on-nigerian-gold">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Adire-inspired Geometric Footer Motif -->
+      <div class="hidden lg:block px-gutter-md pb-gutter-lg pt-gutter-md overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 200 72" class="w-full h-auto opacity-85" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#168568" stroke-width="1.5">
+            <polygon points="24,8 44,28 24,48 4,28"></polygon>
+            <polygon points="74,8 94,28 74,48 54,28"></polygon>
+            <polygon points="124,8 144,28 124,48 104,28"></polygon>
+            <polygon points="174,8 194,28 174,48 154,28"></polygon>
+          </g>
+          <g stroke="#D9A441" stroke-width="1.5">
+            <polygon points="24,18 34,28 24,38 14,28"></polygon>
+            <polygon points="74,18 84,28 74,38 64,28"></polygon>
+            <polygon points="124,18 134,28 124,38 114,28"></polygon>
+            <polygon points="174,18 184,28 174,38 164,28"></polygon>
+          </g>
+          <g fill="#C87553">
+            <circle cx="49" cy="28" r="2.5"></circle>
+            <circle cx="99" cy="28" r="2.5"></circle>
+            <circle cx="149" cy="28" r="2.5"></circle>
+            <circle cx="49" cy="58" r="2.5"></circle>
+            <circle cx="99" cy="58" r="2.5"></circle>
+            <circle cx="149" cy="58" r="2.5"></circle>
+          </g>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Adire-inspired Segmented Accent Stripe -->
+      <div class="px-gutter-md lg:px-page-margin pt-gutter-md">
+        <div class="h-2 w-full rounded-full overflow-hidden grid grid-cols-12" aria-hidden="true">
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+        </div>
+      </div>
+
+      <!-- Top Utility Bar -->
+      <header class="px-gutter-md lg:px-page-margin pt-gutter-md pb-gutter-xs flex items-center justify-end gap-gutter-sm">
+        <span class="inline-flex items-center bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Demo data</span>
+        </span>
+        <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+          <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+        </button>
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-muted-sage text-on-muted-sage border-2 border-deep-forest">
+          <span data-design-text-token="label-md" class="font-label text-label-md">V</span>
+        </span>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-gutter-md lg:px-page-margin pb-section pt-gutter-xs flex flex-col gap-gutter-lg max-w-7xl w-full">
+
+        <!-- Page Heading & State Preview Bar -->
+        <section class="flex flex-col md:flex-row md:items-end md:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-deep-forest">
+              Settings
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text max-w-prose text-pretty">
+              Manage your business profile, language preferences, verification notifications, and account security.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs shrink-0" role="group" aria-label="Preview settings state">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text mr-gutter-xs">State:</span>
+            <button type="button" data-settings-state="default" class="settings-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md">Default</button>
+            <button type="button" data-settings-state="unsaved" class="settings-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Unsaved</button>
+            <button type="button" data-settings-state="saving" class="settings-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Saving</button>
+            <button type="button" data-settings-state="saved" class="settings-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Saved</button>
+            <button type="button" data-settings-state="error" class="settings-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Error</button>
+          </div>
+        </section>
+
+        <!-- Status Banners (Unsaved Changes / Saved / Error) -->
+        <div id="banner-unsaved" hidden role="status" class="bg-gold-soft text-on-gold-soft border-2 border-deep-forest rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">warning</span>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-gold-soft">
+              You have unsaved changes to your vendor settings.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" id="discard-top-btn" class="bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">Discard</button>
+            <button type="button" id="save-top-btn" class="bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">Save Changes</button>
+          </div>
+        </div>
+
+        <div id="banner-saved" hidden role="status" class="bg-muted-sage text-on-muted-sage border-2 border-emerald rounded-md p-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+            Your vendor settings have been saved.
+          </p>
+        </div>
+
+        <div id="banner-error" hidden role="alert" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-md p-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-terracotta-soft">
+            Couldn’t save your settings. Please check the highlighted fields and try again.
+          </p>
+        </div>
+
+        <!-- 12-Column Responsive Settings Grid -->
+        <form id="settings-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start" novalidate>
+
+          <!-- LEFT COLUMN (7 cols): Business Profile, Language, Notifications -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- 1. Business Profile -->
+            <section aria-labelledby="business-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="business-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                  Business Profile
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                  Shown to customers on verification links so they know who is delivering their order.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="business-name" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Business name</label>
+                  <input id="business-name" type="text" value="Lagos Craft Kitchen" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                  <p id="err-business-name" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                    Business name is required.
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="contact-person" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Contact person</label>
+                  <input id="contact-person" type="text" value="Adesuwa Okafor" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="business-phone" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Support phone number</label>
+                  <input id="business-phone" type="tel" value="0803 412 8890" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald">
+                  <p id="err-business-phone" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                    Enter a valid Nigerian phone number.
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="dispatch-city" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Primary city / state</label>
+                  <input id="dispatch-city" type="text" value="Ilorin, Kwara State" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Language Preferences -->
+            <section aria-labelledby="language-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="language-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                  Language Preferences
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                  Choose your dashboard language and the default language for new customer verification calls.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="vendor-lang" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Vendor interface language</label>
+                  <select id="vendor-lang" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-deep-forest border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                    <option value="en" selected>English</option>
+                    <option value="yo">Yorùbá</option>
+                    <option value="pcm">Nigerian Pidgin</option>
+                    <option value="ha">Hausa</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="customer-default-lang" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Default customer language</label>
+                  <select id="customer-default-lang" class="tracked-input w-full px-gutter-md py-gutter-sm bg-warm-ivory text-deep-forest border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                    <option value="en" selected>English</option>
+                    <option value="yo">Yorùbá</option>
+                    <option value="pcm">Nigerian Pidgin</option>
+                    <option value="ha">Hausa</option>
+                  </select>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                    Customers can still switch languages during verification.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Notification Preferences -->
+            <section aria-labelledby="notifications-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="notifications-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                  Notification Preferences
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                  Realtime alerts for location verification events.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+                <label class="flex items-start justify-between gap-gutter-md cursor-pointer">
+                  <div>
+                    <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Location confirmed by customer</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Notify me when a customer confirms their delivery pin.</p>
+                  </div>
+                  <input type="checkbox" checked class="tracked-input mt-1 w-5 h-5 rounded border-2 border-deep-forest text-emerald focus:ring-emerald shrink-0">
+                </label>
+
+                <label class="flex items-start justify-between gap-gutter-md cursor-pointer pt-gutter-sm border-t border-outline-variant">
+                  <div>
+                    <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Verification needs review or failed</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Notify me when an AI call drops or needs manual follow-up.</p>
+                  </div>
+                  <input type="checkbox" checked class="tracked-input mt-1 w-5 h-5 rounded border-2 border-deep-forest text-emerald focus:ring-emerald shrink-0">
+                </label>
+              </div>
+            </section>
+
+            <!-- Save & Cancel Actions -->
+            <div class="flex flex-wrap items-center justify-end gap-gutter-sm">
+              <button type="button" id="cancel-settings-btn" class="bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow-gold font-label text-label-lg hover:bg-soft-sand">
+                Cancel
+              </button>
+              <button type="submit" id="save-settings-btn" class="inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow font-label text-label-lg hover:bg-deep-forest disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="save-spinner" hidden class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">progress_activity</span>
+                <span id="save-btn-label">Save Changes</span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN (5 cols): Account Info, Security, Account Management -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+            <!-- 4. Account Information -->
+            <section aria-labelledby="account-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 id="account-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                  Account Information
+                </h2>
+                <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-md py-gutter-xs rounded-full font-label text-label-md">
+                  Vendor
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Account Email</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-deep-forest">orders@lagoscraftkitchen.ng</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Account Status</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-emerald">Active · Verified Vendor</p>
+                </div>
+              </div>
+
+              <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-sm wami-btn-shadow-gold font-label text-label-lg hover:bg-soft-sand">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+                <span>Sign Out</span>
+              </button>
+            </section>
+
+            <!-- 5. Security & Password Management -->
+            <section aria-labelledby="security-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="security-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                  Security &amp; Password
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                  Update your password to keep your vendor account secure.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="current-pw" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Current password</label>
+                  <div class="relative">
+                    <input id="current-pw" type="password" placeholder="Enter current password" class="w-full pl-gutter-md pr-11 py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                    <button type="button" data-target="current-pw" aria-label="Show current password" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-deep-forest hover:bg-soft-sand">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="new-pw" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">New password</label>
+                  <div class="relative">
+                    <input id="new-pw" type="password" placeholder="At least 8 characters" class="w-full pl-gutter-md pr-11 py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                    <button type="button" data-target="new-pw" aria-label="Show new password" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-deep-forest hover:bg-soft-sand">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="w-full inline-flex items-center justify-center bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-sm wami-btn-shadow-gold font-label text-label-lg hover:bg-soft-sand">
+                Update Password
+              </button>
+            </section>
+
+            <!-- 6. Account Management (Sensitive Action with Confirmation) -->
+            <section aria-labelledby="danger-heading" class="bg-warm-ivory border-2 border-dashed border-deep-forest rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="danger-heading" data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">
+                  Account Management
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text text-pretty">
+                  Deactivating your account pauses new delivery verifications while preserving past records.
+                </p>
+              </div>
+
+              <button type="button" id="open-deactivate-btn" class="w-full inline-flex items-center justify-center bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-terracotta-tint">
+                Deactivate Vendor Account
+              </button>
+
+              <!-- Sensitive Action Confirmation Box -->
+              <div id="deactivate-confirm-box" hidden role="alertdialog" aria-labelledby="confirm-deactivate-title" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <p id="confirm-deactivate-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-terracotta-soft">
+                  Confirm account deactivation?
+                </p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft text-pretty">
+                  Active verification links for Lagos Craft Kitchen will stop accepting new confirmations.
+                </p>
+                <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+                  <button type="button" id="cancel-deactivate-btn" class="flex-1 bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">
+                    Cancel
+                  </button>
+                  <button type="button" id="confirm-deactivate-btn" class="flex-1 bg-deep-forest text-on-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">
+                    Yes, Deactivate
+                  </button>
+                </div>
+              </div>
+            </section>
+
+          </div>
+
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+          sidebar.classList.toggle('flex-col');
+          menuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(btn.getAttribute('data-target'));
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (!target || !icon) return;
+          const isPw = target.type === 'password';
+          target.type = isPw ? 'text' : 'password';
+          icon.textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      });
+
+      const bannerUnsaved = document.getElementById('banner-unsaved');
+      const bannerSaved = document.getElementById('banner-saved');
+      const bannerError = document.getElementById('banner-error');
+      const errName = document.getElementById('err-business-name');
+      const errPhone = document.getElementById('err-business-phone');
+      const saveBtn = document.getElementById('save-settings-btn');
+      const saveSpinner = document.getElementById('save-spinner');
+      const saveLabel = document.getElementById('save-btn-label');
+      const stateBtns = document.querySelectorAll('.settings-state-btn');
+
+      function setSettingsState(state) {
+        bannerUnsaved.hidden = state !== 'unsaved';
+        bannerSaved.hidden = state !== 'saved';
+        bannerError.hidden = state !== 'error';
+        errName.hidden = state !== 'error';
+        errPhone.hidden = state !== 'error';
+
+        saveBtn.disabled = state === 'saving';
+        saveSpinner.hidden = state !== 'saving';
+        saveLabel.textContent = state === 'saving' ? 'Saving...' : 'Save Changes';
+
+        stateBtns.forEach(function (btn) {
+          const active = btn.getAttribute('data-settings-state') === state;
+          btn.className = active
+            ? 'settings-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md'
+            : 'settings-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft';
+        });
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSettingsState(btn.getAttribute('data-settings-state'));
+        });
+      });
+
+      document.querySelectorAll('.tracked-input').forEach(function (el) {
+        el.addEventListener('input', function () { setSettingsState('unsaved'); });
+        el.addEventListener('change', function () { setSettingsState('unsaved'); });
+      });
+
+      const settingsForm = document.getElementById('settings-form');
+      function handleSave(e) {
+        if (e) e.preventDefault();
+        const bName = document.getElementById('business-name').value.trim();
+        const bPhone = document.getElementById('business-phone').value.trim();
+        if (!bName || !bPhone) {
+          setSettingsState('error');
+        } else {
+          setSettingsState('saving');
+          setTimeout(function () { setSettingsState('saved'); }, 600);
+        }
+      }
+
+      if (settingsForm) settingsForm.addEventListener('submit', handleSave);
+      document.getElementById('save-top-btn').addEventListener('click', handleSave);
+      document.getElementById('discard-top-btn').addEventListener('click', function () { setSettingsState('default'); });
+      document.getElementById('cancel-settings-btn').addEventListener('click', function () { setSettingsState('default'); });
+
+      const openDeactivate = document.getElementById('open-deactivate-btn');
+      const confirmBox = document.getElementById('deactivate-confirm-box');
+      const cancelDeactivate = document.getElementById('cancel-deactivate-btn');
+      if (openDeactivate && confirmBox && cancelDeactivate) {
+        openDeactivate.addEventListener('click', function () { confirmBox.hidden = false; });
+        cancelDeactivate.addEventListener('click', function () { confirmBox.hidden = true; });
+      }
+    })();
+  </script>
+
+
+</body></html>

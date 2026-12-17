@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · Authentication — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 4px 5px 0px #123C32; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Adire-inspired Segmented Accent Stripe -->
+    <div class="w-full">
+      <div class="h-2 w-full grid grid-cols-12" aria-hidden="true">
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+      </div>
+
+      <!-- Header (Consistent with Landing Page & Customer Flows) -->
+      <header class="max-w-6xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#landing" class="inline-flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-deep-forest text-on-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">Wámi AI</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+            <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <!-- Centered Authentication Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center px-gutter-md py-gutter-lg gap-gutter-md">
+
+      <!-- State Preview Bar (Sign In / Error / Loading / Success / Forgot Password) -->
+      <div class="flex flex-wrap items-center justify-center gap-gutter-xs max-w-md w-full" role="group" aria-label="Preview authentication state">
+        <button type="button" data-auth-state="default" class="auth-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md">Sign In</button>
+        <button type="button" data-auth-state="error" class="auth-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Error</button>
+        <button type="button" data-auth-state="loading" class="auth-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Loading</button>
+        <button type="button" data-auth-state="success" class="auth-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Success</button>
+        <button type="button" data-auth-state="forgot" class="auth-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Forgot Password</button>
+      </div>
+
+      <!-- Auth Card -->
+      <section aria-labelledby="auth-heading" class="w-full max-w-md bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg sm:p-gutter-xl wami-card-shadow flex flex-col gap-gutter-lg">
+        <!-- SIGN IN VIEW -->
+        <div id="view-signin" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center self-start bg-nigerian-gold text-on-nigerian-gold rounded-full px-gutter-md py-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">Vendor Portal</span>
+            </span>
+            <h1 id="auth-heading" data-design-text-token="headline-lg" class="font-headline text-headline-md sm:text-headline-lg text-deep-forest">
+              Welcome back
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+              Sign in to manage deliveries and track customer location verification.
+            </p>
+          </div>
+
+          <!-- Form-level Error Alert (hidden by default) -->
+          <div id="signin-error-banner" hidden role="alert" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft text-pretty">
+              We couldn’t sign you in. Please check your email and password and try again.
+            </p>
+          </div>
+
+          <!-- Success State Banner (hidden by default) -->
+          <div id="signin-success-banner" hidden role="status" class="bg-muted-sage text-on-muted-sage border-2 border-emerald rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">
+                Signed in successfully
+              </p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-muted-sage">
+                Redirecting you to your Vendor Dashboard...
+              </p>
+            </div>
+          </div>
+
+          <form id="signin-form" class="flex flex-col gap-gutter-md" novalidate>
+            <!-- Email Input -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="email" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Email address
+              </label>
+              <input id="email" name="email" type="email" autocomplete="email" value="orders@lagoscraftkitchen.ng" placeholder="name@business.ng" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              <p id="email-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter a valid business email address.
+              </p>
+            </div>
+
+            <!-- Password Input with Visibility Toggle -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <label for="password" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                  Password
+                </label>
+                <button type="button" id="goto-forgot-btn" class="text-deep-forest hover:text-emerald underline font-label text-label-sm">
+                  Forgot password?
+                </button>
+              </div>
+              <div class="relative">
+                <input id="password" name="password" type="password" autocomplete="current-password" value="••••••••••••" placeholder="Enter your password" class="w-full pl-gutter-md pr-12 py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+                <button type="button" id="toggle-password-btn" aria-label="Show password" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded text-deep-forest hover:bg-soft-sand">
+                  <span id="toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p id="password-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter your password to continue.
+              </p>
+            </div>
+
+            <!-- Primary Sign In Button -->
+            <button id="signin-submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest disabled:opacity-60 disabled:cursor-not-allowed">
+              <span id="signin-spinner" hidden class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">progress_activity</span>
+              <span id="signin-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">Sign In</span>
+            </button>
+          </form>
+
+          <!-- Registration Link -->
+          <div class="pt-gutter-sm border-t border-outline-variant text-center">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+              New to Wámi AI?
+              <a href="#register" class="font-label text-label-md text-deep-forest hover:text-emerald underline">
+                Create a vendor account
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <!-- FORGOT PASSWORD VIEW (hidden by default) -->
+        <div id="view-forgot" hidden class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" id="back-to-signin-btn" class="inline-flex items-center gap-gutter-xs self-start text-deep-forest hover:text-emerald font-label text-label-md mb-gutter-xs">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_back</span>
+              <span>Back to sign in</span>
+            </button>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-forest">
+              Reset your password
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+              Enter your vendor email address and we’ll send instructions to reset your password.
+            </p>
+          </div>
+
+          <div id="forgot-sent-banner" hidden role="status" class="bg-muted-sage text-on-muted-sage border-2 border-emerald rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-muted-sage text-pretty">
+              If an account exists for that email, a reset link has been sent.
+            </p>
+          </div>
+
+          <form id="forgot-form" class="flex flex-col gap-gutter-md" novalidate>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reset-email" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Email address
+              </label>
+              <input id="reset-email" name="reset-email" type="email" placeholder="name@business.ng" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Send Reset Link</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Subtle Adire-inspired Footer (Consistent with Landing Page) -->
+    <footer class="w-full pb-gutter-md">
+      <div class="max-w-6xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-sm">
+        <div class="w-full overflow-hidden opacity-75" aria-hidden="true">
+          <svg viewBox="0 0 1200 20" class="w-full h-4" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 10 L15 2 L30 10 L15 18 Z M30 10 L45 2 L60 10 L45 18 Z M60 10 L75 2 L90 10 L75 18 Z M90 10 L105 2 L120 10 L105 18 Z M120 10 L135 2 L150 10 L135 18 Z M150 10 L165 2 L180 10 L165 18 Z M180 10 L195 2 L210 10 L195 18 Z M210 10 L225 2 L240 10 L225 18 Z M240 10 L255 2 L270 10 L255 18 Z M270 10 L285 2 L300 10 L285 18 Z M300 10 L315 2 L330 10 L315 18 Z M330 10 L345 2 L360 10 L345 18 Z M360 10 L375 2 L390 10 L375 18 Z M390 10 L405 2 L420 10 L405 18 Z M420 10 L435 2 L450 10 L435 18 Z M450 10 L465 2 L480 10 L465 18 Z M480 10 L495 2 L510 10 L495 18 Z M510 10 L525 2 L540 10 L525 18 Z M540 10 L555 2 L570 10 L555 18 Z M570 10 L585 2 L600 10 L585 18 Z M600 10 L615 2 L630 10 L615 18 Z M630 10 L645 2 L660 10 L645 18 Z M660 10 L675 2 L690 10 L675 18 Z M690 10 L705 2 L720 10 L705 18 Z M720 10 L735 2 L750 10 L735 18 Z M750 10 L765 2 L780 10 L765 18 Z M780 10 L795 2 L810 10 L795 18 Z M810 10 L825 2 L840 10 L825 18 Z M840 10 L855 2 L870 10 L855 18 Z M870 10 L885 2 L900 10 L885 18 Z M900 10 L915 2 L930 10 L915 18 Z M930 10 L945 2 L960 10 L945 18 Z M960 10 L975 2 L990 10 L975 18 Z M990 10 L1005 2 L1020 10 L1005 18 Z M1020 10 L1035 2 L1050 10 L1035 18 Z M1050 10 L1065 2 L1080 10 L1065 18 Z M1080 10 L1095 2 L1110 10 L1095 18 Z M1110 10 L1125 2 L1140 10 L1125 18 Z M1140 10 L1155 2 L1170 10 L1155 18 Z M1170 10 L1185 2 L1200 10 L1185 18 Z" stroke="#D9A441" stroke-width="1.5"></path>
+          </svg>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm text-muted-text">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Wámi AI</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Every location has a way. Wámi finds it.</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">© 2026 Wámi AI</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-password-btn');
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+
+      if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+          toggleBtn.setAttribute('aria-pressed', String(isPassword));
+        });
+      }
+
+      const viewSignin = document.getElementById('view-signin');
+      const viewForgot = document.getElementById('view-forgot');
+      const errorBanner = document.getElementById('signin-error-banner');
+      const successBanner = document.getElementById('signin-success-banner');
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      const submitBtn = document.getElementById('signin-submit-btn');
+      const spinner = document.getElementById('signin-spinner');
+      const btnLabel = document.getElementById('signin-btn-label');
+      const stateButtons = document.querySelectorAll('.auth-state-btn');
+
+      function setAuthState(state) {
+        viewSignin.hidden = state === 'forgot';
+        viewForgot.hidden = state !== 'forgot';
+
+        errorBanner.hidden = state !== 'error';
+        emailError.hidden = state !== 'error';
+        passwordError.hidden = state !== 'error';
+        successBanner.hidden = state !== 'success';
+
+        submitBtn.disabled = state === 'loading' || state === 'success';
+        spinner.hidden = state !== 'loading';
+        btnLabel.textContent = state === 'loading' ? 'Signing in...' : 'Sign In';
+
+        stateButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-auth-state') === state;
+          btn.className = active
+            ? 'auth-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md'
+            : 'auth-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft';
+        });
+      }
+
+      stateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAuthState(btn.getAttribute('data-auth-state'));
+        });
+      });
+
+      const gotoForgot = document.getElementById('goto-forgot-btn');
+      const backToSignin = document.getElementById('back-to-signin-btn');
+      if (gotoForgot) gotoForgot.addEventListener('click', function () { setAuthState('forgot'); });
+      if (backToSignin) backToSignin.addEventListener('click', function () { setAuthState('default'); });
+
+      const signinForm = document.getElementById('signin-form');
+      if (signinForm) {
+        signinForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const emailVal = document.getElementById('email').value.trim();
+          const passVal = document.getElementById('password').value.trim();
+          if (!emailVal || !emailVal.includes('@') || !passVal) {
+            setAuthState('error');
+          } else {
+            setAuthState('loading');
+            setTimeout(function () { setAuthState('success'); }, 700);
+          }
+        });
+      }
+
+      const forgotForm = document.getElementById('forgot-form');
+      const forgotSent = document.getElementById('forgot-sent-banner');
+      if (forgotForm && forgotSent) {
+        forgotForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          forgotSent.hidden = false;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

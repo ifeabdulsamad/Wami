@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WAMI-001 · Vendor Delivery Detail — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-card-shadow-emerald { box-shadow: 4px 4px 0px #168568; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden flex items-center justify-between bg-deep-forest text-on-deep-forest px-gutter-md py-gutter-sm border-b-2 border-deep-forest">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface text-deep-forest">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded border border-on-deep-forest text-on-deep-forest">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Navigation Sidebar (Desktop persistent, Mobile collapsible) -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-60 shrink-0 bg-deep-forest text-on-deep-forest min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <a href="#overview" class="hidden lg:flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Vendor navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#deliveries" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-nigerian-gold text-on-nigerian-gold">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Deliveries</span>
+          </a>
+          <a href="#verification-history" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Verification History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Subtle Adire-inspired Geometric Footer Motif -->
+      <div class="hidden lg:block px-gutter-md pb-gutter-lg pt-gutter-md overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 200 72" class="w-full h-auto opacity-85" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#168568" stroke-width="1.5">
+            <polygon points="24,8 44,28 24,48 4,28"></polygon>
+            <polygon points="74,8 94,28 74,48 54,28"></polygon>
+            <polygon points="124,8 144,28 124,48 104,28"></polygon>
+            <polygon points="174,8 194,28 174,48 154,28"></polygon>
+          </g>
+          <g stroke="#D9A441" stroke-width="1.5">
+            <polygon points="24,18 34,28 24,38 14,28"></polygon>
+            <polygon points="74,18 84,28 74,38 64,28"></polygon>
+            <polygon points="124,18 134,28 124,38 114,28"></polygon>
+            <polygon points="174,18 184,28 174,38 164,28"></polygon>
+          </g>
+          <g fill="#C87553">
+            <circle cx="49" cy="28" r="2.5"></circle>
+            <circle cx="99" cy="28" r="2.5"></circle>
+            <circle cx="149" cy="28" r="2.5"></circle>
+            <circle cx="49" cy="58" r="2.5"></circle>
+            <circle cx="99" cy="58" r="2.5"></circle>
+            <circle cx="149" cy="58" r="2.5"></circle>
+          </g>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Adire-inspired Segmented Accent Stripe -->
+      <div class="px-gutter-md lg:px-page-margin pt-gutter-md">
+        <div class="h-2 w-full rounded-full overflow-hidden grid grid-cols-12" aria-hidden="true">
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+        </div>
+      </div>
+
+      <!-- Contextual Top Header -->
+      <header class="px-gutter-md lg:px-page-margin pt-gutter-md pb-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#deliveries" class="inline-flex items-center gap-gutter-xs text-deep-forest hover:text-emerald transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to Deliveries</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Demo data</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+            <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+          </button>
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-muted-sage text-on-muted-sage border-2 border-deep-forest">
+            <span data-design-text-token="label-md" class="font-label text-label-md">V</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-gutter-md lg:px-page-margin pb-section pt-gutter-sm flex flex-col gap-gutter-lg max-w-7xl w-full">
+
+        <!-- Delivery Identity & Primary Actions -->
+        <section class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-deep-forest tabular-nums">
+                WAMI-001
+              </h1>
+              <!-- COMPONENT: badge-confirmed -->
+              <span data-component-id="badge-confirmed" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-muted-sage text-on-muted-sage px-gutter-md py-gutter-xs rounded-full">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Confirmed by customer</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+              Customer: <strong class="text-on-surface">Funmi Ojo</strong> · Order <span class="font-mono text-mono-sm tabular-nums">ORD-8821</span> · Created 2 days ago · Language: Yoruba &amp; English
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-sm wami-btn-shadow-gold transition-transform duration-state-change hover:bg-soft-sand">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Re-run AI Call</span>
+            </button>
+
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">two_wheeler</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Assign Rider</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Verification Progress Stepper -->
+        <section aria-label="Verification progress" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow">
+          <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider text-muted-text">Verification Progress</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-emerald tabular-nums">Step 4 of 4 · Complete</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm bg-muted-sage text-on-muted-sage rounded px-gutter-md py-gutter-sm">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald text-on-emerald shrink-0">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+              </span>
+              <div class="min-w-0">
+                <p data-design-text-token="label-md" class="font-label text-label-md">Call Answered</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">14:02 · 01:42</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm bg-muted-sage text-on-muted-sage rounded px-gutter-md py-gutter-sm">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald text-on-emerald shrink-0">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+              </span>
+              <div class="min-w-0">
+                <p data-design-text-token="label-md" class="font-label text-label-md">Landmarks Extracted</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">4 entities found</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm bg-muted-sage text-on-muted-sage rounded px-gutter-md py-gutter-sm">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald text-on-emerald shrink-0">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+              </span>
+              <div class="min-w-0">
+                <p data-design-text-token="label-md" class="font-label text-label-md">Candidates Matched</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">2 places in Tanke</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm bg-muted-sage text-on-muted-sage border-2 border-emerald rounded px-gutter-md py-gutter-sm">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald text-on-emerald shrink-0">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span>
+              </span>
+              <div class="min-w-0">
+                <p data-design-text-token="label-md" class="font-label text-label-md">Customer Confirmed</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Pin A selected</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two-Column Operational Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- LEFT COLUMN (7 cols): Call Status, Transcript, Extracted Landmarks -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- Call Status Card -->
+            <section aria-labelledby="call-status-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-muted-sage text-on-muted-sage">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+                  </span>
+                  <div>
+                    <h2 id="call-status-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                      AI Verification Call Status
+                    </h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                      Outbound voice call with web confirmation link
+                    </p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-gutter-xs bg-muted-sage text-on-muted-sage rounded-full px-gutter-md py-gutter-xs">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Call Completed</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Customer Phone</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">0803 412 8890</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Duration</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">01m 42s</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Detected Language</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Yoruba / English</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Fallback Used</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Web Map Link</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Conversation Transcript Card -->
+            <section aria-labelledby="transcript-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 id="transcript-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                    Conversation Transcript
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                    Recorded clarification exchange between Wámi AI and Funmi Ojo
+                  </p>
+                </div>
+                <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">5 turns</span>
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <!-- Turn 1: AI -->
+                <div class="flex flex-col items-start gap-gutter-xs max-w-prose">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">Wámi AI · 14:02:08</span>
+                  <div class="bg-muted-sage text-on-muted-sage rounded-lg rounded-tl-sm px-gutter-md py-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Hello! We’re helping confirm your delivery location so your rider can find you easily. Please describe where you would like your delivery to reach.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Turn 2: Customer -->
+                <div class="flex flex-col items-end gap-gutter-xs self-end max-w-prose">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">Funmi Ojo · 14:02:26</span>
+                  <div class="bg-surface text-on-surface border-2 border-deep-forest rounded-lg rounded-tr-sm px-gutter-md py-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      I’m around the big mosque after the filling station, close to the yellow building.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Turn 3: AI Clarification -->
+                <div class="flex flex-col items-start gap-gutter-xs max-w-prose">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">Wámi AI · 14:02:34</span>
+                  <div class="bg-muted-sage text-on-muted-sage rounded-lg rounded-tl-sm px-gutter-md py-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Thank you. Can you tell me the name of the area or the nearest main road?
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Turn 4: Customer -->
+                <div class="flex flex-col items-end gap-gutter-xs self-end max-w-prose">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">Funmi Ojo · 14:02:51</span>
+                  <div class="bg-surface text-on-surface border-2 border-deep-forest rounded-lg rounded-tr-sm px-gutter-md py-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Tanke, along Offa Garage junction. Look for the yellow gate beside the pharmacy.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Turn 5: AI Confirmation Sent -->
+                <div class="flex flex-col items-start gap-gutter-xs max-w-prose">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">Wámi AI · 14:03:40</span>
+                  <div class="bg-muted-sage text-on-muted-sage rounded-lg rounded-tl-sm px-gutter-md py-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      E ṣe gan-an! I found 2 possible places near Tanke. I’ve sent a map link to your phone so you can confirm the exact spot.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Extracted Landmarks Card -->
+            <section aria-labelledby="landmarks-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 id="landmarks-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                    Extracted Landmarks &amp; Context
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                    Structured entities identified by Wámi AI from the customer’s description
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- COMPONENT: chip-area -->
+                <span data-component-id="chip-area" data-component-type="chip" data-component-variant="suggestion" class="inline-flex items-center gap-gutter-xs bg-muted-sage text-on-muted-sage border border-emerald rounded-full px-gutter-md py-gutter-xs">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Area: Tanke</span>
+                </span>
+
+                <span class="inline-flex items-center gap-gutter-xs bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">signpost</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Junction: Offa Garage</span>
+                </span>
+
+                <!-- COMPONENT: chip-landmark -->
+                <span data-component-id="chip-landmark" data-component-type="chip" data-component-variant="assist" class="inline-flex items-center gap-gutter-xs bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Landmark: Big mosque</span>
+                </span>
+
+                <span class="inline-flex items-center gap-gutter-xs bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Landmark: Filling station</span>
+                </span>
+
+                <span class="inline-flex items-center gap-gutter-xs bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Building: Yellow building</span>
+                </span>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- RIGHT COLUMN (5 cols): Unverified Input vs Confirmed Destination -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+            <!-- UNVERIFIED: Original Customer Description (Dashed border, no shadow) -->
+            <!-- COMPONENT: card-unverified -->
+            <article data-component-id="card-unverified" data-component-type="card" data-component-variant="outlined" class="bg-warm-ivory text-on-background border-2 border-dashed border-deep-forest rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">
+                  ORIGINAL DESCRIPTION · NOT VERIFIED
+                </span>
+                <!-- COMPONENT: badge-unverified -->
+                <span data-component-id="badge-unverified" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs bg-gold-soft text-on-gold-soft px-gutter-sm py-gutter-xs rounded-full">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">diamond</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Unverified input</span>
+                </span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+                “I’m around the big mosque after the filling station, close to the yellow building.”
+              </p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                Preserved verbatim for context. Wámi never routes riders to unverified text without customer confirmation.
+              </p>
+            </article>
+
+            <!-- VERIFIED: Confirmed Destination (Solid Emerald border + Emerald offset shadow) -->
+            <!-- COMPONENT: card-verified -->
+            <article data-component-id="card-verified" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border-2 border-emerald rounded-lg p-gutter-lg wami-card-shadow-emerald flex flex-col gap-gutter-md">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-emerald">
+                  CONFIRMED DESTINATION
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs bg-muted-sage text-on-muted-sage px-gutter-sm py-gutter-xs rounded-full">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Customer Verified</span>
+                </span>
+              </header>
+
+              <!-- Vector Map Preview matching Rider & Location Confirmation style -->
+              <div class="relative rounded-md border-2 border-deep-forest overflow-hidden bg-soft-sand h-48">
+                <svg viewBox="0 0 400 200" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map showing confirmed destination Pin A near Tanke">
+                  <!-- Background blocks -->
+                  <rect width="400" height="200" fill="#EAE4D3"></rect>
+                  <!-- Green park / landmark block -->
+                  <rect x="260" y="128" width="96" height="54" rx="8" fill="#DCE9DF"></rect>
+                  <!-- Roads -->
+                  <path d="M 110 0 L 145 200" stroke="#FFFFFF" stroke-width="14"></path>
+                  <path d="M 270 0 L 250 200" stroke="#FFFFFF" stroke-width="10"></path>
+                  <path d="M 0 120 L 400 95" stroke="#FFFFFF" stroke-width="16"></path>
+                  <path d="M 0 45 L 400 35" stroke="#FFFFFF" stroke-width="8"></path>
+                  <!-- Rejected Candidate B (faded terracotta ghost pin) -->
+                  <g opacity="0.45" transform="translate(290, 56)">
+                    <path d="M0-16 C-8-16 -14-10 -14-2 C-14,8 0,20 0,20 C0,20 14,8 14,-2 C14-10 8-16 0-16 Z" fill="#C87553" stroke="#123C32" stroke-width="1.5"></path>
+                    <text x="0" y="2" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="Manrope, sans-serif">B</text>
+                  </g>
+                  <!-- Confirmed Pin A (Deep Forest + Nigerian Gold ring + Checkmark) -->
+                  <g transform="translate(132, 86)">
+                    <circle cx="0" cy="-2" r="24" fill="#168568" opacity="0.18"></circle>
+                    <path d="M0-22 C-11-22 -19-14 -19-3 C-19,10 0,26 0,26 C0,26 19,10 19,-3 C19-14 11-22 0-22 Z" fill="#123C32" stroke="#D9A441" stroke-width="3"></path>
+                    <path d="M-6-3 L-2 1 L7-8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                  </g>
+                </svg>
+                <div class="absolute bottom-gutter-sm left-gutter-sm bg-surface border border-deep-forest rounded px-gutter-sm py-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-forest tabular-nums">8.4799° N, 4.5418° E</span>
+                </div>
+              </div>
+
+              <!-- Confirmed Address Details -->
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-forest text-balance">
+                  Near the big mosque, after the filling station
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">
+                  Area: Tanke · Offa Garage junction
+                </p>
+              </div>
+
+              <!-- Rider-Ready Landmark Checklist -->
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="w-3 h-3 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Big mosque</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="w-3 h-3 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Filling station</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="w-3 h-3 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Yellow building</span>
+                </li>
+              </ul>
+
+              <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                <button type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-sm wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Open in Maps</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-sm wami-btn-shadow-gold transition-transform duration-state-change hover:bg-soft-sand">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Copy Pin</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Rider Handoff Summary Card -->
+            <section aria-labelledby="rider-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Rider Handoff</p>
+                <h2 id="rider-heading" data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">
+                  Ibrahim Musa · Dispatch #R-14
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                  Confirmed pin &amp; landmarks shared with rider
+                </p>
+              </div>
+              <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-nigerian-gold text-on-nigerian-gold border border-deep-forest rounded px-gutter-md py-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Picked up</span>
+              </span>
+            </section>
+
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (btn && sidebar) {
+        btn.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+          sidebar.classList.toggle('flex-col');
+          btn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

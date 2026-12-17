@@ -1,0 +1,704 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Overview · Admin Dashboard — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-card-shadow-emerald { box-shadow: 3px 4px 0px #168568; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden flex items-center justify-between bg-deep-forest text-on-deep-forest px-gutter-md py-gutter-sm border-b-2 border-deep-forest">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface text-deep-forest">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+        <span class="bg-nigerian-gold text-on-nigerian-gold rounded px-gutter-xs py-0.5 font-label text-label-sm">ADMIN</span>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded border border-on-deep-forest text-on-deep-forest">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Admin Left Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-60 shrink-0 bg-deep-forest text-on-deep-forest min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <a href="#platform-overview" class="hidden lg:flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-nigerian-gold">Admin Console</span>
+          </div>
+        </a>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#platform-overview" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-nigerian-gold text-on-nigerian-gold">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Platform Overview</span>
+          </a>
+          <a href="#vendors" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Vendors</span>
+          </a>
+          <a href="#riders" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Riders</span>
+          </a>
+          <a href="#deliveries" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">All Deliveries</span>
+          </a>
+          <a href="#failed-calls" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Failed Calls</span>
+          </a>
+          <a href="#users-access" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Users &amp; Access</span>
+          </a>
+          <a href="#platform-settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Platform Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Adire-inspired Geometric Footer Motif -->
+      <div class="hidden lg:block px-gutter-md pb-gutter-lg pt-gutter-md overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 200 72" class="w-full h-auto opacity-85" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#168568" stroke-width="1.5">
+            <polygon points="24,8 44,28 24,48 4,28"></polygon>
+            <polygon points="74,8 94,28 74,48 54,28"></polygon>
+            <polygon points="124,8 144,28 124,48 104,28"></polygon>
+            <polygon points="174,8 194,28 174,48 154,28"></polygon>
+          </g>
+          <g stroke="#D9A441" stroke-width="1.5">
+            <polygon points="24,18 34,28 24,38 14,28"></polygon>
+            <polygon points="74,18 84,28 74,38 64,28"></polygon>
+            <polygon points="124,18 134,28 124,38 114,28"></polygon>
+            <polygon points="174,18 184,28 174,38 164,28"></polygon>
+          </g>
+          <g fill="#C87553">
+            <circle cx="49" cy="28" r="2.5"></circle>
+            <circle cx="99" cy="28" r="2.5"></circle>
+            <circle cx="149" cy="28" r="2.5"></circle>
+            <circle cx="49" cy="58" r="2.5"></circle>
+            <circle cx="99" cy="58" r="2.5"></circle>
+            <circle cx="149" cy="58" r="2.5"></circle>
+          </g>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Adire-inspired Segmented Accent Stripe -->
+      <div class="px-gutter-md lg:px-page-margin pt-gutter-md">
+        <div class="h-2 w-full rounded-full overflow-hidden grid grid-cols-12" aria-hidden="true">
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+        </div>
+      </div>
+
+      <!-- Top Utility Bar -->
+      <header class="px-gutter-md lg:px-page-margin pt-gutter-md pb-gutter-xs flex items-center justify-end gap-gutter-sm">
+        <span class="inline-flex items-center bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Demo data</span>
+        </span>
+        <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+          <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+        </button>
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest">
+          <span data-design-text-token="label-md" class="font-label text-label-md">A</span>
+        </span>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-gutter-md lg:px-page-margin pb-section pt-gutter-xs flex flex-col gap-gutter-lg max-w-7xl w-full">
+
+        <!-- Page Heading & State Preview Bar -->
+        <section class="flex flex-col md:flex-row md:items-end md:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-deep-forest">
+              Platform Overview
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text max-w-prose text-pretty">
+              Monitor platform-wide verification activity, failed AI calls, and vendor and rider accounts across Wámi AI.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs shrink-0" role="group" aria-label="Preview admin state">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text mr-gutter-xs">State:</span>
+            <button type="button" data-admin-state="live" class="admin-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md">Live</button>
+            <button type="button" data-admin-state="empty" class="admin-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Empty</button>
+            <button type="button" data-admin-state="loading" class="admin-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Loading</button>
+            <button type="button" data-admin-state="error" class="admin-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Error</button>
+          </div>
+        </section>
+
+        <!-- LIVE STATE -->
+        <div id="state-live" class="flex flex-col gap-gutter-lg">
+
+          <!-- Platform-Wide Metrics (Explicitly labeled as platform-wide) -->
+          <section aria-labelledby="platform-metrics-heading" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="platform-metrics-heading" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">
+                Platform-Wide Operational Metrics (All Vendors)
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">
+                Last 24 hours
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+              <article class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col justify-between gap-gutter-xs h-full">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Active Vendors</p>
+                <p data-design-text-token="headline-lg" class="font-display text-headline-lg text-deep-forest tabular-nums">18</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted-text tabular-nums">3 awaiting approval</p>
+              </article>
+
+              <article class="bg-gold-soft border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col justify-between gap-gutter-xs h-full">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-gold-soft">Active Riders</p>
+                <p data-design-text-token="headline-lg" class="font-display text-headline-lg text-deep-forest tabular-nums">42</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-gold-soft tabular-nums">Across 4 cities</p>
+              </article>
+
+              <article class="bg-muted-sage border-2 border-emerald rounded-lg p-gutter-md wami-card-shadow-emerald flex flex-col justify-between gap-gutter-xs h-full">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-muted-sage">Confirmed Locations</p>
+                <p data-design-text-token="headline-lg" class="font-display text-headline-lg text-deep-forest tabular-nums">274</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-muted-sage tabular-nums">87% of 314 attempts</p>
+              </article>
+
+              <article class="bg-terracotta-soft border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col justify-between gap-gutter-xs h-full">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">Failed Calls &amp; Issues</p>
+                <p data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-terracotta-soft tabular-nums">7</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-terracotta-soft tabular-nums">Needs admin review</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Two-Column Administrative Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+            <!-- LEFT COLUMN (7 cols): Failed Calls & Vendor/Rider Account Management -->
+            <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+              <!-- Failed Calls & Escalations -->
+              <section aria-labelledby="failed-calls-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h2 id="failed-calls-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                      Failed Calls &amp; Reported Problems
+                    </h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                      Unresolved voice drops, speech recognition fallbacks, and rider location reports
+                    </p>
+                  </div>
+                  <a href="#failed-calls" class="font-label text-label-md text-deep-forest underline hover:text-emerald">View all (7)</a>
+                </div>
+
+                <div class="flex flex-col divide-y divide-outline-variant border-t border-outline-variant">
+                  <div class="py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex flex-wrap items-center gap-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-005</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Lagos Craft Kitchen</span>
+                        <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-terracotta-soft text-on-terracotta-soft px-gutter-sm py-0.5 rounded-full font-label text-label-sm">! Call dropped</span>
+                      </div>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                        Outbound call ended after 00:14 before address was captured · Segun Alabi
+                      </p>
+                    </div>
+                    <button type="button" class="self-start sm:self-center shrink-0 whitespace-nowrap bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-deep-forest">
+                      Investigate
+                    </button>
+                  </div>
+
+                  <div class="py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex flex-wrap items-center gap-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-019</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Abuja Spice Hub</span>
+                        <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-gold-soft text-on-gold-soft px-gutter-sm py-0.5 rounded-full font-label text-label-sm">◆ Speech fallback</span>
+                      </div>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                        Hausa audio unclear · Web conversation link sent 18 mins ago
+                      </p>
+                    </div>
+                    <button type="button" class="self-start sm:self-center shrink-0 whitespace-nowrap bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand">
+                      Investigate
+                    </button>
+                  </div>
+
+                  <div class="pt-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex flex-wrap items-center gap-gutter-sm">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-014</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Ibadan Fresh Mart</span>
+                        <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-terracotta-soft text-on-terracotta-soft px-gutter-sm py-0.5 rounded-full font-label text-label-sm">! Rider report</span>
+                      </div>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                        Rider reported estate gate inaccessible · Needs vendor follow-up
+                      </p>
+                    </div>
+                    <button type="button" class="self-start sm:self-center shrink-0 whitespace-nowrap bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand">
+                      Investigate
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Vendor & Rider Management (Individual Vendor Stats clearly separated) -->
+              <section aria-labelledby="accounts-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h2 id="accounts-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                      Vendor &amp; Rider Accounts
+                    </h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                      Individual account metrics and access permissions
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-gutter-xs" role="tablist" aria-label="Account type">
+                    <button type="button" role="tab" aria-selected="true" data-tab="vendors" class="acct-tab bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">
+                      Vendors (3)
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-tab="riders" class="acct-tab bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand">
+                      Riders (3)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Confirmation Dialog for Sensitive Account Action -->
+                <div id="suspend-confirm-box" hidden role="alertdialog" aria-labelledby="suspend-title" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                  <p id="suspend-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-terracotta-soft">
+                    Suspend access for <span id="suspend-target-name">Lagos Craft Kitchen</span>?
+                  </p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                    This pauses outbound AI verification calls for this account until reactivated.
+                  </p>
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" id="cancel-suspend-btn" class="bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">Cancel</button>
+                    <button type="button" id="confirm-suspend-btn" class="bg-deep-forest text-on-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">Confirm Suspend</button>
+                  </div>
+                </div>
+
+                <!-- Vendors Panel -->
+                <div id="panel-vendors" class="flex flex-col divide-y divide-outline-variant border-t border-outline-variant">
+                  <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Lagos Craft Kitchen</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Vendor · 142 deliveries · 91% confirmed</p>
+                    </div>
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-sm py-0.5 rounded-full font-label text-label-sm">Active</span>
+                      <button type="button" data-account="Lagos Craft Kitchen" class="suspend-btn bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-terracotta-soft">Suspend</button>
+                    </div>
+                  </div>
+
+                  <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Abuja Spice Hub</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Vendor · 89 deliveries · 84% confirmed</p>
+                    </div>
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-sm py-0.5 rounded-full font-label text-label-sm">Active</span>
+                      <button type="button" data-account="Abuja Spice Hub" class="suspend-btn bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-terracotta-soft">Suspend</button>
+                    </div>
+                  </div>
+
+                  <div class="pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Kano Textile Store</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Vendor · 0 deliveries · Registered today</p>
+                    </div>
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-gold-soft text-on-gold-soft px-gutter-sm py-0.5 rounded-full font-label text-label-sm">Pending</span>
+                      <button type="button" class="bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-deep-forest">Approve</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Riders Panel (hidden by default) -->
+                <div id="panel-riders" hidden class="flex flex-col divide-y divide-outline-variant border-t border-outline-variant">
+                  <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Ibrahim Musa</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Rider · Ilorin · 28 completed deliveries</p>
+                    </div>
+                    <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-sm py-0.5 rounded-full font-label text-label-sm">Active</span>
+                  </div>
+
+                  <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Kolawole Balogun</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Rider · Lagos · 41 completed deliveries</p>
+                    </div>
+                    <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-sm py-0.5 rounded-full font-label text-label-sm">Active</span>
+                  </div>
+
+                  <div class="pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">Sadiq Umar</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Rider · Abuja · Pending verification</p>
+                    </div>
+                    <button type="button" class="bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">Approve</button>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN (5 cols): Language Activity & Admin Log -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+              <!-- Supported Language Verification Breakdown -->
+              <section aria-labelledby="lang-stats-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+                <div>
+                  <h2 id="lang-stats-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                    Verification by Language
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                    Platform-wide customer interactions across the 4 supported languages
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">English</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">142 (45%)</span>
+                    </div>
+                    <div class="h-2.5 w-full bg-soft-sand rounded-full overflow-hidden">
+                      <div class="h-full w-2/5 bg-emerald rounded-full"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Yorùbá</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">86 (27%)</span>
+                    </div>
+                    <div class="h-2.5 w-full bg-soft-sand rounded-full overflow-hidden">
+                      <div class="h-full w-1/4 bg-nigerian-gold rounded-full"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Nigerian Pidgin</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">54 (17%)</span>
+                    </div>
+                    <div class="h-2.5 w-full bg-soft-sand rounded-full overflow-hidden">
+                      <div class="h-full w-1/6 bg-deep-forest rounded-full"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Hausa</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">32 (11%)</span>
+                    </div>
+                    <div class="h-2.5 w-full bg-soft-sand rounded-full overflow-hidden">
+                      <div class="h-full w-1/12 bg-terracotta rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Recent Administrative Activity Log -->
+              <section aria-labelledby="admin-log-heading" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+                <div>
+                  <h2 id="admin-log-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+                    Administrative Activity
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+                    Recent operator actions and platform configuration updates
+                  </p>
+                </div>
+
+                <ul class="flex flex-col divide-y divide-outline-variant border-t border-outline-variant">
+                  <li class="py-gutter-sm flex flex-col gap-0.5">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Approved rider account · Ibrahim Musa</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Today · 14:20 WAT</p>
+                  </li>
+                  <li class="py-gutter-sm flex flex-col gap-0.5">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Flagged dropped call WAMI-005 for vendor follow-up</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Today · 13:55 WAT</p>
+                  </li>
+                  <li class="py-gutter-sm flex flex-col gap-0.5">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Enabled web conversation fallback for Hausa calls</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Yesterday · 17:10 WAT</p>
+                  </li>
+                  <li class="pt-gutter-sm flex flex-col gap-0.5">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Granted vendor access · Abuja Spice Hub</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">Yesterday · 09:30 WAT</p>
+                  </li>
+                </ul>
+              </section>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <section id="state-empty" hidden aria-label="No platform activity" class="bg-warm-ivory border-2 border-dashed border-deep-forest rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-soft-sand text-deep-forest">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs max-w-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+              No platform activity recorded yet
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+              Once vendors create deliveries and initiate verifications, platform-wide metrics and failed-call alerts will appear here.
+            </p>
+          </div>
+        </section>
+
+        <!-- LOADING STATE -->
+        <section id="state-loading" hidden aria-label="Loading admin dashboard" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <div class="h-28 bg-surface border-2 border-outline-variant rounded-lg"></div>
+            <div class="h-28 bg-surface border-2 border-outline-variant rounded-lg"></div>
+            <div class="h-28 bg-surface border-2 border-outline-variant rounded-lg"></div>
+            <div class="h-28 bg-surface border-2 border-outline-variant rounded-lg"></div>
+          </div>
+          <div class="h-64 bg-surface border-2 border-outline-variant rounded-lg p-gutter-lg flex items-center justify-center">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text">Loading platform metrics and verification activity...</p>
+          </div>
+        </section>
+
+        <!-- ERROR STATE -->
+        <section id="state-error" hidden aria-label="Error loading admin dashboard" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-lg p-gutter-xl wami-card-shadow flex flex-col items-center text-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-terracotta-soft border-2 border-deep-forest">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">error</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs max-w-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-terracotta-soft">
+              Couldn’t load platform metrics
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-terracotta-soft text-pretty">
+              We had trouble reaching the platform monitoring service. Check your connection and try again.
+            </p>
+          </div>
+          <button type="button" id="retry-admin-btn" class="bg-deep-forest text-on-deep-forest border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow font-label text-label-lg">
+            Retry
+          </button>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+          sidebar.classList.toggle('flex-col');
+          menuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const stateLive = document.getElementById('state-live');
+      const stateEmpty = document.getElementById('state-empty');
+      const stateLoading = document.getElementById('state-loading');
+      const stateError = document.getElementById('state-error');
+      const stateBtns = document.querySelectorAll('.admin-state-btn');
+
+      function showAdminState(name) {
+        stateLive.hidden = name !== 'live';
+        stateEmpty.hidden = name !== 'empty';
+        stateLoading.hidden = name !== 'loading';
+        stateError.hidden = name !== 'error';
+
+        stateBtns.forEach(function (btn) {
+          const active = btn.getAttribute('data-admin-state') === name;
+          btn.className = active
+            ? 'admin-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md'
+            : 'admin-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft';
+        });
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () { showAdminState(btn.getAttribute('data-admin-state')); });
+      });
+      document.getElementById('retry-admin-btn').addEventListener('click', function () { showAdminState('live'); });
+
+      // Account tabs (Vendors / Riders)
+      const tabs = document.querySelectorAll('.acct-tab');
+      const panelVendors = document.getElementById('panel-vendors');
+      const panelRiders = document.getElementById('panel-riders');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-tab');
+          panelVendors.hidden = target !== 'vendors';
+          panelRiders.hidden = target !== 'riders';
+          tabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'acct-tab bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md'
+              : 'acct-tab bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand';
+          });
+        });
+      });
+
+      // Sensitive suspend confirmation
+      const confirmBox = document.getElementById('suspend-confirm-box');
+      const targetName = document.getElementById('suspend-target-name');
+      document.querySelectorAll('.suspend-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          targetName.textContent = btn.getAttribute('data-account');
+          confirmBox.hidden = false;
+        });
+      });
+      document.getElementById('cancel-suspend-btn').addEventListener('click', function () {
+        confirmBox.hidden = true;
+      });
+      document.getElementById('confirm-suspend-btn').addEventListener('click', function () {
+        confirmBox.hidden = true;
+      });
+    })();
+  </script>
+
+
+</body></html>

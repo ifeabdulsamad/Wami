@@ -1,0 +1,157 @@
+# Wámi AI — Project State
+
+**Last updated:** 2026-12-17  
+**Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
+**Status:** Baseline audited and specification decisions approved by Project Owner; ready for Phase 0 (`T-002`).
+
+> Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
+
+---
+
+## 1. Project snapshot
+
+| Field | Current value |
+|---|---|
+| Project | Wámi AI |
+| Repository | https://github.com/ifeabdulsamad/Wami-AI |
+| Preferred stack | Next.js, FastAPI, Supabase |
+| Target languages | English, Yoruba, Nigerian Pidgin, Hausa |
+| Development environment 1 | Antigravity on laptop |
+| Development environment 2 | Hermes in separate WSL environment |
+| Stable branch | `main` (planned workflow) |
+| Integration branch | `integration` (planned workflow; verify whether created) |
+
+Wámi AI helps customers clarify informal destination descriptions and confirm the intended location. AI-generated suggestions must remain distinct from customer-confirmed destinations.
+
+## 2. Current project status
+
+**Overall phase:** Phase 0 — Repository & engineering foundation  
+**Implementation status:** T-001 complete; T-002 active (`feat/T-002-monorepo-foundation`)  
+**Current focus:** Commit baseline documentation + `.gitignore`, establish `integration` branch from `main`, and scaffold the monorepo (`apps/web`, `apps/api`, `packages/api-contracts`, `supabase`).
+
+T-001 audited the full repository and reconciled architecture, schema, API, provider, and UI specifications in `Docs/`. No application code, migrations, or dependencies existed prior to `T-002`.
+
+## 3. Agent responsibilities
+
+| Contributor | Working responsibility |
+|---|---|
+| Project owner | Priorities, product decisions, approvals, acceptance and merge decisions |
+| Antigravity | Primary application implementation and integration on the laptop |
+| Hermes | Independently assigned implementation, research, testing and review in WSL |
+
+Assign one owner to each active task. Separate environments do not share local files or uncommitted changes. Exchange code through Git and decisions through project documentation and handoffs.
+
+## 4. Task status legend
+
+- **Not started:** No work has begun.
+- **Ready:** Requirements, dependencies, owner, and acceptance criteria are clear.
+- **In progress:** An owner is actively implementing the task.
+- **Blocked:** Work cannot proceed because of a documented dependency or decision.
+- **In review:** Implementation is available for review and testing.
+- **Done:** Acceptance criteria and required checks passed; work is merged according to the agreed workflow.
+
+## 5. Implementation task tracker
+
+The IDs below correspond to Document 11, Implementation Task Breakdown. The statuses are deliberately set to **Not verified** until the repository and prior work have been inspected. Do not interpret this as proof that no implementation exists.
+
+| ID | Task | Suggested owner | Status | Branch / PR | Blocker or next action |
+|---|---|---|---|---|---|
+| T-001 | Inspect and baseline repository | Antigravity | Done | `main` | Baseline audited & reconciled in `Docs/` |
+| T-002 | Establish reproducible developer setup | Antigravity | In progress | `feat/T-002-monorepo-foundation` | Scaffold `apps/web`, `apps/api`, `packages/api-contracts`, `supabase` |
+| T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
+| T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
+| T-005 | Implement Supabase authentication integration | Hermes | Not verified | — | Confirm auth and token-validation design |
+| T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
+| T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
+| T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
+| T-009 | Implement verification state machine | Hermes | Not verified | — | Confirm permitted states and transitions |
+| T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
+| T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
+| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | — | Confirm AI specification and LLM adapter |
+| T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
+| T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
+| T-015 | Implement rider assignment and authorised delivery access | Hermes | Not verified | — | Confirm rider permissions and assignment flow |
+| T-016 | Build rider delivery detail experience | Antigravity | Not verified | — | Depends on assignment and confirmation |
+| T-017 | Establish language handling and evaluation set | Hermes | Not verified | — | Prepare representative examples for four languages |
+| T-018 | Implement multilingual prompt and response behavior | Hermes | Not verified | — | Depends on T-017 and approved LLM |
+| T-019 | Evaluate and select telephony and speech providers | Hermes | Not verified | — | Verify Nigerian calling and language capabilities |
+| T-020 | Implement secure call initiation and provider callbacks | Hermes | Not verified | — | Depends on provider approval |
+| T-021 | Connect speech to the shared conversation engine | Antigravity | Not verified | — | Depends on conversation and telephony integrations |
+| T-022 | Build call status and fallback experience | Antigravity | Not verified | — | Depends on call lifecycle |
+| T-023 | Security and data-isolation review | Hermes | Not verified | — | Review core workflow and integrations |
+| T-024 | End-to-end product validation | Antigravity | Not verified | — | Depends on complete demonstration path |
+| T-025 | Prepare the live demonstration | Project owner + Antigravity | Not verified | — | Rehearse only after end-to-end validation |
+
+## 6. Active work
+
+| Task | Owner | Started | Branch | Expected handoff |
+|---|---|---|---|---|
+| T-002 | Antigravity | 2026-12-17 | `feat/T-002-monorepo-foundation` | Monorepo scaffold, `npm.cmd` + `uv` setup, `.env.example`, `GET /api/v1/health` verified |
+
+## 7. Blockers and decisions
+
+_Record blockers as soon as they are discovered. Include the decision owner and the next action._
+
+| Date | Blocker / decision needed | Impact | Owner | Next action | Status |
+|---|---|---|---|---|---|
+| — | No blockers recorded yet | — | — | Inspect repository and specifications before activation | Open |
+
+Decisions that must be confirmed against the approved specifications include:
+
+- Authentication method and user onboarding.
+- Organisation roles, rider access, and customer session access.
+- Delivery schema and verification state transitions.
+- API and database contracts.
+- LLM, mapping, telephony, speech recognition, and speech synthesis providers.
+- Consent, call recording, transcript handling, and retention requirements.
+
+Do not treat a provider as selected until the project owner approves the documented evaluation.
+
+## 8. Recent handoffs
+
+_Record the latest handoff for each completed or paused task. Link the pull request and include test evidence._
+
+| Date | Task | From | To | Summary / PR |
+|---|---|---|---|---|
+| — | — | — | — | No handoffs recorded yet |
+
+### Handoff checklist
+
+- [ ] Task ID and status included.
+- [ ] Branch and latest commit identified.
+- [ ] Changed files summarised.
+- [ ] Exact test commands and results recorded.
+- [ ] Acceptance criteria reviewed.
+- [ ] Known limitations and follow-up work listed.
+- [ ] Pull request linked.
+- [ ] This state file updated.
+
+## 9. Latest verified checks
+
+Only record checks that were actually run. Include the command, environment, date, and result.
+
+| Date | Environment | Check | Result | Notes |
+|---|---|---|---|---|
+| — | — | No checks recorded yet | — | — |
+
+## 10. Immediate next actions
+
+1. Inspect the current repository tree and existing documentation. Do not overwrite or recreate existing work.
+2. Compare the repository with Documents 01–11 and identify missing, outdated, or conflicting specifications.
+3. Verify the actual Git branches and agree on the integration workflow.
+4. Record the real frontend, backend, and test commands.
+5. Update task statuses based on evidence.
+6. Activate the earliest incomplete task with a clear owner, dependencies, acceptance criteria, and test plan.
+
+---
+
+## Update rules
+
+- Update this file when a task starts, becomes blocked, enters review, is handed off, or is completed.
+- Keep task details in the task ticket or pull request; this file is the summary.
+- Use dates in `YYYY-MM-DD` format for future updates.
+- Link branches and pull requests where available.
+- Never store passwords, API keys, access tokens, customer phone numbers, transcripts, or other secrets here.
+- If status is uncertain, write **Not verified** rather than guessing.
+
+**End of state.md**

@@ -1,0 +1,41 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+!apps/*/.env.example
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python / uv / FastAPI
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Playwright / Test outputs
+playwright-report/
+test-results/
+blob-report/
+
+# Supabase local temp
+supabase/.branches/
+supabase/.temp/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.log

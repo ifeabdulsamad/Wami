@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WAMI-001 · Verification Success — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-card-shadow-emerald { box-shadow: 4px 4px 0px #168568; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Adire-inspired Segmented Accent Stripe -->
+    <div class="h-2 w-full grid grid-cols-12" aria-hidden="true">
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+    </div>
+
+    <!-- Customer Flow Header (Consistent with Location Confirmation & Customer Conversation) -->
+    <header class="px-gutter-md pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-deep-forest text-on-deep-forest">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">Wámi AI</span>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">
+        WAMI-001 · Step 4 of 4
+      </span>
+    </header>
+
+    <!-- Full Progress Bar (Step 4 of 4 Complete) -->
+    <div class="px-gutter-md pb-gutter-md">
+      <div class="h-1.5 w-full bg-soft-sand rounded-full overflow-hidden">
+        <div class="h-full w-full bg-emerald rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-gutter-md pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Reassuring Success Hero -->
+      <section aria-labelledby="success-heading" class="flex flex-col items-start gap-gutter-sm pt-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Confirmed Location Emblem -->
+          <div class="relative inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted-sage border-2 border-emerald text-on-muted-sage shrink-0">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">where_to_vote</span>
+          </div>
+          <!-- COMPONENT: badge-confirmed -->
+          <span data-component-id="badge-confirmed" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-muted-sage text-on-muted-sage px-gutter-md py-gutter-xs rounded-full">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Confirmed by customer</span>
+          </span>
+        </div>
+
+        <h1 id="success-heading" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-deep-forest text-balance">
+          Your delivery location is confirmed
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+          We’ve shared your verified destination with the delivery team for <strong class="text-deep-forest tabular-nums">WAMI-001</strong>.
+        </p>
+      </section>
+
+      <!-- Confirmed Destination Card (Solid Emerald border + Emerald offset shadow) -->
+      <!-- COMPONENT: card-verified -->
+      <article data-component-id="card-verified" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border-2 border-emerald rounded-lg p-gutter-md wami-card-shadow-emerald flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-emerald">
+            CONFIRMED DESTINATION
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted-text tabular-nums">
+            WAMI-001
+          </span>
+        </header>
+
+        <!-- Vector Map Preview (Confirmed Pin Only) -->
+        <div class="relative rounded-md border-2 border-deep-forest overflow-hidden bg-soft-sand h-40">
+          <svg viewBox="0 0 360 170" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map preview showing your confirmed delivery pin near Tanke">
+            <rect width="360" height="170" fill="#EAE4D3"></rect>
+            <rect x="235" y="105" width="88" height="48" rx="8" fill="#DCE9DF"></rect>
+            <path d="M 105 0 L 135 170" stroke="#FFFFFF" stroke-width="13"></path>
+            <path d="M 245 0 L 228 170" stroke="#FFFFFF" stroke-width="9"></path>
+            <path d="M 0 100 L 360 80" stroke="#FFFFFF" stroke-width="15"></path>
+            <path d="M 0 38 L 360 30" stroke="#FFFFFF" stroke-width="7"></path>
+            <!-- Confirmed Pin -->
+            <g transform="translate(122, 74)">
+              <circle cx="0" cy="-2" r="22" fill="#168568" opacity="0.18"></circle>
+              <path d="M0-21 C-10-21 -18-13 -18-3 C-18,9 0,24 0,24 C0,24 18,9 18,-3 C18-13 10-21 0-21 Z" fill="#123C32" stroke="#D9A441" stroke-width="2.5"></path>
+              <path d="M-5.5-3 L-1.5 1 L6.5-7.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Confirmed Address & Landmarks -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest text-balance">
+            Near the big mosque, after the filling station
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+            Area: Tanke · Offa Garage junction
+          </p>
+        </div>
+
+        <ul class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <li class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Big mosque</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Filling station</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-deep-forest shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Yellow building</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- What Happens Next Card (Consistent with Create Delivery's sage card) -->
+      <section aria-labelledby="next-steps-heading" class="bg-muted-sage text-on-muted-sage border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col gap-gutter-md">
+        <h2 id="next-steps-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+          What happens next
+        </h2>
+
+        <ol class="flex flex-col gap-gutter-md">
+          <li class="flex items-start gap-gutter-sm">
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">1</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              Your rider receives the confirmed pin and landmark notes.
+            </p>
+          </li>
+
+          <li class="flex items-start gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              They navigate straight to your area with fewer direction calls.
+            </p>
+          </li>
+
+          <li class="flex items-start gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">3</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              You’ll only hear from the rider when your order is nearby.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Contact Vendor Fallback -->
+      <section aria-label="Need to fix a mistake" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">
+            Notice a mistake?
+          </p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text text-pretty">
+            If this pin or landmark looks wrong, let the vendor know before dispatch.
+          </p>
+        </div>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow-gold transition-transform duration-state-change hover:bg-soft-sand">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Contact Vendor</span>
+        </button>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

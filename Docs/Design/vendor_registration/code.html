@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account · Vendor Registration — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 4px 5px 0px #123C32; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Adire-inspired Segmented Accent Stripe -->
+    <div class="w-full">
+      <div class="h-2 w-full grid grid-cols-12" aria-hidden="true">
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+        <div class="bg-nigerian-gold"></div>
+        <div class="bg-terracotta"></div>
+        <div class="bg-deep-forest"></div>
+        <div class="bg-emerald"></div>
+      </div>
+
+      <!-- Header (Consistent with Authentication & Landing Page) -->
+      <header class="max-w-6xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#landing" class="inline-flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-deep-forest text-on-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">Wámi AI</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+            <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <!-- Centered Registration Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center px-gutter-md py-gutter-lg gap-gutter-md">
+
+      <!-- State Preview Bar -->
+      <div class="flex flex-wrap items-center justify-center gap-gutter-xs max-w-lg w-full" role="group" aria-label="Preview registration state">
+        <button type="button" data-reg-state="default" class="reg-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md">Register</button>
+        <button type="button" data-reg-state="error" class="reg-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Validation Error</button>
+        <button type="button" data-reg-state="loading" class="reg-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Loading</button>
+        <button type="button" data-reg-state="success" class="reg-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Success</button>
+      </div>
+
+      <!-- Registration Card -->
+      <section aria-labelledby="reg-heading" class="w-full max-w-lg bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg sm:p-gutter-xl wami-card-shadow flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="inline-flex items-center self-start bg-nigerian-gold text-on-nigerian-gold rounded-full px-gutter-md py-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">New Vendor Account</span>
+          </span>
+          <h1 id="reg-heading" data-design-text-token="headline-lg" class="font-headline text-headline-md sm:text-headline-lg text-deep-forest text-balance">
+            Create your vendor account
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+            Start verifying customer delivery locations in minutes — no formal street addresses required.
+          </p>
+        </div>
+
+        <!-- Form-level Error Banner -->
+        <div id="reg-error-banner" hidden role="alert" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-md p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft text-pretty">
+            Please review the highlighted fields before creating your account.
+          </p>
+        </div>
+
+        <!-- Success Banner -->
+        <div id="reg-success-banner" hidden role="status" class="bg-muted-sage text-on-muted-sage border-2 border-emerald rounded-md p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-forest">
+              Vendor account created
+            </p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-muted-sage">
+              Welcome to Wámi AI! Taking you to your Vendor Dashboard...
+            </p>
+          </div>
+        </div>
+
+        <form id="reg-form" class="flex flex-col gap-gutter-md" novalidate>
+          <!-- Business Name & Contact Person -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="business-name" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Business name
+              </label>
+              <input id="business-name" name="business-name" type="text" value="Lagos Craft Kitchen" placeholder="e.g. Lagos Craft Kitchen" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              <p id="business-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter your business name.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="contact-name" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Contact person’s name
+              </label>
+              <input id="contact-name" name="contact-name" type="text" value="Adesuwa Okafor" placeholder="e.g. Adesuwa Okafor" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              <p id="contact-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter a contact name.
+              </p>
+            </div>
+          </div>
+
+          <!-- Email & Phone Number -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-email" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Email address
+              </label>
+              <input id="reg-email" name="reg-email" type="email" autocomplete="email" value="orders@lagoscraftkitchen.ng" placeholder="name@business.ng" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              <p id="reg-email-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter a valid email address.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-phone" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Phone number
+              </label>
+              <input id="reg-phone" name="reg-phone" type="tel" autocomplete="tel" value="0803 412 8890" placeholder="0803 000 0000" class="w-full px-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md tabular-nums placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              <p id="reg-phone-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Enter a valid Nigerian phone number.
+              </p>
+            </div>
+          </div>
+
+          <!-- Password & Confirm Password -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-password" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Password
+              </label>
+              <div class="relative">
+                <input id="reg-password" name="reg-password" type="password" autocomplete="new-password" value="••••••••••••" placeholder="Create password" class="w-full pl-gutter-md pr-11 py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+                <button type="button" data-target="reg-password" aria-label="Show password" aria-pressed="false" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-deep-forest hover:bg-soft-sand">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p id="reg-pw-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Use at least 8 characters.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-confirm-password" data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">
+                Confirm password
+              </label>
+              <div class="relative">
+                <input id="reg-confirm-password" name="reg-confirm-password" type="password" autocomplete="new-password" value="••••••••••••" placeholder="Repeat password" class="w-full pl-gutter-md pr-11 py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+                <button type="button" data-target="reg-confirm-password" aria-label="Show confirm password" aria-pressed="false" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-deep-forest hover:bg-soft-sand">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p id="reg-confirm-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+                Passwords must match.
+              </p>
+            </div>
+          </div>
+
+          <!-- Terms & Privacy Consent -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="flex items-start gap-gutter-sm cursor-pointer">
+              <input id="reg-terms" type="checkbox" checked class="mt-0.5 w-5 h-5 rounded border-2 border-deep-forest text-emerald focus:ring-emerald">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text text-pretty">
+                I agree to Wámi AI’s <a href="#terms" class="text-deep-forest underline font-label">Terms of Service</a> and <a href="#privacy" class="text-deep-forest underline font-label">Privacy Policy</a> for delivery location verification.
+              </span>
+            </label>
+            <p id="reg-terms-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-on-terracotta-soft">
+              Please accept the Terms and Privacy Policy to continue.
+            </p>
+          </div>
+
+          <!-- Primary Create Account Button -->
+          <button id="reg-submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest disabled:opacity-60 disabled:cursor-not-allowed">
+            <span id="reg-spinner" hidden class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="reg-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">Create Vendor Account</span>
+          </button>
+        </form>
+
+        <!-- Navigation Back to Sign In -->
+        <div class="pt-gutter-sm border-t border-outline-variant text-center">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+            Already have a vendor account?
+            <a href="#signin" class="font-label text-label-md text-deep-forest hover:text-emerald underline">
+              Sign in
+            </a>
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Subtle Adire-inspired Footer -->
+    <footer class="w-full pb-gutter-md">
+      <div class="max-w-6xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-sm">
+        <div class="w-full overflow-hidden opacity-75" aria-hidden="true">
+          <svg viewBox="0 0 1200 20" class="w-full h-4" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 10 L15 2 L30 10 L15 18 Z M30 10 L45 2 L60 10 L45 18 Z M60 10 L75 2 L90 10 L75 18 Z M90 10 L105 2 L120 10 L105 18 Z M120 10 L135 2 L150 10 L135 18 Z M150 10 L165 2 L180 10 L165 18 Z M180 10 L195 2 L210 10 L195 18 Z M210 10 L225 2 L240 10 L225 18 Z M240 10 L255 2 L270 10 L255 18 Z M270 10 L285 2 L300 10 L285 18 Z M300 10 L315 2 L330 10 L315 18 Z M330 10 L345 2 L360 10 L345 18 Z M360 10 L375 2 L390 10 L375 18 Z M390 10 L405 2 L420 10 L405 18 Z M420 10 L435 2 L450 10 L435 18 Z M450 10 L465 2 L480 10 L465 18 Z M480 10 L495 2 L510 10 L495 18 Z M510 10 L525 2 L540 10 L525 18 Z M540 10 L555 2 L570 10 L555 18 Z M570 10 L585 2 L600 10 L585 18 Z M600 10 L615 2 L630 10 L615 18 Z M630 10 L645 2 L660 10 L645 18 Z M660 10 L675 2 L690 10 L675 18 Z M690 10 L705 2 L720 10 L705 18 Z M720 10 L735 2 L750 10 L735 18 Z M750 10 L765 2 L780 10 L765 18 Z M780 10 L795 2 L810 10 L795 18 Z M810 10 L825 2 L840 10 L825 18 Z M840 10 L855 2 L870 10 L855 18 Z M870 10 L885 2 L900 10 L885 18 Z M900 10 L915 2 L930 10 L915 18 Z M930 10 L945 2 L960 10 L945 18 Z M960 10 L975 2 L990 10 L975 18 Z M990 10 L1005 2 L1020 10 L1005 18 Z M1020 10 L1035 2 L1050 10 L1035 18 Z M1050 10 L1065 2 L1080 10 L1065 18 Z M1080 10 L1095 2 L1110 10 L1095 18 Z M1110 10 L1125 2 L1140 10 L1125 18 Z M1140 10 L1155 2 L1170 10 L1155 18 Z M1170 10 L1185 2 L1200 10 L1185 18 Z" stroke="#D9A441" stroke-width="1.5"></path>
+          </svg>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm text-muted-text">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest">Wámi AI</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Every location has a way. Wámi finds it.</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">© 2026 Wámi AI</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-target');
+          const input = document.getElementById(targetId);
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (!input || !icon) return;
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          btn.setAttribute('aria-pressed', String(isPassword));
+        });
+      });
+
+      const errorBanner = document.getElementById('reg-error-banner');
+      const successBanner = document.getElementById('reg-success-banner');
+      const errorHints = [
+        document.getElementById('business-error'),
+        document.getElementById('contact-error'),
+        document.getElementById('reg-email-error'),
+        document.getElementById('reg-phone-error'),
+        document.getElementById('reg-pw-error'),
+        document.getElementById('reg-confirm-error'),
+        document.getElementById('reg-terms-error'),
+      ];
+      const submitBtn = document.getElementById('reg-submit-btn');
+      const spinner = document.getElementById('reg-spinner');
+      const btnLabel = document.getElementById('reg-btn-label');
+      const stateButtons = document.querySelectorAll('.reg-state-btn');
+
+      function setRegState(state) {
+        errorBanner.hidden = state !== 'error';
+        errorHints.forEach(function (el) { if (el) el.hidden = state !== 'error'; });
+        successBanner.hidden = state !== 'success';
+
+        submitBtn.disabled = state === 'loading' || state === 'success';
+        spinner.hidden = state !== 'loading';
+        btnLabel.textContent = state === 'loading' ? 'Creating account...' : 'Create Vendor Account';
+
+        stateButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-reg-state') === state;
+          btn.className = active
+            ? 'reg-state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md'
+            : 'reg-state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft';
+        });
+      }
+
+      stateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setRegState(btn.getAttribute('data-reg-state'));
+        });
+      });
+
+      const regForm = document.getElementById('reg-form');
+      if (regForm) {
+        regForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const bName = document.getElementById('business-name').value.trim();
+          const cName = document.getElementById('contact-name').value.trim();
+          const email = document.getElementById('reg-email').value.trim();
+          const phone = document.getElementById('reg-phone').value.trim();
+          const pw = document.getElementById('reg-password').value;
+          const cpw = document.getElementById('reg-confirm-password').value;
+          const terms = document.getElementById('reg-terms').checked;
+
+          if (!bName || !cName || !email.includes('@') || !phone || pw.length < 8 || pw !== cpw || !terms) {
+            setRegState('error');
+          } else {
+            setRegState('loading');
+            setTimeout(function () { setRegState('success'); }, 700);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

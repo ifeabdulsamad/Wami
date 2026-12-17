@@ -1,0 +1,776 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification History — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-card-shadow-emerald { box-shadow: 3px 4px 0px #168568; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+    .wami-btn-shadow-gold { box-shadow: 2px 3px 0px #D9A441; }
+    .wami-btn-shadow-gold:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #D9A441; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden flex items-center justify-between bg-deep-forest text-on-deep-forest px-gutter-md py-gutter-sm border-b-2 border-deep-forest">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface text-deep-forest">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded border border-on-deep-forest text-on-deep-forest">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-60 shrink-0 bg-deep-forest text-on-deep-forest min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <a href="#overview" class="hidden lg:flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-deep-forest">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-deep-forest">Wámi AI</span>
+        </a>
+
+        <nav aria-label="Vendor navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#deliveries" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Deliveries</span>
+          </a>
+          <a href="#verification-history" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-nigerian-gold text-on-nigerian-gold">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Verification History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-deep-forest hover:bg-emerald transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Adire-inspired Geometric Footer Motif -->
+      <div class="hidden lg:block px-gutter-md pb-gutter-lg pt-gutter-md overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 200 72" class="w-full h-auto opacity-85" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#168568" stroke-width="1.5">
+            <polygon points="24,8 44,28 24,48 4,28"></polygon>
+            <polygon points="74,8 94,28 74,48 54,28"></polygon>
+            <polygon points="124,8 144,28 124,48 104,28"></polygon>
+            <polygon points="174,8 194,28 174,48 154,28"></polygon>
+          </g>
+          <g stroke="#D9A441" stroke-width="1.5">
+            <polygon points="24,18 34,28 24,38 14,28"></polygon>
+            <polygon points="74,18 84,28 74,38 64,28"></polygon>
+            <polygon points="124,18 134,28 124,38 114,28"></polygon>
+            <polygon points="174,18 184,28 174,38 164,28"></polygon>
+          </g>
+          <g fill="#C87553">
+            <circle cx="49" cy="28" r="2.5"></circle>
+            <circle cx="99" cy="28" r="2.5"></circle>
+            <circle cx="149" cy="28" r="2.5"></circle>
+            <circle cx="49" cy="58" r="2.5"></circle>
+            <circle cx="99" cy="58" r="2.5"></circle>
+            <circle cx="149" cy="58" r="2.5"></circle>
+          </g>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Adire-inspired Segmented Accent Stripe -->
+      <div class="px-gutter-md lg:px-page-margin pt-gutter-md">
+        <div class="h-2 w-full rounded-full overflow-hidden grid grid-cols-12" aria-hidden="true">
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+          <div class="bg-nigerian-gold"></div>
+          <div class="bg-terracotta"></div>
+          <div class="bg-deep-forest"></div>
+          <div class="bg-emerald"></div>
+        </div>
+      </div>
+
+      <!-- Top Utility Bar -->
+      <header class="px-gutter-md lg:px-page-margin pt-gutter-md pb-gutter-xs flex items-center justify-end gap-gutter-sm">
+        <span class="inline-flex items-center bg-soft-sand text-on-soft-sand rounded-full px-gutter-md py-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Demo data</span>
+        </span>
+        <button type="button" class="inline-flex items-center gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs wami-btn-shadow-gold">
+          <span data-design-text-token="label-md" class="font-label text-label-md">English</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_drop_down</span>
+        </button>
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-muted-sage text-on-muted-sage border-2 border-deep-forest">
+          <span data-design-text-token="label-md" class="font-label text-label-md">V</span>
+        </span>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-gutter-md lg:px-page-margin pb-section pt-gutter-xs flex flex-col gap-gutter-lg max-w-7xl w-full">
+
+        <!-- Page Heading -->
+        <section class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-deep-forest">
+            Verification History
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text max-w-prose text-pretty">
+            Review past AI voice calls, web clarification links, and customer confirmation outcomes. Unsuccessful or expired attempts never appear as confirmed destinations.
+          </p>
+        </section>
+
+        <!-- Search, Date Range & Status Filters -->
+        <section aria-label="Filter verification history" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col gap-gutter-md">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm flex-1">
+              <!-- Search -->
+              <div class="relative flex-1 max-w-md">
+                <span class="material-symbols-outlined text-title-md text-muted-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <label for="history-search" class="sr-only">Search verification records</label>
+                <input id="history-search" type="search" placeholder="Search customer, reference, or outcome..." class="w-full pl-10 pr-gutter-md py-gutter-sm bg-warm-ivory text-on-surface border-2 border-deep-forest rounded-md font-body text-body-md placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald">
+              </div>
+
+              <!-- Date Range Select -->
+              <div class="shrink-0">
+                <label for="date-range-filter" class="sr-only">Filter by date range</label>
+                <select id="date-range-filter" class="w-full sm:w-auto px-gutter-md py-gutter-sm bg-warm-ivory text-deep-forest border-2 border-deep-forest rounded-md font-label text-label-md focus:outline-none focus:ring-2 focus:ring-emerald">
+                  <option value="all">All dates</option>
+                  <option value="today">Today</option>
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- State Preview Switcher -->
+            <div class="flex items-center gap-gutter-xs self-start md:self-auto" role="group" aria-label="Preview history state">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text mr-gutter-xs">State:</span>
+              <button type="button" data-view-state="live" class="state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md">Live</button>
+              <button type="button" data-view-state="empty" class="state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Empty</button>
+              <button type="button" data-view-state="loading" class="state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Loading</button>
+              <button type="button" data-view-state="error" class="state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft">Error</button>
+            </div>
+          </div>
+
+          <!-- Status Filter Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter by verification outcome">
+            <button type="button" data-filter="all" aria-pressed="true" class="filter-chip inline-flex items-center bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md shrink-0 whitespace-nowrap">
+              All (6)
+            </button>
+            <button type="button" data-filter="confirmed" aria-pressed="false" class="filter-chip inline-flex items-center bg-surface text-deep-forest border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md hover:bg-muted-sage shrink-0 whitespace-nowrap">
+              Confirmed (2)
+            </button>
+            <button type="button" data-filter="pending" aria-pressed="false" class="filter-chip inline-flex items-center bg-surface text-deep-forest border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md hover:bg-info-soft shrink-0 whitespace-nowrap">
+              Pending (2)
+            </button>
+            <button type="button" data-filter="failed" aria-pressed="false" class="filter-chip inline-flex items-center bg-surface text-deep-forest border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md hover:bg-terracotta-soft shrink-0 whitespace-nowrap">
+              Failed (1)
+            </button>
+            <button type="button" data-filter="expired" aria-pressed="false" class="filter-chip inline-flex items-center bg-surface text-deep-forest border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap">
+              Expired (1)
+            </button>
+          </div>
+        </section>
+
+        <!-- LIVE STATE: Desktop/Tablet Table + Mobile Stacked Cards -->
+        <div id="state-live" class="flex flex-col gap-gutter-md">
+
+          <!-- Desktop & Tablet Table -->
+          <section aria-label="Verification history records" class="hidden lg:block bg-surface border-2 border-deep-forest rounded-lg wami-card-shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-deep-forest bg-warm-ivory">
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Timestamp</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Delivery &amp; Customer</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Attempt Outcome</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Confirmed Destination</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Verification</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Delivery</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-muted-text">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+
+                  <!-- Record 1: Failed call (WAMI-005) -->
+                  <tr class="history-row hover:bg-warm-ivory transition-colors duration-state-change" data-status="failed" data-date="today" data-search="wami-005 segun alabi call dropped failed needs review">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Today</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">15:18 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-005</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Segun Alabi</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Outbound AI call dropped after 00:14</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-dashed border-deep-forest bg-warm-ivory rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Unverified · No destination</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-terracotta-soft text-on-terracotta-soft px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">priority_high</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Failed</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Awaiting address</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-deep-forest shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Record 2: Pending / In conversation (WAMI-004) -->
+                  <tr class="history-row hover:bg-warm-ivory transition-colors duration-state-change" data-status="pending" data-date="today" data-search="wami-004 tolu adeyemi web clarification in conversation">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Today</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">14:46 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-004</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Tolu Adeyemi</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Web chat active · Awaiting area name</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-dashed border-deep-forest bg-warm-ivory rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Unverified · Clarifying</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-info-soft text-on-info-soft px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">contrast</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Pending</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Verification in progress</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Record 3: Pending / Candidates sent (WAMI-003) -->
+                  <tr class="history-row hover:bg-warm-ivory transition-colors duration-state-change" data-status="pending" data-date="7d" data-search="wami-003 hadiza bello candidates tanke location found">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Dec 15</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">16:40 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-003</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Hadiza Bello</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">2 candidates sent · Awaiting tap</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-dashed border-deep-forest bg-warm-ivory rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-gold-soft">Candidate only · Not confirmed</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-gold-soft text-on-gold-soft px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">diamond</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Pending</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Awaiting confirmation</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Record 4: Expired web link (WAMI-002) -->
+                  <tr class="history-row hover:bg-warm-ivory transition-colors duration-state-change" data-status="expired" data-date="7d" data-search="wami-002 chidi okeke expired link gra">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Dec 15</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">10:12 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-002</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Chidi Okeke</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Web verification link expired (24h)</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-dashed border-deep-forest bg-warm-ivory rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-muted-text">Unverified · Link expired</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-soft-sand text-on-soft-sand px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Expired</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Awaiting verification</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-gold-tint shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Record 5: Confirmed (WAMI-001) -->
+                  <tr class="history-row bg-warm-ivory/60 hover:bg-muted-sage/30 transition-colors duration-state-change" data-status="confirmed" data-date="7d" data-search="wami-001 funmi ojo confirmed tanke big mosque offa garage">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Dec 14</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">14:03 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-001</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Funmi Ojo</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-deep-forest">AI call (01:42) + Customer confirmed Pin A</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-emerald bg-surface rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-emerald">Verified Pin · Tanke</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-forest">Near the big mosque, Offa Garage junction</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Confirmed</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-nigerian-gold text-on-nigerian-gold border border-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-sm">
+                        Picked up
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Record 6: Confirmed (WAMI-006) -->
+                  <tr class="history-row bg-warm-ivory/60 hover:bg-muted-sage/30 transition-colors duration-state-change" data-status="confirmed" data-date="30d" data-search="wami-006 amina danjuma confirmed wuse ii banex plaza">
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">Dec 13</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">11:25 WAT</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-006</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Amina Danjuma</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-deep-forest">Web GPS shared + Customer confirmed</p>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <div class="inline-flex flex-col gap-gutter-xs border-2 border-emerald bg-surface rounded px-gutter-sm py-gutter-xs max-w-xs">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-emerald">Verified Pin · Wuse II</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-forest">Behind Banex Plaza, beside the blue gate</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center gap-gutter-xs shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-md py-gutter-xs rounded-full">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Confirmed</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top">
+                      <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage border border-emerald rounded px-gutter-sm py-gutter-xs font-label text-label-sm">
+                        Delivered
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md align-top text-right">
+                      <a href="#vendor-delivery-detail" class="inline-flex items-center justify-center bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap">
+                        View Detail
+                      </a>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Mobile Stacked Cards (<md) -->
+          <section aria-label="Verification history cards" class="md:hidden flex flex-col gap-gutter-md">
+            <!-- Failed -->
+            <article class="history-card bg-warm-ivory border-2 border-dashed border-deep-forest rounded-lg p-gutter-md flex flex-col gap-gutter-sm" data-status="failed" data-date="today" data-search="wami-005 segun alabi call dropped failed">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-005 · Today 15:18</span>
+                <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-terracotta-soft text-on-terracotta-soft px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">! Failed</span>
+              </div>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">Segun Alabi</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Outbound AI call dropped · Unverified</p>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Delivery: Awaiting address</span>
+                <a href="#vendor-delivery-detail" class="bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">View Detail</a>
+              </div>
+            </article>
+
+            <!-- Confirmed -->
+            <article class="history-card bg-surface border-2 border-emerald rounded-lg p-gutter-md wami-card-shadow-emerald flex flex-col gap-gutter-sm" data-status="confirmed" data-date="7d" data-search="wami-001 funmi ojo confirmed tanke">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-deep-forest tabular-nums">WAMI-001 · Dec 14, 14:03</span>
+                <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-muted-sage text-on-muted-sage px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">✓ Confirmed</span>
+              </div>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">Funmi Ojo</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-emerald">Verified Pin · Near the big mosque, Offa Garage junction</p>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">Delivery: Picked up</span>
+                <a href="#vendor-delivery-detail" class="bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-md py-gutter-xs font-label text-label-md">View Detail</a>
+              </div>
+            </article>
+          </section>
+
+          <!-- Pagination Footer -->
+          <nav aria-label="History pagination" class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+            <p id="results-count" data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">
+              Showing 1–6 of 6 verification records
+            </p>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" disabled class="bg-soft-sand text-muted-text border-2 border-outline-variant rounded px-gutter-md py-gutter-xs font-label text-label-md cursor-not-allowed">
+                Previous
+              </button>
+              <button type="button" aria-current="page" class="inline-flex items-center justify-center w-9 h-9 bg-deep-forest text-on-deep-forest border-2 border-deep-forest rounded font-label text-label-md tabular-nums">
+                1
+              </button>
+              <button type="button" disabled class="bg-soft-sand text-muted-text border-2 border-outline-variant rounded px-gutter-md py-gutter-xs font-label text-label-md cursor-not-allowed">
+                Next
+              </button>
+            </div>
+          </nav>
+
+        </div>
+
+        <!-- EMPTY STATE -->
+        <section id="state-empty" hidden aria-label="No verification records found" class="bg-warm-ivory border-2 border-dashed border-deep-forest rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-soft-sand text-deep-forest">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs max-w-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+              No verification records match your filter
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+              Try widening the date range or clearing your search to view earlier verification attempts.
+            </p>
+          </div>
+          <button type="button" id="clear-filters-btn" class="bg-surface text-deep-forest border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow-gold font-label text-label-lg">
+            Clear filters
+          </button>
+        </section>
+
+        <!-- LOADING STATE -->
+        <section id="state-loading" hidden aria-label="Loading verification history" class="bg-surface border-2 border-deep-forest rounded-lg p-gutter-lg wami-card-shadow flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-48 bg-soft-sand rounded"></div>
+            <div class="h-5 w-24 bg-soft-sand rounded"></div>
+          </div>
+          <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <div class="h-14 w-full bg-warm-ivory border border-outline-variant rounded"></div>
+            <div class="h-14 w-full bg-warm-ivory border border-outline-variant rounded"></div>
+            <div class="h-14 w-full bg-warm-ivory border border-outline-variant rounded"></div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text text-center">
+            Loading verification history...
+          </p>
+        </section>
+
+        <!-- ERROR STATE -->
+        <section id="state-error" hidden aria-label="Error loading verification history" class="bg-terracotta-soft text-on-terracotta-soft border-2 border-deep-forest rounded-lg p-gutter-xl wami-card-shadow flex flex-col items-center text-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-terracotta-soft border-2 border-deep-forest">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">error</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs max-w-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-terracotta-soft">
+              Couldn’t load verification history
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-terracotta-soft text-pretty">
+              We had trouble reaching the verification log. Check your connection and try again.
+            </p>
+          </div>
+          <button type="button" id="retry-load-btn" class="bg-deep-forest text-on-deep-forest border-2 border-deep-forest rounded px-gutter-lg py-gutter-sm wami-btn-shadow font-label text-label-lg">
+            Retry
+          </button>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+          sidebar.classList.toggle('flex-col');
+          menuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const stateLive = document.getElementById('state-live');
+      const stateEmpty = document.getElementById('state-empty');
+      const stateLoading = document.getElementById('state-loading');
+      const stateError = document.getElementById('state-error');
+      const stateButtons = document.querySelectorAll('.state-btn');
+
+      function showViewState(name) {
+        stateLive.hidden = name !== 'live';
+        stateEmpty.hidden = name !== 'empty';
+        stateLoading.hidden = name !== 'loading';
+        stateError.hidden = name !== 'error';
+
+        stateButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-view-state') === name;
+          btn.className = active
+            ? 'state-btn bg-deep-forest text-on-deep-forest rounded px-gutter-sm py-gutter-xs font-label text-label-md'
+            : 'state-btn bg-soft-sand text-on-soft-sand rounded px-gutter-sm py-gutter-xs font-label text-label-md hover:bg-gold-soft';
+        });
+      }
+
+      stateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showViewState(btn.getAttribute('data-view-state'));
+        });
+      });
+
+      const retryBtn = document.getElementById('retry-load-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () { showViewState('live'); });
+      }
+
+      const searchInput = document.getElementById('history-search');
+      const dateSelect = document.getElementById('date-range-filter');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const rows = document.querySelectorAll('.history-row');
+      const cards = document.querySelectorAll('.history-card');
+      const resultsCount = document.getElementById('results-count');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const dateVal = dateSelect ? dateSelect.value : 'all';
+        let visibleRows = 0;
+
+        rows.forEach(function (row) {
+          const status = row.getAttribute('data-status');
+          const rowDate = row.getAttribute('data-date');
+          const text = row.getAttribute('data-search') || '';
+          const matchStatus = activeFilter === 'all' || status === activeFilter;
+          const matchDate = dateVal === 'all' || (dateVal === 'today' && rowDate === 'today') || (dateVal === '7d' && (rowDate === 'today' || rowDate === '7d')) || dateVal === '30d';
+          const matchQuery = !query || text.includes(query);
+          const show = matchStatus && matchDate && matchQuery;
+          row.hidden = !show;
+          if (show) visibleRows++;
+        });
+
+        cards.forEach(function (card) {
+          const status = card.getAttribute('data-status');
+          const text = card.getAttribute('data-search') || '';
+          card.hidden = !((activeFilter === 'all' || status === activeFilter) && (!query || text.includes(query)));
+        });
+
+        if (visibleRows === 0) {
+          showViewState('empty');
+        } else {
+          showViewState('live');
+          if (resultsCount) {
+            resultsCount.textContent = 'Showing 1–' + visibleRows + ' of ' + visibleRows + ' verification records';
+          }
+        }
+      }
+
+      filterChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeFilter = chip.getAttribute('data-filter');
+          filterChips.forEach(function (c) {
+            const isSelected = c === chip;
+            c.setAttribute('aria-pressed', String(isSelected));
+            c.className = isSelected
+              ? 'filter-chip inline-flex items-center bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md shrink-0 whitespace-nowrap'
+              : 'filter-chip inline-flex items-center bg-surface text-deep-forest border-2 border-deep-forest rounded-full px-gutter-md py-gutter-xs font-label text-label-md hover:bg-soft-sand shrink-0 whitespace-nowrap';
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (dateSelect) dateSelect.addEventListener('change', applyFilters);
+
+      const clearBtn = document.getElementById('clear-filters-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (searchInput) searchInput.value = '';
+          if (dateSelect) dateSelect.value = 'all';
+          activeFilter = 'all';
+          filterChips[0].click();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

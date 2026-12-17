@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WAMI-001 · Customer Verification Introduction — Wámi AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'secondary': '#168568',
+        'on-secondary': '#FFFFFF',
+        'accent': '#D9A441',
+        'on-accent': '#123C32',
+        'background': '#FAF8F2',
+        'on-background': '#202824',
+        'surface': '#FFFFFF',
+        'on-surface': '#202824',
+        'surface-variant': '#EEE8DA',
+        'on-surface-variant': '#202824',
+        'muted-text': '#4B5751',
+        'outline': '#123C32',
+        'outline-variant': '#D6D0C4',
+        'deep-forest': '#123C32',
+        'on-deep-forest': '#FFFFFF',
+        'emerald': '#168568',
+        'on-emerald': '#FFFFFF',
+        'warm-ivory': '#FAF8F2',
+        'soft-sand': '#EEE8DA',
+        'on-soft-sand': '#202824',
+        'charcoal': '#202824',
+        'nigerian-gold': '#D9A441',
+        'on-nigerian-gold': '#123C32',
+        'gold-tint': '#F5D687',
+        'on-gold-tint': '#123C32',
+        'gold-soft': '#F7E4B4',
+        'on-gold-soft': '#5F4100',
+        'terracotta': '#C87553',
+        'on-terracotta': '#242424',
+        'terracotta-tint': '#EDC3B1',
+        'on-terracotta-tint': '#410002',
+        'terracotta-soft': '#F8E0D7',
+        'on-terracotta-soft': '#690005',
+        'muted-sage': '#DCE9DF',
+        'on-muted-sage': '#123C32',
+        'info-soft': '#DCEBFA',
+        'on-info-soft': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wami-card-shadow { box-shadow: 3px 4px 0px #123C32; }
+    .wami-btn-shadow { box-shadow: 2px 3px 0px #123C32; }
+    .wami-btn-shadow:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0px #123C32; }
+  </style>
+</head>
+<body class="bg-warm-ivory text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Adire-inspired Segmented Accent Stripe -->
+    <div class="h-2 w-full grid grid-cols-12" aria-hidden="true">
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+      <div class="bg-nigerian-gold"></div>
+      <div class="bg-terracotta"></div>
+      <div class="bg-deep-forest"></div>
+      <div class="bg-emerald"></div>
+    </div>
+
+    <!-- Customer Flow Header (Step 1 of 4) -->
+    <header class="px-gutter-md pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-deep-forest text-on-deep-forest">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">Wámi AI</span>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text tabular-nums">
+        WAMI-001 · Step 1 of 4
+      </span>
+    </header>
+
+    <!-- Progress Bar (Step 1 of 4) -->
+    <div class="px-gutter-md pb-gutter-md">
+      <div class="h-1.5 w-full bg-soft-sand rounded-full overflow-hidden">
+        <div class="h-full w-1/4 bg-emerald rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-gutter-md pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Welcoming Hero -->
+      <section aria-labelledby="intro-heading" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <span data-design-text-token="label-md" class="inline-flex items-center self-start bg-muted-sage text-on-muted-sage font-label text-label-md px-gutter-md py-gutter-xs rounded-full">
+          Hello, Funmi!
+        </span>
+
+        <h1 id="intro-heading" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-deep-forest text-balance">
+          Let’s confirm where your delivery should go
+        </h1>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-muted-text text-pretty">
+          We’re helping your vendor and delivery rider find your exact spot easily. Just explain where you are in your own words — no formal street address needed.
+        </p>
+
+        <!-- Safe Delivery Context Strip (No sensitive personal data exposed) -->
+        <div class="bg-surface border-2 border-deep-forest rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-deep-forest shrink-0" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-forest tabular-nums">
+              Delivery WAMI-001
+            </span>
+          </div>
+          <span class="inline-flex items-center shrink-0 whitespace-nowrap bg-gold-soft text-on-gold-soft rounded-full px-gutter-sm py-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Awaiting confirmation</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Language Selection (4 Supported Languages) -->
+      <section aria-labelledby="language-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md text-deep-forest" aria-hidden="true">translate</span>
+          <h2 id="language-heading" data-design-text-token="title-md" class="font-title text-title-md text-deep-forest">
+            Choose your preferred language
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Preferred language">
+          <button type="button" data-lang="en" aria-pressed="true" class="lang-option flex items-center justify-between gap-gutter-xs bg-nigerian-gold text-on-nigerian-gold border-2 border-deep-forest rounded-md px-gutter-md py-gutter-sm wami-btn-shadow text-left transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">English</span>
+            <span class="material-symbols-outlined text-title-md lang-check" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" data-lang="yo" aria-pressed="false" class="lang-option flex items-center justify-between gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded-md px-gutter-md py-gutter-sm text-left hover:bg-soft-sand transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Yorùbá</span>
+            <span class="material-symbols-outlined text-title-md lang-check hidden" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" data-lang="pcm" aria-pressed="false" class="lang-option flex items-center justify-between gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded-md px-gutter-md py-gutter-sm text-left hover:bg-soft-sand transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nigerian Pidgin</span>
+            <span class="material-symbols-outlined text-title-md lang-check hidden" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" data-lang="ha" aria-pressed="false" class="lang-option flex items-center justify-between gap-gutter-xs bg-surface text-deep-forest border-2 border-deep-forest rounded-md px-gutter-md py-gutter-sm text-left hover:bg-soft-sand transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Hausa</span>
+            <span class="material-symbols-outlined text-title-md lang-check hidden" aria-hidden="true">check_circle</span>
+          </button>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-text">
+          You can switch languages anytime during the conversation.
+        </p>
+      </section>
+
+      <!-- How Verification Works (Reassuring 3-Step Card) -->
+      <section aria-labelledby="how-it-works-heading" class="bg-muted-sage text-on-muted-sage border-2 border-deep-forest rounded-lg p-gutter-md wami-card-shadow flex flex-col gap-gutter-md">
+        <h2 id="how-it-works-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-deep-forest">
+          How this works
+        </h2>
+
+        <ol class="flex flex-col gap-gutter-md">
+          <li class="flex items-start gap-gutter-sm">
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">1</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              Describe where you are using nearby shops, junctions, or landmarks you know.
+            </p>
+          </li>
+
+          <li class="flex items-start gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              Review suggested pins on a map and confirm the spot that matches.
+            </p>
+          </li>
+
+          <li class="flex items-start gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-deep-forest text-on-deep-forest rounded-full shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">3</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-muted-sage text-pretty">
+              Your rider receives the confirmed destination — fewer direction calls.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Consent & Privacy Notice -->
+      <section aria-label="Privacy and consent" class="bg-soft-sand text-on-soft-sand rounded-md p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-deep-forest shrink-0" aria-hidden="true">lock</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-soft-sand text-pretty">
+          Your location details are used only to deliver <strong class="tabular-nums">WAMI-001</strong>. We will ask before requesting GPS, and nothing is marked confirmed until you approve it.
+        </p>
+      </section>
+
+      <!-- Primary Action & Help -->
+      <div class="flex flex-col items-center gap-gutter-md pt-gutter-xs">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-emerald text-on-emerald border-2 border-deep-forest rounded px-gutter-lg py-gutter-md wami-btn-shadow transition-transform duration-state-change hover:bg-deep-forest">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Verification</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs text-deep-forest hover:text-emerald transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md underline">Need help? Contact vendor</span>
+        </button>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const options = document.querySelectorAll('.lang-option');
+      options.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          options.forEach(function (other) {
+            other.setAttribute('aria-pressed', 'false');
+            other.classList.remove('bg-nigerian-gold', 'text-on-nigerian-gold', 'wami-btn-shadow');
+            other.classList.add('bg-surface', 'text-deep-forest');
+            const icon = other.querySelector('.lang-check');
+            if (icon) icon.classList.add('hidden');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('bg-surface', 'text-deep-forest');
+          btn.classList.add('bg-nigerian-gold', 'text-on-nigerian-gold', 'wami-btn-shadow');
+          const activeIcon = btn.querySelector('.lang-check');
+          if (activeIcon) activeIcon.classList.remove('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
