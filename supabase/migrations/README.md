@@ -21,12 +21,26 @@ Never edit a migration that has been applied to a shared environment. Add a new 
 
 ## Status
 
-No schema migration has been written yet. `T-002` establishes the directory, tooling
-config and naming convention only. The schema and RLS policies land with the tasks that
-own them (`T-006` role guards and policies, `T-009` verification state machine).
+- `0001_initial_schema.sql` creates the 17 tables, the reconciled enums, indexes, the
+  `updated_at` triggers, the immutability guards, and enables RLS on every table.
+- `0002_rls_policies.sql` (T-006) is not written yet. With RLS on and no policies, every
+  `anon` and `authenticated` request is denied until those policies land.
+- `supabase/seed.sql` is still a placeholder, see ADR-008 D-8.
 
-Do not hand write a migration that has never been applied. Apply and verify with the
-Supabase CLI before opening a pull request:
+## Verifying without the Supabase CLI
+
+`scripts/verify_migrations.sh` spins up a throwaway local Postgres cluster, stubs the
+Supabase parts (`auth.users`, the `anon`, `authenticated`, `service_role` roles, the default
+grants), applies every migration in order, runs `supabase/tests/*.sql`, and applies the seed.
+
+```bash
+scripts/verify_migrations.sh
+```
+
+It needs Postgres server binaries (`postgresql` package). It is not a substitute for the
+Supabase CLI: it does not exercise PostgREST, GoTrue, or hosted role behaviour.
+
+On a machine with the Supabase CLI and Docker, the real check is still:
 
 ```bash
 supabase start
