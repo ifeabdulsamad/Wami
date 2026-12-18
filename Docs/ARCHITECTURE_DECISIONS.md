@@ -4,6 +4,10 @@
 **Date:** 2026-12-17  
 **Scope:** Monorepo layout, LLM abstraction, Mapping strategy, Voice/Telephony MVP boundary, Auth/Tenancy, UI scope, and Git workflow.
 
+> Open conflicts found after this record was approved, plus the 2026-12-18 scope reset, are
+> proposed in [`ADR-008-scope-reset-and-open-conflicts.md`](./ADR-008-scope-reset-and-open-conflicts.md).
+> ADR-008 item D-7 proposes moving voice out of the MVP, which supersedes ADR-004 item 1 if approved.
+
 > **Legend used throughout this document:**
 > - **Confirmed fact:** Directly observed in the repository, local toolchain, or verified official provider documentation.
 > - **Existing project requirement:** Mandated by `AGENTS.md`, `PRD.md`, `technical-architecture.md`, `Database schema.md`, `API specification and integration.md`, `UI.md`, or `responsive-specs.md`.
