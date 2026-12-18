@@ -73,7 +73,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
-| T-009 | Implement verification state machine | Hermes | Not verified | — | Confirm permitted states and transitions |
+| T-009 | Implement verification state machine | Hermes | In review | `feat/T-009-verification-state-machine` | Domain layer done and unit tested; edge list in `Docs/STATE_MACHINES.md` needs owner sign-off before routes are written |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
 | T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | — | Confirm AI specification and LLM adapter |
@@ -98,6 +98,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-002 | Hermes | 2026-12-18 | `feat/T-002-monorepo-foundation` | Review and merge into `integration`, then unblock T-003 |
 | Scope reset and open conflicts (ADR-008) | Hermes | 2026-12-18 | `docs/adr-008-scope-reset` (stacked on T-002) | Owner decision on D-1 to D-10 |
 | Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
+| T-009 verification state machine, domain layer | Hermes | 2026-12-18 | `feat/T-009-verification-state-machine` (stacked on the schema branch) | Owner signs off `Docs/STATE_MACHINES.md` section 7, then routes and persistence land in T-011 |
 
 Branches are stacked because nothing can be pushed or merged yet (no repository credentials in the
 Hermes environment). Once push works, each branch is rebased onto `integration` and opened as its own
