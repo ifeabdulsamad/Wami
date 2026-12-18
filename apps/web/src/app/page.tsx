@@ -25,7 +25,7 @@ export default function HomePage() {
 
       <header className="pt-10">
         <p className="font-label text-label-md uppercase tracking-[0.2em] text-muted-text">
-          Kwara AI Summit 2.0
+          Location verification for Nigerian deliveries
         </p>
         <h1 className="mt-2 font-display text-display-lg-mobile text-deep-forest sm:text-display-lg">
           Wámi AI
