@@ -1,4 +1,4 @@
-# Wámi AI — ADR-008: Open Conflicts and Scope Reset
+# Wámi AI - ADR-008: Open Conflicts and Scope Reset
 
 **Status:** Proposed (awaiting Project Owner approval)  
 **Date:** 2026-12-18  
@@ -133,6 +133,16 @@ skipped. Roadmap milestones keep their content; their order is still valid witho
 | M5 Voice | Telephony evaluation, calls, speech, fallback | T-019 to T-022 |
 
 M1 is the first milestone that a real vendor could use on a single delivery.
+
+### D-11 `call_status` vocabulary
+
+**Conflict.** The migration defines `call_status` values
+(`initiated, ringing, answered, completed, failed, no_answer, busy, incomplete`) that
+appear in no approved specification, which lists the column without values.
+
+**Proposal.** Keep them as the proposed vocabulary for the voice phase and mirror them in
+`packages/api-contracts`. They are unused while D-7 holds, so approving or replacing them
+later costs nothing.
 
 ---
 

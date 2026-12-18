@@ -35,7 +35,11 @@ T-002 created the working foundation on branch `feat/T-002-monorepo-foundation` 
 - `apps/web`: Next.js 16 (App Router) + Tailwind 3 with the frozen design tokens. The home page calls the backend health endpoint.
 - `apps/api`: FastAPI on Python 3.12 with `uv`, `GET /api/v1/health` returning the standard envelope.
 - `packages/api-contracts`: shared TypeScript envelope, health, and reconciled enum types.
-- `supabase/`: `config.toml`, `migrations/` with a naming convention, `seed.sql` placeholder. No SQL migration written yet (see blockers).
+- `supabase/`: `0001_initial_schema.sql` with 17 tables, reconciled enums, indexes,
+  immutability and confirmation triggers, RLS enabled everywhere; plus a local verification
+  harness in `scripts/verify_migrations.sh`. RLS policies and seed data are still open.
+- `apps/api/app/domain/`: verification state machines, customer token hashing and audit
+  record building, unit tested. No HTTP routes use them yet.
 - `.env.example` templates for both apps with no real secrets.
 
 T-001 audited the full repository and reconciled architecture, schema, API, provider, and UI specifications in `Docs/`. No application code, migrations, or dependencies existed prior to `T-002`.
@@ -110,8 +114,8 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
-| 2026-12-18 | Nine specification conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-10) | Open |
-| 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Three branches (T-002, ADR-008, schema) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
+| 2026-12-18 | Open conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-11) | Open |
+| 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Four branches (T-002, ADR-008, schema, T-009) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
 | 2026-12-18 | `0001_initial_schema.sql` has never been executed | SQL is written and hand reviewed, but no Postgres ran here, so it is unverified | Hermes | Run `scripts/verify_migrations.sh` (needs the `postgresql` package) or `supabase db reset`, then fix whatever fails | Open |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
@@ -153,16 +157,21 @@ Only record checks that were actually run. Include the command, environment, dat
 
 | Date | Environment | Check | Result | Notes |
 |---|---|---|---|---|
-| — | — | No checks recorded yet | — | — |
+| 2026-12-18 | Hermes sandbox, Node 20.20.2, npm 10.8.2 | `npm install` | 392 packages added | 29 minutes on a slow network |
+| 2026-12-18 | Hermes sandbox | `npm run typecheck` | exit 0 | tsc --noEmit |
+| 2026-12-18 | Hermes sandbox | `npm run build` | compiled, 3 static routes | 16.2s cold, 2.5s cached |
+| 2026-12-18 | Hermes sandbox | `npm run dev` then GET `/` | HTTP 200, 18458 bytes | brand content present |
+| 2026-12-18 | Hermes sandbox, Python 3.12.13 | `npm run api:dev`, GET `/api/v1/health` | HTTP 200, standard envelope | database reported not_configured |
+| 2026-12-18 | Hermes sandbox | `npm run api:test` | 71 passed | 5 health, 6 error envelope, 60 domain |
+| 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary and the network died during install |
+| 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
-1. Inspect the current repository tree and existing documentation. Do not overwrite or recreate existing work.
-2. Compare the repository with Documents 01–11 and identify missing, outdated, or conflicting specifications.
-3. Verify the actual Git branches and agree on the integration workflow.
-4. Record the real frontend, backend, and test commands.
-5. Update task statuses based on evidence.
-6. Activate the earliest incomplete task with a clear owner, dependencies, acceptance criteria, and test plan.
+1. Owner: supply push credentials so the four branches can become pull requests.
+2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
+3. Hermes: T-011 routes for the customer verification flow on top of the T-009 domain layer. Needs a database: the hosted Supabase project or local Postgres.
+4. Anyone with Postgres: run `scripts/verify_migrations.sh` and report failures.
 
 ---
 
