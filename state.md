@@ -66,7 +66,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | ID | Task | Suggested owner | Status | Branch / PR | Blocker or next action |
 |---|---|---|---|---|---|
 | T-001 | Inspect and baseline repository | Antigravity | Done | `main` | Baseline audited & reconciled in `Docs/` |
-| T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | In review | `feat/T-002-monorepo-foundation` | Awaiting review and merge into `integration`; no SQL migration written yet |
+| T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | In review | `feat/T-002-monorepo-foundation` | Awaiting review and merge into `integration`; schema migration now exists on `feat/db-0001-initial-schema` |
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
 | T-005 | Implement Supabase authentication integration | Hermes | Not verified | — | Confirm auth and token-validation design |
@@ -96,6 +96,12 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | Task | Owner | Started | Branch | Expected handoff |
 |---|---|---|---|---|
 | T-002 | Hermes | 2026-12-18 | `feat/T-002-monorepo-foundation` | Review and merge into `integration`, then unblock T-003 |
+| Scope reset and open conflicts (ADR-008) | Hermes | 2026-12-18 | `docs/adr-008-scope-reset` (stacked on T-002) | Owner decision on D-1 to D-10 |
+| Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
+
+Branches are stacked because nothing can be pushed or merged yet (no repository credentials in the
+Hermes environment). Once push works, each branch is rebased onto `integration` and opened as its own
+pull request.
 
 ## 7. Blockers and decisions
 
@@ -104,7 +110,8 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
 | 2026-12-18 | Nine specification conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-10) | Open |
-| 2026-12-18 | No SQL migration written yet | Tables, enums and RLS for T-006 and T-009 have no schema to build on | Hermes | Write `0001_initial_schema.sql` from `Docs/SPECIFICATION_RECONCILIATION.md` section 4 and apply it with the Supabase CLI | Open |
+| 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Three branches (T-002, ADR-008, schema) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
+| 2026-12-18 | `0001_initial_schema.sql` has never been executed | SQL is written and hand reviewed, but no Postgres ran here, so it is unverified | Hermes | Run `scripts/verify_migrations.sh` (needs the `postgresql` package) or `supabase db reset`, then fix whatever fails | Open |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
