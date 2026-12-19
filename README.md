@@ -302,7 +302,7 @@ Refer to the implementation task breakdown and `state.md` for the current task l
 
 ## Project context
 
-Wámi AI is being developed for the Kwara AI Summit 2.0 hackathon, scheduled for 18–19 December 2026. The product scope and implementation may evolve as the team validates the experience.
+Wámi AI is being built as a product. It was originally scoped for the Kwara AI Summit 2.0 hackathon (18 to 19 December 2026), which the team did not enter. Unresolved specification conflicts and the resulting scope reset are proposed in [`Docs/ADR-008-scope-reset-and-open-conflicts.md`](./Docs/ADR-008-scope-reset-and-open-conflicts.md) and await owner approval.
 
 ## Contributing
 

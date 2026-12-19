@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-18  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `T-002` implemented on `feat/T-002-monorepo-foundation` by Hermes, in review. `T-003` not started.
+**Status:** Phase 0. `T-002` implemented on `feat/T-002-monorepo-foundation` by Hermes, in review. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
@@ -103,6 +103,7 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
+| 2026-12-18 | Nine specification conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-10) | Open |
 | 2026-12-18 | No SQL migration written yet | Tables, enums and RLS for T-006 and T-009 have no schema to build on | Hermes | Write `0001_initial_schema.sql` from `Docs/SPECIFICATION_RECONCILIATION.md` section 4 and apply it with the Supabase CLI | Open |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
