@@ -116,7 +116,7 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
 | 2026-12-18 | Open conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-11) | Open |
-| 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Four branches (T-002, ADR-008, schema, T-009) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
+| 2026-12-18 | No repository credentials in the Hermes environment, so nothing could be pushed | Work existed only in one sandbox | Owner | Resolved 2026-12-19: four branches pushed and four pull requests opened, stacked: #1 T-002 into `integration`, #2 ADR-008 into #1, #3 schema into #2, #4 T-009 and the working loop into #3 | Resolved |
 | 2026-12-18 | `0001_initial_schema.sql` was never executed | The migration was unproven SQL | Hermes | Resolved 2026-12-19: applied to hosted project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12) through the Management API, and `0001_schema_checks.sql` ran clean | Resolved |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
@@ -184,11 +184,12 @@ Only record checks that were actually run. Include the command, environment, dat
 
 1. Owner: supply push credentials so the four branches can become pull requests.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
-3. Owner: open the link from a real browser and check the customer screen by eye. `/verify/[token]` is built and served (200) but nobody has looked at it in a browser yet, and the GPS button needs a device with location permission.
-4. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
-5. Hermes: RLS policies as `0003`, since the customer screens will use the publishable key.
-6. Owner: rotate the service key, JWT secret and access token before production, all three have passed through a chat transcript.
-7. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
+3. Owner: review pull requests #1 to #4 in order. Each is stacked on the one before it, so #1 merges first.
+4. Owner: open the link from a real browser and check the customer screen by eye. `/verify/[token]` is built and served (200) but nobody has looked at it in a browser yet, and the GPS button needs a device with location permission.
+5. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
+6. Hermes: RLS policies as `0003`, since the customer screens will use the publishable key.
+7. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript.
+8. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
 ---
 
