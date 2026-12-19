@@ -1,8 +1,8 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-18  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Baseline audited and specification decisions approved by Project Owner; ready for Phase 0 (`T-002`).
+**Status:** Phase 0. `T-002` implemented on `feat/T-002-monorepo-foundation` by Hermes, in review. `T-003` not started.
 
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
@@ -26,8 +26,17 @@ Wámi AI helps customers clarify informal destination descriptions and confirm t
 ## 2. Current project status
 
 **Overall phase:** Phase 0 — Repository & engineering foundation  
-**Implementation status:** T-001 complete; T-002 active (`feat/T-002-monorepo-foundation`)  
-**Current focus:** Commit baseline documentation + `.gitignore`, establish `integration` branch from `main`, and scaffold the monorepo (`apps/web`, `apps/api`, `packages/api-contracts`, `supabase`).
+**Implementation status:** T-001 complete; T-002 in review (`feat/T-002-monorepo-foundation`, owner Hermes since 2026-12-18); T-003 blocked on T-002 merge  
+**Current focus:** Review and merge T-002, then start T-003 quality gates.
+
+T-002 created the working foundation on branch `feat/T-002-monorepo-foundation` (commit recorded in the pull request):
+
+- Root `package.json` with npm workspaces (`apps/web`, `packages/api-contracts`). `pnpm` is not used.
+- `apps/web`: Next.js 16 (App Router) + Tailwind 3 with the frozen design tokens. The home page calls the backend health endpoint.
+- `apps/api`: FastAPI on Python 3.12 with `uv`, `GET /api/v1/health` returning the standard envelope.
+- `packages/api-contracts`: shared TypeScript envelope, health, and reconciled enum types.
+- `supabase/`: `config.toml`, `migrations/` with a naming convention, `seed.sql` placeholder. No SQL migration written yet (see blockers).
+- `.env.example` templates for both apps with no real secrets.
 
 T-001 audited the full repository and reconciled architecture, schema, API, provider, and UI specifications in `Docs/`. No application code, migrations, or dependencies existed prior to `T-002`.
 
@@ -57,7 +66,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | ID | Task | Suggested owner | Status | Branch / PR | Blocker or next action |
 |---|---|---|---|---|---|
 | T-001 | Inspect and baseline repository | Antigravity | Done | `main` | Baseline audited & reconciled in `Docs/` |
-| T-002 | Establish reproducible developer setup | Antigravity | In progress | `feat/T-002-monorepo-foundation` | Scaffold `apps/web`, `apps/api`, `packages/api-contracts`, `supabase` |
+| T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | In review | `feat/T-002-monorepo-foundation` | Awaiting review and merge into `integration`; no SQL migration written yet |
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
 | T-005 | Implement Supabase authentication integration | Hermes | Not verified | — | Confirm auth and token-validation design |
@@ -86,7 +95,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 
 | Task | Owner | Started | Branch | Expected handoff |
 |---|---|---|---|---|
-| T-002 | Antigravity | 2026-12-17 | `feat/T-002-monorepo-foundation` | Monorepo scaffold, `npm.cmd` + `uv` setup, `.env.example`, `GET /api/v1/health` verified |
+| T-002 | Hermes | 2026-12-18 | `feat/T-002-monorepo-foundation` | Review and merge into `integration`, then unblock T-003 |
 
 ## 7. Blockers and decisions
 
@@ -94,7 +103,10 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
-| — | No blockers recorded yet | — | — | Inspect repository and specifications before activation | Open |
+| 2026-12-18 | No SQL migration written yet | Tables, enums and RLS for T-006 and T-009 have no schema to build on | Hermes | Write `0001_initial_schema.sql` from `Docs/SPECIFICATION_RECONCILIATION.md` section 4 and apply it with the Supabase CLI | Open |
+| 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
+| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
+| 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
 
 Decisions that must be confirmed against the approved specifications include:
 
@@ -113,7 +125,7 @@ _Record the latest handoff for each completed or paused task. Link the pull requ
 
 | Date | Task | From | To | Summary / PR |
 |---|---|---|---|---|
-| — | — | — | — | No handoffs recorded yet |
+| 2026-12-18 | T-002 | Hermes | Project owner (review) | Monorepo foundation on `feat/T-002-monorepo-foundation`. Verified: `npm install` (392 packages), `npm run typecheck`, `npm run build`, `next dev` served `/` with HTTP 200, `uv sync`, `GET /api/v1/health` returned 200 with the standard envelope, `pytest` 5 passed. |
 
 ### Handoff checklist
 
