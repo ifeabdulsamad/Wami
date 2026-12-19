@@ -40,6 +40,11 @@ class Settings(BaseSettings):
 
     verification_link_base_url: str = "http://localhost:3000"
 
+    # Geocoder. Nominatim is keyless; the User-Agent is required by its usage policy.
+    maps_user_agent: str = "WamiAI-dev/0.1 (ifabdulsamad@gmail.com)"
+    maps_country_code: str = "ng"
+    maps_search_limit: int = 3
+
     @property
     def database_configured(self) -> bool:
         """True only when server-side Supabase credentials are present."""

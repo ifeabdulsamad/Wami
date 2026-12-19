@@ -147,6 +147,9 @@ class Repository:
     async def create_candidate(self, row: dict[str, Any]) -> dict[str, Any]:
         return await self.client.insert("location_candidates", row)
 
+    async def create_candidates(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return await self.client.insert_many("location_candidates", rows)
+
     async def get_candidate(self, candidate_id: str) -> dict[str, Any] | None:
         return await self.client.select_one(
             "location_candidates", {"id": f"eq.{candidate_id}", "select": "*"}

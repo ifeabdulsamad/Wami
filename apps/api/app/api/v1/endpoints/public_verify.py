@@ -13,6 +13,7 @@ refuses the update unless a confirmed session row already exists for that addres
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -29,6 +30,9 @@ from app.domain.verification import (
     transition_session_status,
     transition_verification_status,
 )
+from app.core.config import Settings, get_settings
+from app.domain.clues import search_queries
+from app.infra import nominatim
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
 from app.schemas.verification import (
@@ -38,6 +42,7 @@ from app.schemas.verification import (
     GpsAccepted,
     GpsSubmission,
     PublicSessionView,
+    SearchResult,
 )
 
 router = APIRouter(prefix="/public/verify", tags=["public verification"])
@@ -158,6 +163,117 @@ async def get_public_session(
             confirmed_latitude=address.get("latitude"),
             confirmed_longitude=address.get("longitude"),
             candidates=[_candidate_view(row) for row in candidates],
+        ),
+    )
+
+
+@router.post("/{token}/search", response_model=ApiSuccess[SearchResult])
+async def search_by_description(
+    ctx: SessionContext = Depends(get_verification_session),
+    repo: Repository = Depends(get_repository),
+) -> ApiSuccess[SearchResult]:
+    """Turn the customer's own description into candidates for them to judge.
+
+    The description is sent to the geocoder exactly as the customer wrote it. Nothing is
+    cleaned up, rewritten or sent anywhere else, and the result is still only a
+    suggestion: the customer chooses.
+    """
+    if ctx.address["verification_status"] == VerificationStatus.CONFIRMED:
+        raise HTTPException(status_code=409, detail="Destination is already confirmed")
+    if ctx.session["session_status"] in {
+        SessionStatus.CONFIRMED,
+        SessionStatus.EXPIRED,
+        SessionStatus.FAILED,
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Verification session is '{ctx.session['session_status']}' "
+                "and no longer accepts input"
+            ),
+        )
+
+    settings: Settings = get_settings()
+    description = str(ctx.address["original_description"])
+
+    # Ask about the place name first, then broader wordings. The first query that returns
+    # anything wins, so a vague sentence still gets a chance without hammering the API.
+    results: list[dict[str, Any]] = []
+    for query in search_queries(description):
+        try:
+            results = await nominatim.search(
+                query,
+                user_agent=settings.maps_user_agent,
+                country_code=settings.maps_country_code,
+                limit=settings.maps_search_limit,
+            )
+        except nominatim.GeocoderUnavailable as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="The map search did not answer. Try again in a moment.",
+            ) from exc
+        if results:
+            break
+        # Nominatim allows one request per second and we may try up to three.
+        await asyncio.sleep(1.1)
+
+    rows = nominatim.to_candidate_rows(
+        results, address_id=ctx.address_id, session_id=ctx.session_id
+    )
+
+    existing = await repo.list_candidates(ctx.address_id)
+    seen = {
+        str(row["provider_place_id"])
+        for row in existing
+        if row.get("provider_place_id") is not None
+    }
+    fresh = [
+        row
+        for row in rows
+        if row["provider_place_id"] is None or row["provider_place_id"] not in seen
+    ]
+    if fresh:
+        await repo.create_candidates(fresh)
+
+    address_status = str(ctx.address["verification_status"])
+    session_status = str(ctx.session["session_status"])
+
+    if rows:
+        address_status = _advance_address(address_status, VerificationStatus.CANDIDATE_FOUND)
+        if address_status != ctx.address["verification_status"]:
+            await repo.update_address(ctx.address_id, {"verification_status": address_status})
+
+        session_status = _advance_session(session_status, SessionStatus.AWAITING_CONFIRMATION)
+        if session_status != ctx.session["session_status"]:
+            await repo.update_session(ctx.session_id, {"session_status": session_status})
+
+    await repo.append_audit(
+        build_audit_event(
+            action="candidate.search",
+            entity_type="addresses",
+            entity_id=ctx.address_id,
+            actor_role="customer",
+            metadata={"provider": nominatim.PROVIDER_NAME, "returned": len(rows)},
+        )
+    )
+
+    candidates = await repo.list_candidates(ctx.address_id)
+    message = (
+        f"{len(rows)} possible location{'s' if len(rows) != 1 else ''} found. "
+        "None of them is confirmed until you choose."
+        if rows
+        else "No location matched that description. You can share your position instead."
+    )
+
+    return ApiSuccess(
+        message=message,
+        data=SearchResult(
+            provider=nominatim.PROVIDER_NAME,
+            session_status=session_status,
+            verification_status=address_status,
+            candidates=[_candidate_view(row) for row in candidates],
+            message=message,
+            geocoder_candidates_found=len(rows),
         ),
     )
 

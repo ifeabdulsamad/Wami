@@ -119,7 +119,7 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | 2026-12-18 | No repository credentials in the Hermes environment, so nothing could be pushed | Work existed only in one sandbox | Owner | Resolved 2026-12-19: four branches pushed and four pull requests opened, stacked: #1 T-002 into `integration`, #2 ADR-008 into #1, #3 schema into #2, #4 T-009 and the working loop into #3 | Resolved |
 | 2026-12-18 | `0001_initial_schema.sql` was never executed | The migration was unproven SQL | Hermes | Resolved 2026-12-19: applied to hosted project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12) through the Management API, and `0001_schema_checks.sql` ran clean | Resolved |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
-| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
+| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012 (LLM), T-019, T-020 | Owner | Maps are no longer blocked: T-013 uses keyless Nominatim, with the 30 day coordinate expiry path exercised | Partly resolved |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
 | 2026-12-19 | Customer confirmation loop built before authentication (owner decision: skip auth for now) | Vendor endpoints resolve identity from `DEV_VENDOR_PROFILE_ID`, not a JWT. Refused unless `APP_ENV=development` and `DEV_AUTH_BYPASS=true`, and the server key bypasses RLS | Owner | Replace `app/api/deps.py:get_current_vendor` with JWT verification in T-005; no route signature changes | Accepted risk |
 | 2026-12-19 | Creating a delivery inserts customer, address and delivery as three separate PostgREST calls with no transaction | A failure part way through can leave a customer or address with no delivery | Hermes | Move the bundle into a Postgres function and call it over RPC | Open |
@@ -172,7 +172,9 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `0002_delivery_reference_sequence.sql` applied | sequence default generates `WAMI-2026-00001` | numbers references in the database instead of application code |
 | 2026-12-19 | Hosted project | live loop through the real app and database: create delivery, issue link, customer GPS, customer confirm | delivery `WAMI-2026-00001`, address `confirmed` at 8.4966/4.5421, delivery `address_confirmed`, 4 audit rows, 1 candidate `selected_by_customer` | second confirm 409, bad token 404, unknown identity 403 |
 | 2026-12-19 | Hosted project | session token storage after confirmation | `token_prefix` H6NlHRuL, `token_hash` 64 hex chars, `customer_confirmed` true, `confirmed_by_channel` web | raw token never persisted |
-| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 84 passed, 3.02s | includes readiness probe and flow rule tests |
+| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 91 passed, 19.06s | adds clue extraction, geocoder mapping and flow rules |
+| 2026-12-19 | Hosted project, real Nominatim | description to candidates: "my house dey behind the filling station for Tanke" | 3 candidates, one of them Orange Fuel Station Tanke Ilorin (8.4848, 4.5933) | the place-name query is tried first; the full sentence alone returns nothing |
+| 2026-12-19 | Hosted project | confirming a geocoder candidate on WAMI-2026-00004 | address confirmed, source geocoder, confirmed_provider nominatim, place id 41368322, candidate coords_expires_at 2027-01-18, delivery address_confirmed | 30 day expiry path exercised, unlike the GPS path |
 | 2026-12-19 | Hermes sandbox | `npx tsc --noEmit` | exit 0 | after adding the customer screen |
 | 2026-12-19 | Hermes sandbox | `npm run build` | compiled, routes `/`, `/_not-found`, `/verify/[token]` | 41s compile |
 | 2026-12-19 | Sandbox, real uvicorn on :8000 and next start on :3000 | delivery `WAMI-2026-00002` created and a link issued over HTTP, public context read back | 201 then 200, CORS preflight 200 with `access-control-allow-origin: http://localhost:3000` | second delivery proves the reference sequence, not a hardcoded value |
@@ -182,12 +184,12 @@ Only record checks that were actually run. Include the command, environment, dat
 
 ## 10. Immediate next actions
 
-1. Owner: supply push credentials so the four branches can become pull requests.
+1. Owner: review pull requests #1 to #4 in order. They are stacked, so #1 merges first.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
-3. Owner: review pull requests #1 to #4 in order. Each is stacked on the one before it, so #1 merges first.
-4. Owner: open the link from a real browser and check the customer screen by eye. `/verify/[token]` is built and served (200) but nobody has looked at it in a browser yet, and the GPS button needs a device with location permission.
+3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
+4. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate".
 5. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
-6. Hermes: RLS policies as `0003`, since the customer screens will use the publishable key.
+6. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key.
 7. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript.
 8. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 

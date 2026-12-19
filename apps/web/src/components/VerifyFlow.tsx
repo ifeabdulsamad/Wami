@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   confirmCandidate,
   fetchVerificationSession,
+  searchCandidates,
   submitGps,
   type Candidate,
   type PublicSession,
@@ -48,6 +49,19 @@ export function VerifyFlow({ token }: { token: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const findFromDescription = useCallback(async () => {
+    setBusy(true);
+    setMessage(null);
+    const result = await searchCandidates(token);
+    setBusy(false);
+    if (result.ok) {
+      await load();
+      setMessage("Suggestions loaded. Check each one before you confirm.");
+    } else {
+      setMessage(result.reason);
+    }
+  }, [load, token]);
 
   const shareLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -147,8 +161,8 @@ export function VerifyFlow({ token }: { token: string }) {
 
             {session.candidates.length === 0 ? (
               <p className="mt-4 font-body text-body-md text-muted-text">
-                No locations yet. Share your position below and it will appear here for you to
-                approve.
+                No locations yet. Ask for suggestions from your description, or share your
+                position. Either way it appears here for you to approve.
               </p>
             ) : (
               <ul className="mt-4 space-y-3">
@@ -178,6 +192,14 @@ export function VerifyFlow({ token }: { token: string }) {
             )}
 
             <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={findFromDescription}
+                disabled={busy}
+                className="rounded-lg bg-nigerian-gold px-4 py-2 font-label text-label-md text-on-nigerian-gold disabled:opacity-50"
+              >
+                Find a location from my description
+              </button>
               <button
                 type="button"
                 onClick={shareLocation}

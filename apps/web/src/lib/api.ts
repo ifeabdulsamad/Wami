@@ -88,6 +88,26 @@ export async function fetchVerificationSession(
   }
 }
 
+/** Search the map from the customer's own description. Candidates still need confirming. */
+export async function searchCandidates(
+  token: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/search`,
+      { method: "POST", signal: AbortSignal.timeout(12000) },
+    );
+
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response) };
+    }
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
 /** Send the customer's own GPS position. It becomes a candidate, not a confirmation. */
 export async function submitGps(
   token: string,

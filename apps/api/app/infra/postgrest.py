@@ -127,6 +127,21 @@ class PostgrestClient:
             return result[0]
         return result if isinstance(result, dict) else {}
 
+    async def insert_many(
+        self,
+        table: str,
+        rows: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        if not rows:
+            return []
+        result = await self._request(
+            "POST",
+            table,
+            body=rows,
+            prefer="return=representation",
+        )
+        return result if isinstance(result, list) else []
+
     async def update(
         self,
         table: str,

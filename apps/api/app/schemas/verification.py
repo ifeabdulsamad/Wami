@@ -62,6 +62,17 @@ class GpsSubmission(BaseModel):
     accuracy_meters: float | None = Field(default=None, ge=0, le=100000)
 
 
+class SearchResult(BaseModel):
+    """Outcome of a map search on the customer's own description."""
+
+    provider: str
+    session_status: str
+    verification_status: str
+    candidates: list[CandidateView]
+    message: str
+    geocoder_candidates_found: int
+
+
 class GpsAccepted(BaseModel):
     candidate_id: UUID
     session_status: str
