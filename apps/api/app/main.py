@@ -15,6 +15,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import ErrorCode, code_for_status, error_response
+from app.domain.errors import DomainError
+from app.infra.postgrest import PostgrestError
 
 logger = logging.getLogger("wami.api")
 
@@ -49,7 +51,7 @@ def create_app() -> FastAPI:
         allow_origins=[settings.frontend_origin],
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Dev-Profile-Id"],
     )
 
     application.include_router(api_router, prefix=settings.api_v1_prefix)
@@ -76,6 +78,43 @@ def create_app() -> FastAPI:
             message="Request validation failed",
             code=ErrorCode.VALIDATION_ERROR,
             details=_validation_details(exc),
+        )
+
+    @application.exception_handler(DomainError)
+    async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
+        """A business rule rejected the request. 409 with the rule's own message."""
+        return error_response(
+            status_code=409,
+            message=str(exc),
+            code=ErrorCode.CONFLICT,
+        )
+
+    @application.exception_handler(PostgrestError)
+    async def postgrest_error_handler(request: Request, exc: PostgrestError) -> JSONResponse:
+        """Map database constraint failures to honest HTTP statuses.
+
+        A check or unique violation means the caller asked for something the schema
+        refuses, so it is a 409 and not a 500. The Postgres message is returned because
+        these messages describe the constraint, not the data.
+        """
+        if exc.code in {"23505", "23514", "23503"}:
+            return error_response(
+                status_code=409,
+                message=exc.message,
+                code=ErrorCode.CONFLICT,
+                details={"constraint": exc.code},
+            )
+        if exc.code == "42501":
+            return error_response(
+                status_code=403,
+                message="The database refused the operation",
+                code=ErrorCode.FORBIDDEN,
+            )
+        logger.error("database error: %s", exc)
+        return error_response(
+            status_code=503,
+            message="The database is unavailable",
+            code=ErrorCode.INTERNAL_ERROR,
         )
 
     @application.exception_handler(Exception)

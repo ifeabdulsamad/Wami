@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     supabase_jwt_secret: str | None = None
 
+    # Temporary: identity is taken from configuration instead of a verified JWT so the
+    # delivery and confirmation flow can be exercised before T-005 lands. Refused
+    # outside APP_ENV=development.
+    dev_auth_bypass: bool = False
+    dev_vendor_profile_id: str | None = None
+
+    verification_link_base_url: str = "http://localhost:3000"
+
     @property
     def database_configured(self) -> bool:
         """True only when server-side Supabase credentials are present."""

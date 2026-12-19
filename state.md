@@ -121,6 +121,8 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
+| 2026-12-19 | Customer confirmation loop built before authentication (owner decision: skip auth for now) | Vendor endpoints resolve identity from `DEV_VENDOR_PROFILE_ID`, not a JWT. Refused unless `APP_ENV=development` and `DEV_AUTH_BYPASS=true`, and the server key bypasses RLS | Owner | Replace `app/api/deps.py:get_current_vendor` with JWT verification in T-005; no route signature changes | Accepted risk |
+| 2026-12-19 | Creating a delivery inserts customer, address and delivery as three separate PostgREST calls with no transaction | A failure part way through can leave a customer or address with no delivery | Hermes | Move the bundle into a Postgres function and call it over RPC | Open |
 
 Decisions that must be confirmed against the approved specifications include:
 
@@ -167,7 +169,10 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux, Postgres 17.12, eu-central-2 | apply `supabase/migrations/0001_initial_schema.sql` via Management API | HTTP 201, no error | first execution of the migration anywhere |
 | 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | structure query | 17 public tables, 17 with RLS, 18 enums, 5 public functions | matches the reconciled contract |
 | 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `supabase/tests/0001_schema_checks.sql` | passed, transaction rolled back, 0 leftover rows | first run failed: a rider profile fixture had no `auth.users` row; fixed in the checks file |
-| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 78 passed, 1.77s | includes the new readiness probe tests |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `0002_delivery_reference_sequence.sql` applied | sequence default generates `WAMI-2026-00001` | numbers references in the database instead of application code |
+| 2026-12-19 | Hosted project | live loop through the real app and database: create delivery, issue link, customer GPS, customer confirm | delivery `WAMI-2026-00001`, address `confirmed` at 8.4966/4.5421, delivery `address_confirmed`, 4 audit rows, 1 candidate `selected_by_customer` | second confirm 409, bad token 404, unknown identity 403 |
+| 2026-12-19 | Hosted project | session token storage after confirmation | `token_prefix` H6NlHRuL, `token_hash` 64 hex chars, `customer_confirmed` true, `confirmed_by_channel` web | raw token never persisted |
+| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 84 passed, 3.02s | includes readiness probe and flow rule tests |
 | 2026-12-19 | Hosted project | `/api/v1/health` against the real project | `database: ready` with the real key, `unavailable` with a wrong key | readiness is now probed, not inferred from config |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
@@ -176,9 +181,11 @@ Only record checks that were actually run. Include the command, environment, dat
 
 1. Owner: supply push credentials so the four branches can become pull requests.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
-3. Hermes: T-005 Supabase authentication, now unblocked: the hosted project has the schema and the sandbox holds the server-side keys.
-4. Owner: rotate the service key, JWT secret and access token before production, all three have passed through a chat transcript.
-5. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
+3. Hermes: customer verification screen in `apps/web` (`/verify/[token]`), calling the endpoints that now exist: load session, submit GPS, confirm. This is the visible half of the loop.
+4. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
+5. Hermes: RLS policies as `0003`, since the customer screens will use the publishable key.
+6. Owner: rotate the service key, JWT secret and access token before production, all three have passed through a chat transcript.
+7. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
 ---
 
