@@ -178,6 +178,7 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hermes sandbox | `npx tsc --noEmit` | exit 0 | after adding the customer screen |
 | 2026-12-19 | Hermes sandbox | `npm run build` | compiled, routes `/`, `/_not-found`, `/verify/[token]` | 41s compile |
 | 2026-12-19 | Sandbox, real uvicorn on :8000 and next start on :3000 | delivery `WAMI-2026-00002` created and a link issued over HTTP, public context read back | 201 then 200, CORS preflight 200 with `access-control-allow-origin: http://localhost:3000` | second delivery proves the reference sequence, not a hardcoded value |
+| 2026-12-19 | Sandbox, both servers running | `/deliveries` and `/deliveries/[id]` pages plus the list endpoint | pages 200, form labels present, delivery `WAMI-2026-00005` created over HTTP, link issued | vendor screens exist; still not looked at by a human in a browser |
 | 2026-12-19 | Hosted project | `/api/v1/health` against the real project | `database: ready` with the real key, `unavailable` with a wrong key | readiness is now probed, not inferred from config |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
@@ -187,7 +188,7 @@ Only record checks that were actually run. Include the command, environment, dat
 1. Owner: review pull requests #1 to #4 in order. They are stacked, so #1 merges first.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
-4. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate".
+4. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate". Needs an LLM key from the owner.
 5. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
 6. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key.
 7. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript.

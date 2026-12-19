@@ -38,6 +38,14 @@ class DeliveryCreateRequest(BaseModel):
     delivery_notes: str | None = Field(default=None, max_length=1000)
 
 
+class DeliveryList(BaseModel):
+    """One page of a vendor's deliveries."""
+
+    items: list["DeliverySummary"]
+    limit: int
+    offset: int
+
+
 class DeliverySummary(BaseModel):
     """What the vendor sees for one delivery."""
 

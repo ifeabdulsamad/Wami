@@ -83,6 +83,25 @@ class Repository:
             row["delivery_notes"] = delivery_notes
         return await self.client.insert("deliveries", row)
 
+    async def list_deliveries(
+        self,
+        *,
+        vendor_id: str,
+        limit: int = 20,
+        offset: int = 0,
+        status: str | None = None,
+    ) -> list[dict[str, Any]]:
+        params = {
+            "vendor_id": f"eq.{vendor_id}",
+            "select": DELIVERY_DETAIL_SELECT,
+            "order": "created_at.desc",
+            "limit": str(limit),
+            "offset": str(offset),
+        }
+        if status:
+            params["status"] = f"eq.{status}"
+        return await self.client.select("deliveries", params)
+
     async def get_delivery(self, delivery_id: str) -> dict[str, Any] | None:
         return await self.client.select_one(
             "deliveries", {"id": f"eq.{delivery_id}", "select": DELIVERY_DETAIL_SELECT}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { HealthCheck } from "@/components/HealthCheck";
 
 const principles = [
@@ -34,6 +36,12 @@ export default function HomePage() {
           Turns an informal Nigerian location description into a destination the customer has
           confirmed. Built for vendors, riders, and the people who describe home by landmarks.
         </p>
+        <Link
+          href="/deliveries"
+          className="mt-4 inline-block rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory"
+        >
+          Open deliveries
+        </Link>
       </header>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">

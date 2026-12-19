@@ -14,13 +14,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import VendorContext, get_current_vendor, get_repository
 from app.domain.audit import build_audit_event
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
-from app.schemas.deliveries import DeliveryCreateRequest, DeliverySummary
+from app.schemas.deliveries import DeliveryCreateRequest, DeliveryList, DeliverySummary
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 
@@ -88,6 +88,29 @@ async def create_delivery(
 
     full = await repo.get_delivery(str(delivery["id"]))
     return ApiSuccess(message="Delivery created", data=_summary(full or delivery))
+
+
+@router.get("", response_model=ApiSuccess[DeliveryList])
+async def list_deliveries(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    status: str | None = Query(default=None),
+    vendor: VendorContext = Depends(get_current_vendor),
+    repo: Repository = Depends(get_repository),
+) -> ApiSuccess[DeliveryList]:
+    """List this vendor's deliveries, newest first."""
+    rows = await repo.list_deliveries(
+        vendor_id=vendor.vendor_id, limit=limit, offset=offset, status=status
+    )
+    return ApiSuccess(
+        message="Deliveries",
+        data=DeliveryList(
+            items=[_summary(row) for row in rows],
+            limit=limit,
+            offset=offset,
+        ),
+        meta={"count": len(rows), "limit": limit, "offset": offset},
+    )
 
 
 @router.get("/{delivery_id}", response_model=ApiSuccess[DeliverySummary])

@@ -28,6 +28,106 @@ export async function fetchHealth(): Promise<
   }
 }
 
+export type DeliverySummary = {
+  id: string;
+  reference: string;
+  status: string;
+  order_reference: string | null;
+  delivery_notes: string | null;
+  created_at: string;
+  customer: { id: string; full_name: string; preferred_language: string };
+  address: {
+    id: string;
+    original_description: string;
+    verification_status: string;
+    latitude: number | null;
+    longitude: number | null;
+  };
+};
+
+export type CreateDeliveryInput = {
+  customer: { full_name: string; phone_number?: string | null; preferred_language?: string };
+  address: { original_description: string };
+  order_reference?: string | null;
+  delivery_notes?: string | null;
+};
+
+async function readJson<T>(response: Response): Promise<T> {
+  return (await response.json()) as T;
+}
+
+/** List the vendors's deliveries. Vendor identity is resolved by the API in dev mode. */
+export async function fetchDeliveries(): Promise<
+  { ok: true; items: DeliverySummary[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/deliveries?limit=50`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: DeliverySummary[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function fetchDelivery(
+  deliveryId: string,
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function createDelivery(
+  input: CreateDeliveryInput,
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/deliveries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Issue a customer link. The raw token only exists in the returned URL. */
+export async function startVerificationSession(
+  deliveryId: string,
+): Promise<{ ok: true; verifyUrl: string; expiresAt: string } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/verification-sessions`,
+      { method: "POST", signal: AbortSignal.timeout(12000) },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { verify_url: string; expires_at: string } }>(response);
+    return { ok: true, verifyUrl: body.data.verify_url, expiresAt: body.data.expires_at };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
 export type Candidate = {
   id: string;
   provider: string;
