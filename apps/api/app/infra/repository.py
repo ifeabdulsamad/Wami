@@ -34,6 +34,55 @@ class Repository:
     async def get_vendor(self, vendor_id: str) -> dict[str, Any] | None:
         return await self.client.select_one("vendors", {"id": f"eq.{vendor_id}", "select": "*"})
 
+    async def get_rider_by_profile(self, profile_id: str) -> dict[str, Any] | None:
+        return await self.client.select_one(
+            "riders", {"profile_id": f"eq.{profile_id}", "select": "*"}
+        )
+
+    async def create_profile(
+        self,
+        *,
+        profile_id: str,
+        full_name: str,
+        email: str | None,
+        role: str = "vendor",
+        phone_number: str | None = None,
+    ) -> dict[str, Any]:
+        """Create the profile row that mirrors an auth.users row. Called once at registration."""
+        row: dict[str, Any] = {
+            "id": profile_id,
+            "full_name": full_name,
+            "role": role,
+        }
+        if email:
+            row["email"] = email
+        if phone_number:
+            row["phone_number"] = phone_number
+        return await self.client.insert("profiles", row)
+
+    async def create_vendor(
+        self,
+        *,
+        profile_id: str,
+        business_name: str,
+        business_phone: str | None = None,
+        business_email: str | None = None,
+        business_address: str | None = None,
+        default_language: str = "en",
+    ) -> dict[str, Any]:
+        row: dict[str, Any] = {
+            "profile_id": profile_id,
+            "business_name": business_name,
+            "default_language": default_language,
+        }
+        if business_phone:
+            row["business_phone"] = business_phone
+        if business_email:
+            row["business_email"] = business_email
+        if business_address:
+            row["business_address"] = business_address
+        return await self.client.insert("vendors", row)
+
     # -- deliveries --------------------------------------------------------
 
     async def create_customer(
