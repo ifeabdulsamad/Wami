@@ -93,6 +93,64 @@ export const CONVERSATION_STATES = [
 ] as const;
 export type ConversationState = (typeof CONVERSATION_STATES)[number];
 
+/**
+ * Section 4 enum types that mirror the migration. Kept here so the frontend never
+ * invents a value that the database would reject.
+ */
+export const USER_ROLES = ["vendor", "rider", "admin"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const CONVERSATION_CHANNELS = ["voice", "web", "sms"] as const;
+export type ConversationChannel = (typeof CONVERSATION_CHANNELS)[number];
+
+export const CONVERSATION_STATUSES = ["active", "completed", "failed"] as const;
+export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
+
+export const MESSAGE_SENDERS = ["customer", "assistant", "system"] as const;
+export type MessageSender = (typeof MESSAGE_SENDERS)[number];
+
+export const MESSAGE_INPUT_TYPES = ["text", "speech_transcription", "dtmf"] as const;
+export type MessageInputType = (typeof MESSAGE_INPUT_TYPES)[number];
+
+export const VERIFICATION_METHODS = ["voice", "web", "voice_and_web", "gps"] as const;
+export type VerificationMethod = (typeof VERIFICATION_METHODS)[number];
+
+export const ADDRESS_SOURCES = [
+  "customer_text",
+  "google_place_id",
+  "customer_gps",
+  "geocoder",
+] as const;
+export type AddressSource = (typeof ADDRESS_SOURCES)[number];
+
+export const PRECISION_TYPES = ["rooftop", "street", "neighbourhood", "gps", "unknown"] as const;
+export type PrecisionType = (typeof PRECISION_TYPES)[number];
+
+export const LANDMARK_SOURCES = ["customer", "ai"] as const;
+export type LandmarkSource = (typeof LANDMARK_SOURCES)[number];
+
+export const CANDIDATE_SOURCE_TYPES = ["geocoder", "customer_gps"] as const;
+export type CandidateSourceType = (typeof CANDIDATE_SOURCE_TYPES)[number];
+
+export const RIDER_AVAILABILITY = ["available", "busy", "offline"] as const;
+export type RiderAvailability = (typeof RIDER_AVAILABILITY)[number];
+
+export const ASSIGNMENT_STATUSES = ["active", "reassigned", "unassigned"] as const;
+export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number];
+
+/** Proposed vocabulary for the voice phase, not yet approved (ADR-008 D-11). */
+export const CALL_STATUSES = [
+  "initiated",
+  "ringing",
+  "answered",
+  "completed",
+  "failed",
+  "no_answer",
+  "busy",
+  "incomplete",
+] as const;
+export type CallStatus = (typeof CALL_STATUSES)[number];
+
 /** GET /api/v1/health payload data. */
 export interface HealthData {
   status: "ok" | "degraded";

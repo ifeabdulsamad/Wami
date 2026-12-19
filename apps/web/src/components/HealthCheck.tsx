@@ -26,14 +26,19 @@ export function HealthCheck() {
     void check();
   }, [check]);
 
-  const isHealthy = state.kind === "ok" && state.payload.success === true;
+  const apiOk = state.kind === "ok" && state.payload.success === true;
+  const databaseReady =
+    state.kind === "ok" && state.payload.success === true
+      ? state.payload.data.dependencies.database === "ready"
+      : false;
+  const fullyHealthy = apiOk && databaseReady;
 
   return (
     <section
       aria-labelledby="health-heading"
       className={[
         "rounded-lg border-2 bg-surface p-6",
-        isHealthy
+        fullyHealthy
           ? "border-emerald shadow-card-confirmed"
           : "border-dashed border-deep-forest shadow-card",
       ].join(" ")}
@@ -49,14 +54,25 @@ export function HealthCheck() {
             {state.kind === "ok" && !state.payload.success && "API reported a problem"}
             {state.kind === "unreachable" && "API unreachable"}
           </h2>
+          {apiOk && !databaseReady && (
+            <p className="mt-1 font-body text-body-sm text-muted-text">
+              Database credentials are not configured, so nothing can be stored yet.
+            </p>
+          )}
         </div>
         <span
           className={[
             "rounded-full px-3 py-1 font-label text-label-md uppercase",
-            isHealthy ? "bg-emerald text-on-emerald" : "bg-gold-soft text-on-gold-soft",
+            fullyHealthy ? "bg-emerald text-on-emerald" : "bg-gold-soft text-on-gold-soft",
           ].join(" ")}
         >
-          {state.kind === "loading" ? "Waiting" : isHealthy ? "Healthy" : "Not verified"}
+          {state.kind === "loading"
+            ? "Waiting"
+            : fullyHealthy
+              ? "Healthy"
+              : apiOk
+                ? "Partial"
+                : "Not verified"}
         </span>
       </div>
 

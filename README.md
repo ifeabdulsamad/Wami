@@ -140,7 +140,7 @@ Wami-AI/
 │   └── api-contracts/            shared TypeScript API types and enums
 ├── supabase/
 │   ├── config.toml
-│   ├── migrations/               version controlled SQL migrations (none written yet)
+│   ├── migrations/               version controlled SQL migrations (0001 initial schema)
 │   └── seed.sql
 ├── Docs/
 │   ├── DEVELOPMENT_SETUP.md
@@ -165,7 +165,7 @@ Keep this section aligned with the real repository as folders and applications a
 | npm | 10 or newer | `pnpm` is not used (see `Docs/ARCHITECTURE_DECISIONS.md`, ADR-001) |
 | Python | 3.12 | pinned in `apps/api/.python-version` |
 | uv | 0.11 or newer | installs and runs the backend |
-| Supabase CLI and Docker | optional for now | needed once SQL migrations exist |
+| Supabase CLI and Docker | needed to apply migrations | or use `scripts/verify_migrations.sh` with local Postgres |
 
 On Windows PowerShell, `npm.ps1` may be blocked by the execution policy. Use `npm.cmd`
 instead, e.g. `npm.cmd install`. The commands below are written for bash and WSL.
@@ -256,7 +256,7 @@ Before starting work:
 
 1. Read [`AGENTS.md`](./AGENTS.md).
 2. Read [`state.md`](./state.md).
-3. Select an implementation task from [`11-implementation-task-breakdown.md`](./docs/11-implementation-task-breakdown.md), or update the path if the document is stored elsewhere.
+3. Select an implementation task from [`Implementation Task Breakdown.md`](./Implementation%20Task%20Breakdown.md), or update the path if the document is stored elsewhere.
 4. Confirm task ownership and dependencies.
 5. Implement and test the smallest complete change.
 6. Update the state ledger with evidence, blockers, and handoff details.
@@ -302,7 +302,7 @@ Refer to the implementation task breakdown and `state.md` for the current task l
 
 ## Project context
 
-Wámi AI is being developed for the Kwara AI Summit 2.0 hackathon, scheduled for 18–19 December 2026. The product scope and implementation may evolve as the team validates the experience.
+Wámi AI is being built as a product. It was originally scoped for the Kwara AI Summit 2.0 hackathon (18 to 19 December 2026), which the team did not enter. Unresolved specification conflicts and the resulting scope reset are proposed in [`Docs/ADR-008-scope-reset-and-open-conflicts.md`](./Docs/ADR-008-scope-reset-and-open-conflicts.md) and await owner approval.
 
 ## Contributing
 
