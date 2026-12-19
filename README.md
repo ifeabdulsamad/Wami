@@ -132,33 +132,43 @@ Wami-AI/
 ├── AGENTS.md
 ├── README.md
 ├── state.md
+├── package.json                  npm workspaces root (apps/web, packages/api-contracts)
 ├── apps/
-│   └── web/
-├── services/
-│   └── api/
+│   ├── web/                      Next.js (App Router) + Tailwind CSS
+│   └── api/                      FastAPI service, uv managed
 ├── packages/
+│   └── api-contracts/            shared TypeScript API types and enums
 ├── supabase/
-└── docs/
-    ├── 10-development-workflow-and-agent-coordination.md
-    └── 11-implementation-task-breakdown.md
+│   ├── config.toml
+│   ├── migrations/               version controlled SQL migrations (none written yet)
+│   └── seed.sql
+├── Docs/
+│   ├── DEVELOPMENT_SETUP.md
+│   ├── SPECIFICATION_RECONCILIATION.md
+│   ├── ARCHITECTURE_DECISIONS.md
+│   ├── PROVIDER_EVALUATION.md
+│   ├── IMPLEMENTATION_SEQUENCE.md
+│   └── Design/                   frozen design references (HTML prototypes and PNGs)
+└── <specification documents at the repository root, e.g. PRD.md,
+    technical-architecture.md, Database schema.md, API specification and integration.md>
 ```
 
 Keep this section aligned with the real repository as folders and applications are created. Do not create empty folders just to match this diagram.
 
 ## Getting started
 
-Wámi AI is under active development. Exact installation and run commands should be added after the repository's application structure and dependency tooling have been established and verified.
-
 ### Prerequisites
 
-The planned development environment is expected to use:
+| Tool | Version | Notes |
+|---|---|---|
+| Node.js | 20 or newer | runs `apps/web`; workspace root uses npm workspaces |
+| npm | 10 or newer | `pnpm` is not used (see `Docs/ARCHITECTURE_DECISIONS.md`, ADR-001) |
+| Python | 3.12 | pinned in `apps/api/.python-version` |
+| uv | 0.11 or newer | installs and runs the backend |
+| Supabase CLI and Docker | optional for now | needed once SQL migrations exist |
 
-- Node.js for the Next.js application.
-- Python for the FastAPI service.
-- A Supabase project for database and authentication services.
-- Git for version control.
-
-Check the relevant project configuration files for the required runtime versions before installing dependencies.
+On Windows PowerShell, `npm.ps1` may be blocked by the execution policy. Use `npm.cmd`
+instead, e.g. `npm.cmd install`. The commands below are written for bash and WSL.
 
 ### Setup
 
@@ -169,25 +179,74 @@ Check the relevant project configuration files for the required runtime versions
    cd Wami-AI
    ```
 
-2. Review [`AGENTS.md`](./AGENTS.md) before making changes.
+2. Review [`AGENTS.md`](./AGENTS.md) and [`state.md`](./state.md).
 
-3. Review [`state.md`](./state.md) to understand the current implementation status, active tasks, blockers, and handoffs.
+3. Install JavaScript dependencies from the repository root (npm workspaces):
 
-4. Follow the setup instructions in the relevant application directory once its package and dependency files are available.
+   ```bash
+   npm install
+   ```
 
-5. Configure local environment variables using the example names below. Use the actual variable names documented by each application. Never commit real secrets.
+4. Install the backend environment:
+
+   ```bash
+   cd apps/api
+   uv sync
+   cd ../..
+   ```
+
+5. Create local environment files from the examples. Nothing else is required to start
+   the two applications; the placeholders can stay empty at this stage.
+
+   ```bash
+   cp apps/web/.env.example apps/web/.env.local
+   cp apps/api/.env.example apps/api/.env
+   ```
+
+### Running the applications
+
+| Action | Command | Address |
+|---|---|---|
+| Web app (Next.js) | `npm run dev` | http://localhost:3000 |
+| Backend (FastAPI) | `npm run api:dev` | http://localhost:8000 |
+| Backend health | `curl http://localhost:8000/api/v1/health` | JSON envelope |
+| API docs | open http://localhost:8000/docs | Swagger UI |
+
+`npm run api:dev` runs `uv run --no-sync uvicorn app.main:app --reload --port 8000` inside
+`apps/api`. Run `npm run api:sync` (that is `uv sync`) after cloning and whenever backend
+dependencies change. The run and test scripts pass `--no-sync` so they start fast and do
+not require network access. The web app reads the API base URL from
+`NEXT_PUBLIC_API_BASE_URL`, which defaults to `http://localhost:8000/api/v1`.
+
+### Checks
+
+| Check | Command |
+|---|---|
+| Frontend typecheck | `npm run typecheck` |
+| Frontend production build | `npm run build` |
+| Backend tests | `npm run api:test` |
+| Backend lint and format | `cd apps/api && uv run ruff check . && uv run ruff format --check .` |
+| Backend typecheck | `cd apps/api && uv run mypy app` |
+
+CI runs these later; `T-002` only establishes the local commands.
+
+### What exists today
+
+The foundation contains the monorepo layout, a Next.js page that calls the backend health
+endpoint, the FastAPI service with `GET /api/v1/health`, shared TypeScript contracts, and
+Supabase migration scaffolding. Authentication, deliveries, verification, and the voice
+workflow are not implemented. Check [`state.md`](./state.md) for task level status.
 
 ### Environment configuration
 
-The exact environment variable names have not yet been established. The following are categories of configuration that may be needed, not ready to use variable declarations:
+Environment variable names are documented in the example files:
 
-- Supabase project URL and public client key for the web application.
-- Supabase server side credentials, stored only in the backend environment where required.
-- AI provider credentials.
-- Mapping or places provider credentials.
-- Speech or telephony credentials if voice functionality is approved.
+- `apps/web/.env.example`: browser safe values only (`NEXT_PUBLIC_*`).
+- `apps/api/.env.example`: server side configuration, including Supabase, LLM, mapping,
+  speech, and telephony credentials.
 
-Create local environment files from the eventual example files. Keep `.env` files and all secrets out of version control. Never expose service role keys or private provider credentials in browser code.
+Never commit `.env`, `.env.local`, or real secrets. Never place service role keys, JWT
+secrets, or provider API keys in `NEXT_PUBLIC_*` variables or in `apps/web` client code.
 
 ## Development workflow
 
@@ -208,10 +267,11 @@ Do not assume that a task is complete because code has been written. Record the 
 
 - [`AGENTS.md`](./AGENTS.md): shared instructions for contributors and coding agents.
 - [`state.md`](./state.md): current project status, task progress, blockers, and handoffs.
-- [`10-development-workflow-and-agent-coordination.md`](./docs/10-development-workflow-and-agent-coordination.md): development workflow and agent coordination.
-- [`11-implementation-task-breakdown.md`](./docs/11-implementation-task-breakdown.md): implementation task breakdown.
-
-If Documents 10 and 11 are stored outside `docs/`, update the links above to their actual locations.
+- [`Docs/DEVELOPMENT_SETUP.md`](./Docs/DEVELOPMENT_SETUP.md): environment, setup, and git workflow.
+- [`Docs/SPECIFICATION_RECONCILIATION.md`](./Docs/SPECIFICATION_RECONCILIATION.md): reconciled schema, enums, and API contract (overrides older specs where they conflict).
+- [`Docs/IMPLEMENTATION_SEQUENCE.md`](./Docs/IMPLEMENTATION_SEQUENCE.md): active task sequence and owners.
+- [`development-workflow-and-agent-coordination.md`](./development-workflow-and-agent-coordination.md): development workflow and agent coordination.
+- [`Implementation Task Breakdown.md`](./Implementation%20Task%20Breakdown.md): implementation task breakdown.
 
 ## Security and privacy
 

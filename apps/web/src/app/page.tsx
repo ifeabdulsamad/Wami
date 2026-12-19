@@ -1,0 +1,75 @@
+import { HealthCheck } from "@/components/HealthCheck";
+
+const principles = [
+  {
+    title: "Customer confirmation matters",
+    body: "An AI suggestion is never shown as a verified destination. Only an explicit customer confirmation counts.",
+  },
+  {
+    title: "Keep the original words",
+    body: "The description a customer typed is stored unchanged and kept next to any structured location data.",
+  },
+  {
+    title: "Ask when uncertain",
+    body: "When a description is ambiguous the assistant asks a follow up question instead of inventing a pin.",
+  },
+];
+
+export default function HomePage() {
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-16 pt-0 sm:px-6 lg:px-8">
+      <div
+        aria-hidden
+        className="h-2 w-full bg-[repeating-linear-gradient(90deg,#123C32_0px,#123C32_18px,#D9A441_18px,#D9A441_36px,#C87553_36px,#C87553_54px,#FAF8F2_54px,#FAF8F2_72px)]"
+      />
+
+      <header className="pt-10">
+        <p className="font-label text-label-md uppercase tracking-[0.2em] text-muted-text">
+          Kwara AI Summit 2.0
+        </p>
+        <h1 className="mt-2 font-display text-display-lg-mobile text-deep-forest sm:text-display-lg">
+          Wámi AI
+        </h1>
+        <p className="mt-4 max-w-2xl font-body text-body-lg text-muted-text">
+          Turns an informal Nigerian location description into a destination the customer has
+          confirmed. Built for vendors, riders, and the people who describe home by landmarks.
+        </p>
+      </header>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+        {principles.map((principle) => (
+          <article
+            key={principle.title}
+            className="rounded-lg border-2 border-outline-variant bg-surface p-5 shadow-card-soft"
+          >
+            <h2 className="font-headline text-headline-sm text-deep-forest">{principle.title}</h2>
+            <p className="mt-2 font-body text-body-md text-muted-text">{principle.body}</p>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <HealthCheck />
+
+        <section
+          aria-labelledby="scope-heading"
+          className="rounded-lg border-2 border-dashed border-deep-forest bg-warm-ivory p-6"
+        >
+          <h2 id="scope-heading" className="font-headline text-headline-sm text-deep-forest">
+            What exists right now
+          </h2>
+          <ul className="mt-3 space-y-2 font-body text-body-md text-muted-text">
+            <li>Monorepo foundation: Next.js web app, FastAPI service, shared API contracts.</li>
+            <li>Health endpoint at /api/v1/health with a standard response envelope.</li>
+            <li>Design tokens and Tailwind theme taken from the frozen design references.</li>
+            <li>No authentication, delivery, or verification features are implemented yet.</li>
+          </ul>
+          <p className="mt-4 font-body text-body-sm text-muted-text">
+            Task status is tracked in state.md. Nothing here claims a feature that has not been
+            built and tested.
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}

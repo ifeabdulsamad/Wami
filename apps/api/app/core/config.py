@@ -1,0 +1,44 @@
+"""Application settings loaded from environment variables.
+
+Secrets are read from the server environment only. Nothing here is ever sent to
+the browser, and no secret value is logged or returned by an endpoint.
+"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration for the Wami AI API."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    app_env: str = "development"
+    app_name: str = "Wami AI"
+    app_version: str = "0.1.0"
+    api_v1_prefix: str = "/api/v1"
+    frontend_origin: str = "http://localhost:3000"
+
+    verification_token_pepper: str | None = None
+    verification_link_ttl_hours: int = 24
+
+    supabase_url: str | None = None
+    supabase_service_role_key: str | None = None
+    supabase_jwt_secret: str | None = None
+
+    @property
+    def database_configured(self) -> bool:
+        """True only when server-side Supabase credentials are present."""
+        return bool(self.supabase_url and self.supabase_service_role_key)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a cached settings instance."""
+    return Settings()

@@ -1,0 +1,8 @@
+-- Wami AI local seed data.
+--
+-- Status: placeholder. The demo seed set (Ilorin / Tanke / Oja Oba examples, demo
+-- vendors, riders and customers) has not been agreed yet. Recorded as an open item
+-- in state.md.
+--
+-- Add idempotent INSERT statements here once the schema migration exists, then load with:
+--   supabase db reset

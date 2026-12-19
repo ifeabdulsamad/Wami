@@ -1,0 +1,22 @@
+{
+  "name": "wami-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wami AI - AI powered location clarification and verification for Nigerian deliveries",
+  "workspaces": [
+    "apps/web",
+    "packages/api-contracts"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspace=apps/web",
+    "api:sync": "cd apps/api && uv sync",
+    "api:dev": "cd apps/api && uv run --no-sync uvicorn app.main:app --reload --port 8000",
+    "api:test": "cd apps/api && uv run --no-sync pytest"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
