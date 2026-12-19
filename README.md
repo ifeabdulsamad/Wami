@@ -242,8 +242,14 @@ CI runs these later; `T-002` only establishes the local commands.
   `/register/business`. The API verifies the access token with Supabase before using it and
   scopes every query to the token's vendor. A development bypass (`DEV_AUTH_BYPASS`,
   development only) remains for local work without keys.
-- Not yet: the AI assistant, RLS policies for the browser anon key (the API uses the server
-  key and scopes queries itself), rider surfaces, and voice.
+- Location clue extraction by model: the `LLMProvider` adapter over DeepSeek, the extraction
+  schema with no coordinate field, the conversation orchestrator (closed next-action
+  vocabulary, bounded clarifications, refused backend-only actions) and
+  `POST /api/v1/addresses/extract`. See [`Docs/LLM_AND_ORCHESTRATOR.md`](./Docs/LLM_AND_ORCHESTRATOR.md).
+  The orchestrator has no conversation route yet; that is T-011.
+- Not yet: the conversation route that drives the assistant inside a verification session,
+  RLS policies for the browser anon key (the API uses the server key and scopes queries
+  itself), rider surfaces, and voice.
 
 Check [`state.md`](./state.md) for task level status and the checks that actually ran.
 
@@ -280,6 +286,7 @@ Do not assume that a task is complete because code has been written. Record the 
 - [`Docs/DEVELOPMENT_SETUP.md`](./Docs/DEVELOPMENT_SETUP.md): environment, setup, and git workflow.
 - [`Docs/SPECIFICATION_RECONCILIATION.md`](./Docs/SPECIFICATION_RECONCILIATION.md): reconciled schema, enums, and API contract (overrides older specs where they conflict).
 - [`Docs/IMPLEMENTATION_SEQUENCE.md`](./Docs/IMPLEMENTATION_SEQUENCE.md): active task sequence and owners.
+- [`Docs/LLM_AND_ORCHESTRATOR.md`](./Docs/LLM_AND_ORCHESTRATOR.md): LLM provider adapter, extraction schema and orchestrator rules (T-012).
 - [`development-workflow-and-agent-coordination.md`](./development-workflow-and-agent-coordination.md): development workflow and agent coordination.
 - [`Implementation Task Breakdown.md`](./Implementation%20Task%20Breakdown.md): implementation task breakdown.
 
@@ -323,3 +330,4 @@ Do not commit secrets, unverified claims, generated build output, or unrelated c
 ## License
 
 A project license has not yet been specified. Until one is added to the repository, do not assume that the source code is available for unrestricted reuse.
+
