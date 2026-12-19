@@ -18,8 +18,8 @@
 | Target languages | English, Yoruba, Nigerian Pidgin, Hausa |
 | Development environment 1 | Antigravity on laptop |
 | Development environment 2 | Hermes in separate WSL environment |
-| Stable branch | `main` (planned workflow) |
-| Integration branch | `integration` (planned workflow; verify whether created) |
+| Stable branch | `main` at `a8e62eb`, which contains only the T-002 foundation: the stack was merged out of order (see section 7) |
+| Integration branch | `integration` at `66ef219`, same content as `main` |
 | Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
 
 Wámi AI helps customers clarify informal destination descriptions and confirm the intended location. AI-generated suggestions must remain distinct from customer-confirmed destinations.
@@ -71,14 +71,14 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | ID | Task | Suggested owner | Status | Branch / PR | Blocker or next action |
 |---|---|---|---|---|---|
 | T-001 | Inspect and baseline repository | Antigravity | Done | `main` | Baseline audited & reconciled in `Docs/` |
-| T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | In review | `feat/T-002-monorepo-foundation` | Awaiting review and merge into `integration`; schema migration now exists on `feat/db-0001-initial-schema` |
+| T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | Done | PR #1 merged into `integration`, then PR #5 merged into `main` (`a8e62eb`) | On `main` |
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
 | T-005 | Implement Supabase authentication integration | Hermes | In review | `feat/T-005-auth` (stacked on `feat/T-009-verification-state-machine`) | Server side verified against the hosted GoTrue; browser sign in not yet exercised with a real anon key; commits local until push credentials arrive |
 | T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
-| T-009 | Implement verification state machine | Hermes | In review | `feat/T-009-verification-state-machine` | Domain layer done and unit tested; edge list in `Docs/STATE_MACHINES.md` needs owner sign-off before routes are written |
+| T-009 | Implement verification state machine | Hermes | In review | `feat/T-009-verification-state-machine` | PR #4 merged into `feat/db-0001-initial-schema`, which is not in `main`; the whole stack tip is still only on `feat/T-009-verification-state-machine` (`8987bba`) |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
 | T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | — | Confirm AI specification and LLM adapter |
@@ -125,8 +125,9 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
 | 2026-12-19 | Customer confirmation loop built before authentication (owner decision: skip auth for now) | Vendor endpoints resolve identity from `DEV_VENDOR_PROFILE_ID`, not a JWT. Refused unless `APP_ENV=development` and `DEV_AUTH_BYPASS=true`, and the server key bypasses RLS | Owner | Replace `app/api/deps.py:get_current_vendor` with JWT verification in T-005; no route signature changes | Accepted risk |
 | 2026-12-19 | Creating a delivery inserts customer, address and delivery as three separate PostgREST calls with no transaction | A failure part way through can leave a customer or address with no delivery | Hermes | Move the bundle into a Postgres function and call it over RPC | Open |
-| 2026-12-19 | T-005 commits exist only in the Hermes sandbox | PR #5 not opened, branch not on the remote | Owner | Paste a fresh fine-grained GitHub PAT (Contents read and write on Wami-AI); the token used on 2026-12-19 should already be revoked | Open |
-| 2026-12-19 | Browser sign in has not been exercised with a real anon key | `/sign-in`, `/register`, `/register/business` render their "not configured" state; the configured branch is typechecked and built but unclicked | Owner | Paste the Supabase publishable key, put it in `apps/web/.env.local`, rebuild, then sign up, register a business and open deliveries | Open |
+| 2026-12-19 | T-005 commits exist only in the Hermes sandbox | Branch not on the remote, no PR | Owner | The fine-grained PAT supplied on 2026-12-19 authenticates but is refused on push (`403 Permission ... denied`): it needs Repository permissions > Contents: Read and write. Regenerate and paste it. Revoke both tokens afterwards | Open |
+| 2026-12-19 | Pull requests #1 to #5 were merged, but `main` received only T-002 | `main` (`a8e62eb`) has no ADR-008, no `0001` migration, no domain layer, no delivery loop, no vendor screens. PR #2 merged into the T-002 branch, #3 into the ADR branch and #4 into the schema branch, so those merges never reached `integration`, which is what #5 put on `main` | Hermes, needs a token with write access | Open a pull request from `feat/T-009-verification-state-machine` into `main` (it holds all 15 commits), merge it, then put `feat/T-005-auth` on top of `main` | Open |
+| 2026-12-19 | Browser sign in has still not been clicked through by a person | Publishable key received, stored in `apps/web/.env.local`, the configured sign in and register forms render, and the key signs in against GoTrue over HTTP; nobody has typed credentials into the form | Owner | Run the web app with the key already in `apps/web/.env.local` and walk sign up, register business, sign out, sign in | Open |
 | 2026-12-19 | Every protected request calls GoTrue `GET /auth/v1/user` (no local JWT verification, no cache) | One extra round trip per request to Supabase; a GoTrue outage answers 503 rather than admitting the caller | Hermes | Accept for MVP, or add an in-process cache keyed by token hash with a short TTL if latency shows up | Accepted risk |
 
 Decisions that must be confirmed against the approved specifications include:
@@ -191,16 +192,19 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hosted project, real GoTrue, real uvicorn on :8000 | sign in with a synthetic auth user created through the admin API, then `GET /api/v1/auth/me` | 403 "no Wami profile yet" before onboarding, 200 with `identity_source: access_token` after `POST /api/v1/vendors` | raw token never stored in the repo; user, vendor and test delivery deleted afterwards (5 deliveries remain) |
 | 2026-12-19 | Hosted project, real HTTP | vendor isolation with the real JWT | new vendor listed 0 deliveries while the development vendor listed 5; reading the development vendor's delivery with the new JWT was 404; duplicate `POST /api/v1/vendors` was 409; garbage bearer token was 401 | several 503 "provider unreachable" responses appeared mid-run, traced to the sandbox's flapping outbound DNS, not the code: the same request returned 200 on retry |
 | 2026-12-19 | Sandbox, `next start` on :3000 | GET `/sign-in`, `/register`, `/register/business`, `/deliveries`, `/` | all 200 with the "not configured" copy and the new sign in links | no browser has clicked through the configured flow yet |
+| 2026-12-19 | Hosted project, real GoTrue, publishable key `sb_publishable_...` | `POST /auth/v1/token?grant_type=password` with the publishable key as `apikey` | sign in succeeded for a synthetic user, token returned; user deleted afterwards, no profile left | proves the browser key works for the sign in call the web app makes |
+| 2026-12-19 | Sandbox, `next build` with `apps/web/.env.local` populated | rebuild, then GET `/sign-in` and `/register` from `next start` | 200, real email/password form rendered, "not configured" banner gone, publishable key present in the client bundle | the configured branch renders; nobody has typed credentials into it in a browser yet |
+| 2026-12-19 | DeepSeek API | `GET /user/balance` and `GET /models` with the supplied key | 200, available, 3.03 USD, models `deepseek-flash` and `deepseek-v4-pro` | key is valid; stored in `apps/api/.env` as `LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`; no LLM adapter code calls it yet (T-012) |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
-1. Owner: review pull requests #1 to #4 in order. They are stacked, so #1 merges first.
+1. Owner: pull requests #1 to #5 are merged and closed, but `main` only received T-002. See the merge-order blocker in section 7.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
-4. Owner: paste a fresh GitHub PAT so `feat/T-005-auth` can be pushed and PR #5 opened on top of `feat/T-009-verification-state-machine`.
-5. Owner: paste the Supabase publishable key, then walk sign up, register business, sign out and sign in on http://localhost:3000.
+4. Owner: paste a fine-grained GitHub PAT with Contents: Read and write, and revoke the read-only one. Then: open a PR from `feat/T-009-verification-state-machine` into `main` and merge it (the stack merged into parallel branches and `main` only got T-002), then push `feat/T-005-auth` and open its PR against `main`.
+5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
 6. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate". Needs an LLM key from the owner.
 7. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
 8. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
