@@ -11,12 +11,18 @@
 --
 -- Rules encoded here on purpose (do not remove):
 --   * addresses.original_description is NOT NULL and can never be updated.
---   * addresses.latitude/longitude stay NULL until a confirmed candidate or customer
---     GPS exists; a confirmed address is never silently rewritten.
+--   * addresses.latitude/longitude stay NULL until the address is confirmed, and a
+--     confirmed address must name its evidence (confirmed_place_id, confirmed_candidate_id,
+--     or customer_gps coordinates).
+--   * an address cannot become 'confirmed' unless a verification session for that
+--     address is itself confirmed by the customer. A geocoder write or a model write
+--     cannot satisfy that, whatever the caller claims.
+--   * a confirmed address is frozen: coordinates, place id, candidate, precision, source
+--     and status cannot be edited in place.
 --   * verification_sessions stores only token_hash and token_prefix, never the raw token.
 --   * audit_logs is append only.
 
-create extension if not exists "pgcrypto";
+-- gen_random_uuid() is built into PostgreSQL 13 and later, so no extension is needed.
 
 -- ---------------------------------------------------------------------------
 -- Enumerations (reconciled)
@@ -118,6 +124,14 @@ returns trigger
 language plpgsql
 as $$
 begin
+    if tg_op = 'INSERT' then
+        if new.verification_status = 'confirmed' then
+            raise exception
+                'an address cannot be inserted as confirmed; confirmation needs a recorded customer session';
+        end if;
+        return new;
+    end if;
+
     if new.original_description is distinct from old.original_description then
         raise exception 'addresses.original_description is immutable';
     end if;
@@ -127,6 +141,7 @@ begin
             or new.longitude is distinct from old.longitude
             or new.confirmed_place_id is distinct from old.confirmed_place_id
             or new.confirmed_provider is distinct from old.confirmed_provider
+            or new.confirmed_candidate_id is distinct from old.confirmed_candidate_id
             or new.precision_type is distinct from old.precision_type
             or new.source is distinct from old.source
             or new.verification_status is distinct from old.verification_status then
@@ -139,17 +154,58 @@ begin
 end;
 $$;
 
--- audit_logs is append only. Set app.allow_audit_mutation = 'on' only for maintenance.
+-- The central product rule, enforced in the database rather than trusted to callers:
+-- an address may only become 'confirmed' when a verification session for that same
+-- address has customer_confirmed = true and a confirmed_at timestamp.
+create or replace function addresses_require_customer_confirmation()
+returns trigger
+language plpgsql
+as $$
+begin
+    if new.verification_status = 'confirmed' and old.verification_status <> 'confirmed' then
+        if not exists (
+            select 1
+            from verification_sessions vs
+            where vs.address_id = new.id
+              and vs.customer_confirmed = true
+              and vs.confirmed_at is not null
+              and vs.session_status = 'confirmed'
+        ) then
+            raise exception
+                'an address cannot become confirmed without a customer confirmed verification session';
+        end if;
+    end if;
+
+    return new;
+end;
+$$;
+
+-- audit_logs is append only. Maintenance needs both a superuser connection and the
+-- explicit GUC, so an application role cannot unlock it from inside its own transaction.
 create or replace function audit_logs_guard_append_only()
 returns trigger
 language plpgsql
 as $$
 begin
-    if current_setting('app.allow_audit_mutation', true) = 'on' then
+    if current_setting('app.allow_audit_mutation', true) = 'on'
+        and current_user in ('postgres', 'supabase_admin') then
         if tg_op = 'DELETE' then
             return old;
         end if;
         return new;
+    end if;
+    raise exception 'audit_logs is append only';
+end;
+$$;
+
+create or replace function audit_logs_guard_truncate()
+returns trigger
+language plpgsql
+as $$
+begin
+    if current_setting('app.allow_audit_mutation', true) = 'on'
+        and current_user in ('postgres', 'supabase_admin') then
+        return null;
     end if;
     raise exception 'audit_logs is append only';
 end;
@@ -213,7 +269,7 @@ create table riders (
 
 create table customers (
     id uuid primary key default gen_random_uuid(),
-    vendor_id uuid not null references vendors (id) on delete cascade,
+    vendor_id uuid not null references vendors (id) on delete restrict,
     full_name text not null,
     phone_number text,
     preferred_language supported_language not null default 'en',
@@ -259,11 +315,18 @@ create table addresses (
     constraint addresses_longitude_range check (longitude is null or (longitude between -180 and 180)),
     constraint addresses_coords_require_confirmation check (
         verification_status = 'confirmed' or (latitude is null and longitude is null)
+    ),
+    constraint addresses_confirmation_has_evidence check (
+        verification_status <> 'confirmed'
+        or confirmed_candidate_id is not null
+        or confirmed_place_id is not null
+        or (source = 'customer_gps' and latitude is not null)
     )
 );
 
 create index addresses_customer_id_idx on addresses (customer_id);
 create index addresses_verification_status_idx on addresses (verification_status);
+create index addresses_confirmed_candidate_idx on addresses (confirmed_candidate_id);
 
 -- ---------------------------------------------------------------------------
 -- 6. deliveries
@@ -273,7 +336,7 @@ create table deliveries (
     id uuid primary key default gen_random_uuid(),
     reference text not null unique,
     order_reference text,
-    vendor_id uuid not null references vendors (id) on delete cascade,
+    vendor_id uuid not null references vendors (id) on delete restrict,
     customer_id uuid not null references customers (id) on delete restrict,
     address_id uuid not null references addresses (id) on delete restrict,
     rider_id uuid references riders (id) on delete set null,
@@ -336,6 +399,7 @@ create table verification_sessions (
 );
 
 create index verification_sessions_delivery_id_idx on verification_sessions (delivery_id);
+create index verification_sessions_address_id_idx on verification_sessions (address_id);
 create index verification_sessions_session_status_idx on verification_sessions (session_status);
 create index verification_sessions_delivery_created_idx
     on verification_sessions (delivery_id, created_at desc);
@@ -347,7 +411,7 @@ create index verification_sessions_delivery_created_idx
 create table location_candidates (
     id uuid primary key default gen_random_uuid(),
     address_id uuid not null references addresses (id) on delete cascade,
-    verification_session_id uuid references verification_sessions (id) on delete cascade,
+    verification_session_id uuid references verification_sessions (id) on delete set null,
     provider text not null,
     provider_place_id text,
     formatted_address text,
@@ -558,6 +622,10 @@ create trigger addresses_guard_immutable_fields
     before update on addresses
     for each row execute function addresses_guard_immutable_fields();
 
+create trigger addresses_require_customer_confirmation
+    before update on addresses
+    for each row execute function addresses_require_customer_confirmation();
+
 create trigger deliveries_set_updated_at
     before update on deliveries
     for each row execute function set_updated_at();
@@ -569,6 +637,10 @@ create trigger verification_sessions_set_updated_at
 create trigger audit_logs_guard_append_only
     before update or delete on audit_logs
     for each row execute function audit_logs_guard_append_only();
+
+create trigger audit_logs_guard_truncate
+    before truncate on audit_logs
+    for each statement execute function audit_logs_guard_truncate();
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security: enabled on every table. Policies land in 0002.

@@ -1,6 +1,6 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-18  
+**Last updated:** 2026-12-19  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
 **Status:** Phase 0. `T-002` implemented on `feat/T-002-monorepo-foundation` by Hermes, in review. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
@@ -20,6 +20,7 @@
 | Development environment 2 | Hermes in separate WSL environment |
 | Stable branch | `main` (planned workflow) |
 | Integration branch | `integration` (planned workflow; verify whether created) |
+| Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
 
 Wámi AI helps customers clarify informal destination descriptions and confirm the intended location. AI-generated suggestions must remain distinct from customer-confirmed destinations.
 
@@ -35,7 +36,11 @@ T-002 created the working foundation on branch `feat/T-002-monorepo-foundation` 
 - `apps/web`: Next.js 16 (App Router) + Tailwind 3 with the frozen design tokens. The home page calls the backend health endpoint.
 - `apps/api`: FastAPI on Python 3.12 with `uv`, `GET /api/v1/health` returning the standard envelope.
 - `packages/api-contracts`: shared TypeScript envelope, health, and reconciled enum types.
-- `supabase/`: `config.toml`, `migrations/` with a naming convention, `seed.sql` placeholder. No SQL migration written yet (see blockers).
+- `supabase/`: `0001_initial_schema.sql` with 17 tables, reconciled enums, indexes,
+  immutability and confirmation triggers, RLS enabled everywhere; plus a local verification
+  harness in `scripts/verify_migrations.sh`. RLS policies and seed data are still open.
+- `apps/api/app/domain/`: verification state machines, customer token hashing and audit
+  record building, unit tested. No HTTP routes use them yet.
 - `.env.example` templates for both apps with no real secrets.
 
 T-001 audited the full repository and reconciled architecture, schema, API, provider, and UI specifications in `Docs/`. No application code, migrations, or dependencies existed prior to `T-002`.
@@ -73,7 +78,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
-| T-009 | Implement verification state machine | Hermes | Not verified | — | Confirm permitted states and transitions |
+| T-009 | Implement verification state machine | Hermes | In review | `feat/T-009-verification-state-machine` | Domain layer done and unit tested; edge list in `Docs/STATE_MACHINES.md` needs owner sign-off before routes are written |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
 | T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | — | Confirm AI specification and LLM adapter |
@@ -98,6 +103,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-002 | Hermes | 2026-12-18 | `feat/T-002-monorepo-foundation` | Review and merge into `integration`, then unblock T-003 |
 | Scope reset and open conflicts (ADR-008) | Hermes | 2026-12-18 | `docs/adr-008-scope-reset` (stacked on T-002) | Owner decision on D-1 to D-10 |
 | Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
+| T-009 verification state machine, domain layer | Hermes | 2026-12-18 | `feat/T-009-verification-state-machine` (stacked on the schema branch) | Owner signs off `Docs/STATE_MACHINES.md` section 7, then routes and persistence land in T-011 |
 
 Branches are stacked because nothing can be pushed or merged yet (no repository credentials in the
 Hermes environment). Once push works, each branch is rebased onto `integration` and opened as its own
@@ -109,12 +115,14 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 
 | Date | Blocker / decision needed | Impact | Owner | Next action | Status |
 |---|---|---|---|---|---|
-| 2026-12-18 | Nine specification conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-10) | Open |
-| 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Three branches (T-002, ADR-008, schema) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
-| 2026-12-18 | `0001_initial_schema.sql` has never been executed | SQL is written and hand reviewed, but no Postgres ran here, so it is unverified | Hermes | Run `scripts/verify_migrations.sh` (needs the `postgresql` package) or `supabase db reset`, then fix whatever fails | Open |
-| 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
-| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
+| 2026-12-18 | Open conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-11) | Open |
+| 2026-12-18 | No repository credentials in the Hermes environment, so nothing could be pushed | Work existed only in one sandbox | Owner | Resolved 2026-12-19: four branches pushed and four pull requests opened, stacked: #1 T-002 into `integration`, #2 ADR-008 into #1, #3 schema into #2, #4 T-009 and the working loop into #3 | Resolved |
+| 2026-12-18 | `0001_initial_schema.sql` was never executed | The migration was unproven SQL | Hermes | Resolved 2026-12-19: applied to hosted project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12) through the Management API, and `0001_schema_checks.sql` ran clean | Resolved |
+| 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
+| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012 (LLM), T-019, T-020 | Owner | Maps are no longer blocked: T-013 uses keyless Nominatim, with the 30 day coordinate expiry path exercised | Partly resolved |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
+| 2026-12-19 | Customer confirmation loop built before authentication (owner decision: skip auth for now) | Vendor endpoints resolve identity from `DEV_VENDOR_PROFILE_ID`, not a JWT. Refused unless `APP_ENV=development` and `DEV_AUTH_BYPASS=true`, and the server key bypasses RLS | Owner | Replace `app/api/deps.py:get_current_vendor` with JWT verification in T-005; no route signature changes | Accepted risk |
+| 2026-12-19 | Creating a delivery inserts customer, address and delivery as three separate PostgREST calls with no transaction | A failure part way through can leave a customer or address with no delivery | Hermes | Move the bundle into a Postgres function and call it over RPC | Open |
 
 Decisions that must be confirmed against the approved specifications include:
 
@@ -152,16 +160,39 @@ Only record checks that were actually run. Include the command, environment, dat
 
 | Date | Environment | Check | Result | Notes |
 |---|---|---|---|---|
-| — | — | No checks recorded yet | — | — |
+| 2026-12-18 | Hermes sandbox, Node 20.20.2, npm 10.8.2 | `npm install` | 392 packages added | 29 minutes on a slow network |
+| 2026-12-18 | Hermes sandbox | `npm run typecheck` | exit 0 | tsc --noEmit |
+| 2026-12-18 | Hermes sandbox | `npm run build` | compiled, 3 static routes | 16.2s cold, 2.5s cached |
+| 2026-12-18 | Hermes sandbox | `npm run dev` then GET `/` | HTTP 200, 18458 bytes | brand content present |
+| 2026-12-18 | Hermes sandbox, Python 3.12.13 | `npm run api:dev`, GET `/api/v1/health` | HTTP 200, standard envelope | database reported not_configured |
+| 2026-12-18 | Hermes sandbox | `npm run api:test` | 71 passed | 5 health, 6 error envelope, 60 domain |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux, Postgres 17.12, eu-central-2 | apply `supabase/migrations/0001_initial_schema.sql` via Management API | HTTP 201, no error | first execution of the migration anywhere |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | structure query | 17 public tables, 17 with RLS, 18 enums, 5 public functions | matches the reconciled contract |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `supabase/tests/0001_schema_checks.sql` | passed, transaction rolled back, 0 leftover rows | first run failed: a rider profile fixture had no `auth.users` row; fixed in the checks file |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `0002_delivery_reference_sequence.sql` applied | sequence default generates `WAMI-2026-00001` | numbers references in the database instead of application code |
+| 2026-12-19 | Hosted project | live loop through the real app and database: create delivery, issue link, customer GPS, customer confirm | delivery `WAMI-2026-00001`, address `confirmed` at 8.4966/4.5421, delivery `address_confirmed`, 4 audit rows, 1 candidate `selected_by_customer` | second confirm 409, bad token 404, unknown identity 403 |
+| 2026-12-19 | Hosted project | session token storage after confirmation | `token_prefix` H6NlHRuL, `token_hash` 64 hex chars, `customer_confirmed` true, `confirmed_by_channel` web | raw token never persisted |
+| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 91 passed, 19.06s | adds clue extraction, geocoder mapping and flow rules |
+| 2026-12-19 | Hosted project, real Nominatim | description to candidates: "my house dey behind the filling station for Tanke" | 3 candidates, one of them Orange Fuel Station Tanke Ilorin (8.4848, 4.5933) | the place-name query is tried first; the full sentence alone returns nothing |
+| 2026-12-19 | Hosted project | confirming a geocoder candidate on WAMI-2026-00004 | address confirmed, source geocoder, confirmed_provider nominatim, place id 41368322, candidate coords_expires_at 2027-01-18, delivery address_confirmed | 30 day expiry path exercised, unlike the GPS path |
+| 2026-12-19 | Hermes sandbox | `npx tsc --noEmit` | exit 0 | after adding the customer screen |
+| 2026-12-19 | Hermes sandbox | `npm run build` | compiled, routes `/`, `/_not-found`, `/verify/[token]` | 41s compile |
+| 2026-12-19 | Sandbox, real uvicorn on :8000 and next start on :3000 | delivery `WAMI-2026-00002` created and a link issued over HTTP, public context read back | 201 then 200, CORS preflight 200 with `access-control-allow-origin: http://localhost:3000` | second delivery proves the reference sequence, not a hardcoded value |
+| 2026-12-19 | Sandbox, both servers running | `/deliveries` and `/deliveries/[id]` pages plus the list endpoint | pages 200, form labels present, delivery `WAMI-2026-00005` created over HTTP, link issued | vendor screens exist; still not looked at by a human in a browser |
+| 2026-12-19 | Hosted project | `/api/v1/health` against the real project | `database: ready` with the real key, `unavailable` with a wrong key | readiness is now probed, not inferred from config |
+| 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
+| 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
-1. Inspect the current repository tree and existing documentation. Do not overwrite or recreate existing work.
-2. Compare the repository with Documents 01–11 and identify missing, outdated, or conflicting specifications.
-3. Verify the actual Git branches and agree on the integration workflow.
-4. Record the real frontend, backend, and test commands.
-5. Update task statuses based on evidence.
-6. Activate the earliest incomplete task with a clear owner, dependencies, acceptance criteria, and test plan.
+1. Owner: review pull requests #1 to #4 in order. They are stacked, so #1 merges first.
+2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
+3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
+4. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate". Needs an LLM key from the owner.
+5. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
+6. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key.
+7. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript.
+8. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
 ---
 
