@@ -1,6 +1,6 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-18  
+**Last updated:** 2026-12-19  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
 **Status:** Phase 0. `T-002` implemented on `feat/T-002-monorepo-foundation` by Hermes, in review. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
@@ -20,6 +20,7 @@
 | Development environment 2 | Hermes in separate WSL environment |
 | Stable branch | `main` (planned workflow) |
 | Integration branch | `integration` (planned workflow; verify whether created) |
+| Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
 
 Wámi AI helps customers clarify informal destination descriptions and confirm the intended location. AI-generated suggestions must remain distinct from customer-confirmed destinations.
 
@@ -116,8 +117,8 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 |---|---|---|---|---|---|
 | 2026-12-18 | Open conflicts and the scope reset (voice out of MVP, milestones without a clock) need owner approval | Schema migration, state machine and API contract all assume an answer | Owner | Review `Docs/ADR-008-scope-reset-and-open-conflicts.md` (D-1 to D-11) | Open |
 | 2026-12-18 | No repository credentials in the Hermes environment, so nothing can be pushed or opened as a pull request | Four branches (T-002, ADR-008, schema, T-009) exist only in one sandbox; violates the AGENTS.md rule to push before handoff | Owner | Supply a GitHub token for the sandbox, or pull the commits out with `docker cp` and push | Open |
-| 2026-12-18 | `0001_initial_schema.sql` has never been executed | SQL is written and hand reviewed, but no Postgres ran here, so it is unverified | Hermes | Run `scripts/verify_migrations.sh` (needs the `postgresql` package) or `supabase db reset`, then fix whatever fails | Open |
-| 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations cannot be applied or verified there | Owner | Install the CLI locally, or agree a hosted dev Supabase project | Open |
+| 2026-12-18 | `0001_initial_schema.sql` was never executed | The migration was unproven SQL | Hermes | Resolved 2026-12-19: applied to hosted project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12) through the Management API, and `0001_schema_checks.sql` ran clean | Resolved |
+| 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
 | 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012, T-013, T-019, T-020 | Owner | Supply keys or approve a fallback provider | Open |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
 
@@ -163,15 +164,21 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-18 | Hermes sandbox | `npm run dev` then GET `/` | HTTP 200, 18458 bytes | brand content present |
 | 2026-12-18 | Hermes sandbox, Python 3.12.13 | `npm run api:dev`, GET `/api/v1/health` | HTTP 200, standard envelope | database reported not_configured |
 | 2026-12-18 | Hermes sandbox | `npm run api:test` | 71 passed | 5 health, 6 error envelope, 60 domain |
-| 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary and the network died during install |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux, Postgres 17.12, eu-central-2 | apply `supabase/migrations/0001_initial_schema.sql` via Management API | HTTP 201, no error | first execution of the migration anywhere |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | structure query | 17 public tables, 17 with RLS, 18 enums, 5 public functions | matches the reconciled contract |
+| 2026-12-19 | Hosted project cakwjjhfdtsanbgpqbux | `supabase/tests/0001_schema_checks.sql` | passed, transaction rolled back, 0 leftover rows | first run failed: a rider profile fixture had no `auth.users` row; fixed in the checks file |
+| 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 78 passed, 1.77s | includes the new readiness probe tests |
+| 2026-12-19 | Hosted project | `/api/v1/health` against the real project | `database: ready` with the real key, `unavailable` with a wrong key | readiness is now probed, not inferred from config |
+| 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
 1. Owner: supply push credentials so the four branches can become pull requests.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
-3. Hermes: T-011 routes for the customer verification flow on top of the T-009 domain layer. Needs a database: the hosted Supabase project or local Postgres.
-4. Anyone with Postgres: run `scripts/verify_migrations.sh` and report failures.
+3. Hermes: T-005 Supabase authentication, now unblocked: the hosted project has the schema and the sandbox holds the server-side keys.
+4. Owner: rotate the service key, JWT secret and access token before production, all three have passed through a chat transcript.
+5. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
 ---
 

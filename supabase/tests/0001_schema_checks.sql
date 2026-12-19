@@ -259,6 +259,9 @@ $$;
 -- One active rider assignment per delivery
 -- ---------------------------------------------------------------------------
 
+insert into auth.users (id, email)
+values ('55555555-5555-5555-5555-555555555555', 'rider@example.test');
+
 insert into profiles (id, full_name, role)
 values ('55555555-5555-5555-5555-555555555555', 'Test Rider', 'rider');
 
