@@ -1,5 +1,7 @@
 import { API_V1_PREFIX, type HealthResponse } from "@wami/api-contracts";
 
+import { clearSession, getAccessToken, isAuthConfigured } from "@/lib/auth";
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? `http://localhost:8000${API_V1_PREFIX}`;
 
@@ -56,12 +58,19 @@ async function readJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** List the vendors's deliveries. Vendor identity is resolved by the API in dev mode. */
+/** Attach the signed in session's access token, when there is one. */
+async function authHeaders(extra: Record<string, string> = {}): Promise<Record<string, string>> {
+  const token = await getAccessToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+}
+
+/** List the vendor's deliveries. Identity comes from the bearer token, or the dev bypass. */
 export async function fetchDeliveries(): Promise<
   { ok: true; items: DeliverySummary[] } | { ok: false; reason: string }
 > {
   try {
     const response = await fetch(`${API_BASE_URL}/deliveries?limit=50`, {
+      headers: await authHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -79,6 +88,7 @@ export async function fetchDelivery(
 ): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
   try {
     const response = await fetch(`${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}`, {
+      headers: await authHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -97,7 +107,7 @@ export async function createDelivery(
   try {
     const response = await fetch(`${API_BASE_URL}/deliveries`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(input),
       signal: AbortSignal.timeout(12000),
     });
@@ -117,7 +127,7 @@ export async function startVerificationSession(
   try {
     const response = await fetch(
       `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/verification-sessions`,
-      { method: "POST", signal: AbortSignal.timeout(12000) },
+      { method: "POST", headers: await authHeaders(), signal: AbortSignal.timeout(12000) },
     );
     if (!response.ok) return { ok: false, reason: await readError(response) };
     const body = await readJson<{ data: { verify_url: string; expires_at: string } }>(response);
@@ -158,11 +168,74 @@ export type PublicSession = {
 type ApiFailure = { error?: { code?: string; details?: unknown }; message?: string };
 
 async function readError(response: Response): Promise<string> {
+  // A rejected token is cleared so the next page load sends the user to sign in instead of
+  // retrying with a session the server already refused.
+  if (response.status === 401 && isAuthConfigured()) {
+    clearSession();
+    return "Your session has expired. Sign in again.";
+  }
   try {
     const body = (await response.json()) as ApiFailure;
     return body.message ?? `API responded with HTTP ${response.status}`;
   } catch {
     return `API responded with HTTP ${response.status}`;
+  }
+}
+
+export type AuthMe = {
+  id: string;
+  full_name: string;
+  email: string | null;
+  role: string;
+  preferred_language: string;
+  is_active: boolean;
+  identity_source: "access_token" | "development_bypass";
+  vendor: { id: string; business_name: string; default_language: string } | null;
+  rider: { id: string; availability_status: string } | null;
+};
+
+/** Who the API thinks the caller is. 403 means the account has no Wami profile yet. */
+export async function fetchAuthMe(): Promise<
+  { ok: true; me: AuthMe } | { ok: false; reason: string; status: number }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response), status: response.status };
+    }
+    const body = await readJson<{ data: AuthMe }>(response);
+    return { ok: true, me: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason, status: 0 };
+  }
+}
+
+/** Register the signed in account as a vendor business. Needs a session, not a profile. */
+export async function registerVendorBusiness(input: {
+  business_name: string;
+  business_phone?: string | null;
+  business_address?: string | null;
+  full_name?: string | null;
+}): Promise<{ ok: true } | { ok: false; reason: string; status: number }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/vendors`, {
+      method: "POST",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response), status: response.status };
+    }
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason, status: 0 };
   }
 }
 

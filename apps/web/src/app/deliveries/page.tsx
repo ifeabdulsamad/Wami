@@ -2,8 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { createDelivery, fetchDeliveries, type DeliverySummary } from "@/lib/api";
+import {
+  createDelivery,
+  fetchAuthMe,
+  fetchDeliveries,
+  type AuthMe,
+  type DeliverySummary,
+} from "@/lib/api";
+import { getStoredSession, isAuthConfigured, signOut } from "@/lib/auth";
 
 const STATUS_LABELS: Record<string, string> = {
   awaiting_address: "Awaiting address",
@@ -28,9 +36,12 @@ const VERIFICATION_LABELS: Record<string, string> = {
 };
 
 export default function DeliveriesPage() {
+  const router = useRouter();
   const [items, setItems] = useState<DeliverySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [identity, setIdentity] = useState<AuthMe | null>(null);
+  const authConfigured = isAuthConfigured();
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -51,8 +62,23 @@ export default function DeliveriesPage() {
   }, []);
 
   useEffect(() => {
+    // Without a stored session there is nothing to send, so ask for a sign in instead of
+    // rendering a page that can only fail with 401. When auth is not configured at all the
+    // API decides, which is the development bypass case.
+    if (authConfigured && !getStoredSession()) {
+      router.replace("/sign-in");
+      return;
+    }
     void load();
-  }, [load]);
+    void fetchAuthMe().then((result) => {
+      if (result.ok) setIdentity(result.me);
+    });
+  }, [authConfigured, load, router]);
+
+  const logout = useCallback(async () => {
+    await signOut();
+    router.replace("/sign-in");
+  }, [router]);
 
   const submit = useCallback(async () => {
     setSubmitting(true);
@@ -91,7 +117,27 @@ export default function DeliveriesPage() {
         <p className="mt-2 font-body text-body-md text-muted-text">
           Every delivery keeps the customer&apos;s own words until they confirm a destination.
         </p>
+        {identity ? (
+          <p className="mt-3 font-body text-body-sm text-muted-text">
+            Signed in as {identity.full_name || identity.email || identity.id}
+            {identity.vendor ? ` (${identity.vendor.business_name})` : ""}.{" "}
+            <button type="button" onClick={logout} className="underline">
+              Sign out
+            </button>
+          </p>
+        ) : null}
       </header>
+
+      {!authConfigured ? (
+        <p
+          role="status"
+          className="mt-4 rounded-md border-2 border-dashed border-nigerian-gold bg-warm-ivory p-3 font-body text-body-sm text-muted-text"
+        >
+          Sign in is not configured in this build: set NEXT_PUBLIC_SUPABASE_URL and
+          NEXT_PUBLIC_SUPABASE_ANON_KEY in apps/web/.env.local. Requests currently rely on the
+          API&apos;s development bypass.
+        </p>
+      ) : null}
 
       <section className="mt-8 rounded-lg border-2 border-outline-variant bg-surface p-5 shadow-card-soft">
         <h2 className="font-headline text-headline-sm text-deep-forest">New delivery</h2>
