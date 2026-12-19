@@ -173,6 +173,9 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hosted project | live loop through the real app and database: create delivery, issue link, customer GPS, customer confirm | delivery `WAMI-2026-00001`, address `confirmed` at 8.4966/4.5421, delivery `address_confirmed`, 4 audit rows, 1 candidate `selected_by_customer` | second confirm 409, bad token 404, unknown identity 403 |
 | 2026-12-19 | Hosted project | session token storage after confirmation | `token_prefix` H6NlHRuL, `token_hash` 64 hex chars, `customer_confirmed` true, `confirmed_by_channel` web | raw token never persisted |
 | 2026-12-19 | Hermes sandbox | `pytest` in `apps/api` | 84 passed, 3.02s | includes readiness probe and flow rule tests |
+| 2026-12-19 | Hermes sandbox | `npx tsc --noEmit` | exit 0 | after adding the customer screen |
+| 2026-12-19 | Hermes sandbox | `npm run build` | compiled, routes `/`, `/_not-found`, `/verify/[token]` | 41s compile |
+| 2026-12-19 | Sandbox, real uvicorn on :8000 and next start on :3000 | delivery `WAMI-2026-00002` created and a link issued over HTTP, public context read back | 201 then 200, CORS preflight 200 with `access-control-allow-origin: http://localhost:3000` | second delivery proves the reference sequence, not a hardcoded value |
 | 2026-12-19 | Hosted project | `/api/v1/health` against the real project | `database: ready` with the real key, `unavailable` with a wrong key | readiness is now probed, not inferred from config |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
@@ -181,7 +184,7 @@ Only record checks that were actually run. Include the command, environment, dat
 
 1. Owner: supply push credentials so the four branches can become pull requests.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
-3. Hermes: customer verification screen in `apps/web` (`/verify/[token]`), calling the endpoints that now exist: load session, submit GPS, confirm. This is the visible half of the loop.
+3. Owner: open the link from a real browser and check the customer screen by eye. `/verify/[token]` is built and served (200) but nobody has looked at it in a browser yet, and the GPS button needs a device with location permission.
 4. Hermes: T-005 authentication to replace the development bypass in `app/api/deps.py`.
 5. Hermes: RLS policies as `0003`, since the customer screens will use the publishable key.
 6. Owner: rotate the service key, JWT secret and access token before production, all three have passed through a chat transcript.

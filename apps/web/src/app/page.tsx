@@ -60,9 +60,11 @@ export default function HomePage() {
           </h2>
           <ul className="mt-3 space-y-2 font-body text-body-md text-muted-text">
             <li>Monorepo foundation: Next.js web app, FastAPI service, shared API contracts.</li>
-            <li>Health endpoint at /api/v1/health with a standard response envelope.</li>
-            <li>Design tokens and Tailwind theme taken from the frozen design references.</li>
-            <li>No authentication, delivery, or verification features are implemented yet.</li>
+            <li>Health endpoint at /api/v1/health, which probes the database before saying ready.</li>
+            <li>Vendor delivery creation and a customer verification link, stored in Supabase.</li>
+            <li>Customer screen at /verify/[token]: share a position, then confirm the destination.</li>
+            <li>No authentication yet. Vendor endpoints use a development identity and refuse to run outside development.</li>
+            <li>No AI assistant or map lookup yet: the only candidate source is the customer&apos;s own GPS.</li>
           </ul>
           <p className="mt-4 font-body text-body-sm text-muted-text">
             Task status is tracked in state.md. Nothing here claims a feature that has not been

@@ -27,3 +27,119 @@ export async function fetchHealth(): Promise<
     return { ok: false, reason };
   }
 }
+
+export type Candidate = {
+  id: string;
+  provider: string;
+  formatted_address: string | null;
+  area_name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  source_type: string;
+  match_score: number | null;
+  selected_by_customer: boolean;
+};
+
+export type PublicSession = {
+  reference: string;
+  vendor_name: string;
+  customer_first_name: string;
+  session_status: string;
+  language: string;
+  expires_at: string;
+  original_description: string;
+  verification_status: string;
+  confirmed: boolean;
+  confirmed_latitude: number | null;
+  confirmed_longitude: number | null;
+  candidates: Candidate[];
+};
+
+type ApiFailure = { error?: { code?: string; details?: unknown }; message?: string };
+
+async function readError(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as ApiFailure;
+    return body.message ?? `API responded with HTTP ${response.status}`;
+  } catch {
+    return `API responded with HTTP ${response.status}`;
+  }
+}
+
+/** Load one customer verification session by its scoped token. */
+export async function fetchVerificationSession(
+  token: string,
+): Promise<{ ok: true; session: PublicSession } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/public/verify/${encodeURIComponent(token)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response) };
+    }
+
+    const body = (await response.json()) as { data: PublicSession };
+    return { ok: true, session: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Send the customer's own GPS position. It becomes a candidate, not a confirmation. */
+export async function submitGps(
+  token: string,
+  position: { latitude: number; longitude: number; accuracy?: number },
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/gps`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          latitude: position.latitude,
+          longitude: position.longitude,
+          accuracy_meters: position.accuracy ?? null,
+        }),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response) };
+    }
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Confirm one candidate. This is the only call that marks a destination confirmed. */
+export async function confirmCandidate(
+  token: string,
+  candidateId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/confirm`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ candidate_id: candidateId, confirmation: true }),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response) };
+    }
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
