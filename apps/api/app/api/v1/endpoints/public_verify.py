@@ -483,6 +483,46 @@ def _clues_view(extraction: AddressExtraction | None) -> Clues | None:
     )
 
 
+def _replay_turn(
+    recorded: dict[str, Any] | None, history: list[dict[str, Any]]
+) -> MessageTurn | None:
+    """Rebuild the response for an already-recorded idempotency key.
+
+    The reply text is read back from ``messages`` by id: ``ai_events`` stores the decision
+    and the ids, never the customer's or the assistant's words. A recorded turn whose
+    message rows are missing is not replayable, so the caller records the message as new
+    instead of failing.
+    """
+    if recorded is None:
+        return None
+    output = recorded.get("output_data") or {}
+    by_id = {str(row.get("id")): row for row in history}
+    assistant_row = by_id.get(str(output.get("assistant_message_id")))
+    customer_row = by_id.get(str(output.get("customer_message_id")))
+    if assistant_row is None or customer_row is None:
+        return None
+
+    state = str(output["conversation_state"])
+    return MessageTurn(
+        conversation_id="00000000-0000-0000-0000-000000000000",
+        customer_message_id=str(customer_row["id"]),
+        assistant_message_id=str(assistant_row["id"]),
+        reply=str(assistant_row["content"]),
+        next_action=str(output["next_action"]),
+        conversation_state=state,
+        conversation_status=conversation_status_for(state),
+        language=str(output.get("language") or "en"),
+        clarifications_asked=int(output.get("clarifications_asked") or 0),
+        clarification_limit=MAX_CLARIFICATION_QUESTIONS,
+        conversation_complete=conversation_complete(state),
+        clues=output.get("clues"),
+        provider=recorded.get("provider") or output.get("provider"),
+        model=recorded.get("model") or output.get("model"),
+        fallback_used=bool(output.get("fallback_used")),
+        duplicate=True,
+    )
+
+
 def _refuse_closed_flow(ctx: SessionContext) -> None:
     """Reject a message once the destination is confirmed or the session is closed."""
     if ctx.address["verification_status"] == VerificationStatus.CONFIRMED:
@@ -536,29 +576,11 @@ async def submit_message(
     history = await repo.list_messages(conversation_id)
     events = await repo.list_ai_events(conversation_id)
 
-    recorded = find_turn_by_idempotency_key(events, idempotency_key)
-    if recorded is not None:
-        output = recorded.get("output_data") or {}
+    replay = _replay_turn(find_turn_by_idempotency_key(events, idempotency_key), history)
+    if replay is not None:
         return ApiSuccess(
             message="Message already recorded",
-            data=MessageTurn(
-                conversation_id=conversation_id,
-                customer_message_id=output["customer_message_id"],
-                assistant_message_id=output["assistant_message_id"],
-                reply=output["reply"],
-                next_action=output["next_action"],
-                conversation_state=output["conversation_state"],
-                conversation_status=conversation_status_for(output["conversation_state"]),
-                language=output["language"],
-                clarifications_asked=int(output.get("clarifications_asked") or 0),
-                clarification_limit=MAX_CLARIFICATION_QUESTIONS,
-                conversation_complete=conversation_complete(output["conversation_state"]),
-                clues=output.get("clues"),
-                provider=output.get("provider") or recorded.get("provider"),
-                model=output.get("model") or recorded.get("model"),
-                fallback_used=bool(output.get("fallback_used")),
-                duplicate=True,
-            ),
+            data=replay.model_copy(update={"conversation_id": conversation_id}),
         )
 
     context = TurnContext(
@@ -608,7 +630,8 @@ async def submit_message(
     complete = conversation_complete(state)
 
     # ai_events is the audit record of the turn: what the model was given, what the
-    # orchestrator decided, and how long it took. No message text is copied in here.
+    # orchestrator decided, and how long it took. No message text is copied in here: the
+    # reply lives in `messages` and a replay reads it back by id.
     await repo.append_ai_event(
         {
             "conversation_id": conversation_id,
@@ -632,7 +655,6 @@ async def submit_message(
                 "repair_problem": plan.repair_problem,
                 "clarifications_asked": plan.clarifications_asked,
                 "conversation_complete": complete,
-                "reply": plan.customer_response,
                 "language": reply_language,
                 "customer_message_id": str(customer_message["id"]),
                 "assistant_message_id": str(assistant_message["id"]),

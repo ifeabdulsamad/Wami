@@ -15,12 +15,20 @@ from app.domain.conversation import (
 )
 
 
-def _event(next_action: str | None, key: str | None = None) -> dict[str, object]:
+def _event(
+    next_action: str | None,
+    key: str | None = None,
+    *,
+    event_type: str = "turn",
+    output: dict[str, object] | None = None,
+) -> dict[str, object]:
     return {
         "id": str(uuid4()),
-        "event_type": "turn",
+        "event_type": event_type,
         "input_summary": {"idempotency_key": key},
-        "output_data": {"next_action": next_action} if next_action else {},
+        "output_data": output
+        if output is not None
+        else ({"next_action": next_action} if next_action else {}),
     }
 
 
@@ -76,9 +84,55 @@ def test_asked_questions_are_the_assistant_lines_in_order() -> None:
     assert asked_questions(messages) == ("Which filling station?", "Which side of the road?")
 
 
+REPLAYABLE = {
+    "customer_message_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "assistant_message_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "next_action": "ask_clarification",
+}
+
+
 def test_an_idempotency_key_is_found_only_when_it_was_recorded() -> None:
-    events = [_event("ask_clarification", key="turn-1"), _event("search_location")]
+    events = [
+        _event(
+            None,
+            key="turn-1",
+            output={**REPLAYABLE, "conversation_state": "NEEDS_CLARIFICATION"},
+        ),
+        _event("search_location"),
+    ]
 
     assert find_turn_by_idempotency_key(events, "turn-1") is events[0]
     assert find_turn_by_idempotency_key(events, "turn-2") is None
     assert find_turn_by_idempotency_key(events, None) is None
+
+
+def test_another_kind_of_ai_event_does_not_count_as_a_clarification() -> None:
+    events = [
+        _event("ask_clarification"),
+        _event("ask_clarification", event_type="voice_turn"),
+        _event("ask_clarification", event_type="summary"),
+    ]
+
+    assert clarifications_asked(events) == 1
+
+
+def test_a_key_on_another_kind_of_event_is_not_replayed() -> None:
+    events = [_event(None, key="turn-1", event_type="voice_turn", output=REPLAYABLE)]
+
+    assert find_turn_by_idempotency_key(events, "turn-1") is None
+
+
+def test_a_turn_without_its_message_ids_is_not_replayed() -> None:
+    events = [
+        _event(None, key="turn-1", output={"next_action": "ask_clarification"}),
+        _event(None, key="turn-2", output={"next_action": "ask_clarification"}),
+        {
+            "id": "x",
+            "event_type": "turn",
+            "input_summary": {"idempotency_key": "turn-3"},
+            "output_data": "junk",
+        },
+    ]
+
+    assert find_turn_by_idempotency_key(events, "turn-1") is None
+    assert find_turn_by_idempotency_key(events, "turn-3") is None

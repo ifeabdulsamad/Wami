@@ -336,3 +336,108 @@ export async function confirmCandidate(
     return { ok: false, reason };
   }
 }
+
+export type Clues = {
+  state: string | null;
+  city: string | null;
+  neighbourhood: string | null;
+  street: string | null;
+  landmarks: string[];
+  directions: string[];
+  searchable: boolean;
+  has_place_anchor: boolean;
+};
+
+/** One recorded turn: the assistant's reply and what the orchestrator decided to do next. */
+export type ConversationTurn = {
+  conversation_id: string;
+  customer_message_id: string;
+  assistant_message_id: string;
+  reply: string;
+  next_action: string;
+  conversation_state: string;
+  conversation_status: string;
+  language: string;
+  clarifications_asked: number;
+  clarification_limit: number;
+  conversation_complete: boolean;
+  clues: Clues | null;
+  provider: string | null;
+  model: string | null;
+  fallback_used: boolean;
+  duplicate: boolean;
+};
+
+export type TranscriptMessage = {
+  id: string;
+  sender: string;
+  content: string;
+  language: string | null;
+  input_type: string;
+  created_at: string;
+};
+
+export type Transcript = {
+  conversation_id: string;
+  current_state: string;
+  status: string;
+  language: string;
+  conversation_complete: boolean;
+  messages: TranscriptMessage[];
+};
+
+/** Send one customer message. The reply is the orchestrator's, never the model's raw text. */
+export async function sendMessage(
+  token: string,
+  content: string,
+  idempotencyKey?: string,
+): Promise<{ ok: true; turn: ConversationTurn } | { ok: false; reason: string }> {
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+    const response = await fetch(
+      `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/messages`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ content, input_type: "text" }),
+        signal: AbortSignal.timeout(30000),
+      },
+    );
+
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response) };
+    }
+    const body = await readJson<{ data: ConversationTurn }>(response);
+    return { ok: true, turn: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** The conversation so far. `notStarted` is true when nobody has spoken yet. */
+export async function fetchTranscript(token: string): Promise<
+  | { ok: true; transcript: Transcript }
+  | { ok: false; notStarted: true }
+  | { ok: false; notStarted: false; reason: string }
+> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/messages`,
+      { cache: "no-store", signal: AbortSignal.timeout(8000) },
+    );
+
+    if (response.status === 404) {
+      return { ok: false, notStarted: true };
+    }
+    if (!response.ok) {
+      return { ok: false, notStarted: false, reason: await readError(response) };
+    }
+    const body = await readJson<{ data: Transcript }>(response);
+    return { ok: true, transcript: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, notStarted: false, reason };
+  }
+}
