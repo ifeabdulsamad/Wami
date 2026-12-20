@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     maps_country_code: str = "ng"
     maps_search_limit: int = 3
 
+    # Language model adapter (T-012). DeepSeek is the approved fallback provider; the
+    # Awarri adapter stays unbuilt until its credentials and base URL are supplied.
+    llm_provider: str = ""
+    llm_api_key: str | None = None
+    llm_base_url: str | None = None
+    llm_model: str | None = None
+    llm_timeout_seconds: float = 30.0
+
     @property
     def database_configured(self) -> bool:
         """True only when server-side Supabase credentials are present."""
