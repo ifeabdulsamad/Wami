@@ -38,6 +38,19 @@ def conversation_complete(state: str) -> bool:
     return state in TERMINAL_STATES
 
 
+def _turn_output(row: dict[str, Any]) -> dict[str, Any] | None:
+    """The ``output_data`` of a conversation turn, or None for any other kind of event.
+
+    ``ai_events`` is shared by every AI feature (voice, summaries, this route). Only rows
+    with ``event_type == "turn"`` are this conversation's turns; counting or replaying
+    another kind would corrupt the clarification budget.
+    """
+    if row.get("event_type") != "turn":
+        return None
+    output = row.get("output_data")
+    return output if isinstance(output, dict) else None
+
+
 def clarifications_asked(ai_events: list[dict[str, Any]]) -> int:
     """How many clarification questions the assistant has already asked.
 
@@ -47,10 +60,8 @@ def clarifications_asked(ai_events: list[dict[str, Any]]) -> int:
     """
     total = 0
     for row in ai_events:
-        output = row.get("output_data") or {}
-        if not isinstance(output, dict):
-            continue
-        if output.get("next_action") == "ask_clarification":
+        output = _turn_output(row)
+        if output is not None and output.get("next_action") == "ask_clarification":
             total += 1
     return total
 
@@ -64,14 +75,29 @@ def asked_questions(messages: list[dict[str, Any]]) -> tuple[str, ...]:
     )
 
 
+# A replay must be able to answer with the original ids and the original reply. The reply
+# text lives in ``messages`` (by id), never in ``ai_events``, so a recorded turn is only
+# replayable when the ids it points at are present.
+_REPLAY_FIELDS = ("customer_message_id", "assistant_message_id", "next_action")
+
+
 def find_turn_by_idempotency_key(
     ai_events: list[dict[str, Any]], key: str | None
 ) -> dict[str, Any] | None:
-    """The recorded turn for ``Idempotency-Key``, if this request was already processed."""
+    """The recorded turn for ``Idempotency-Key``, if this request was already processed.
+
+    Returns None for a key that matches an event which cannot be replayed (a different
+    kind of event, or a turn whose message rows are gone). The caller then treats the
+    request as new instead of failing.
+    """
     if not key:
         return None
     for row in ai_events:
         summary = row.get("input_summary") or {}
-        if isinstance(summary, dict) and summary.get("idempotency_key") == key:
-            return row
+        if not isinstance(summary, dict) or summary.get("idempotency_key") != key:
+            continue
+        output = _turn_output(row)
+        if output is None or any(not output.get(field) for field in _REPLAY_FIELDS):
+            continue
+        return row
     return None

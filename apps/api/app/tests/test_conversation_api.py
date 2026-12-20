@@ -414,6 +414,71 @@ def test_a_retried_request_with_the_same_idempotency_key_returns_the_first_turn(
     )
 
 
+def test_the_ai_event_keeps_the_decision_and_not_the_message_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    provider = FakeLLMProvider([json.dumps(CLARIFY_PROPOSAL)])
+    client, repo = _client(monkeypatch, provider=provider)
+
+    client.post(
+        f"/api/v1/public/verify/{TOKEN}/messages",
+        json={"content": "my house dey behind the filling station for Tanke"},
+    )
+
+    stored = json.dumps(repo.ai_events[0])
+    assert "Which filling station do you mean?" not in stored
+    assert "filling station for Tanke" not in stored
+    assert "reply" not in repo.ai_events[0]["output_data"]
+
+
+def test_a_retry_reads_the_reply_back_from_the_messages_table(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The reply is not in ai_events, so a replay must find it in messages or start fresh."""
+    provider = FakeLLMProvider(
+        [json.dumps(CLARIFY_PROPOSAL), json.dumps(CLARIFY_PROPOSAL)]
+    )
+    client, repo = _client(monkeypatch, provider=provider)
+    body = {"content": "my house dey behind the filling station for Tanke"}
+    headers = {"Idempotency-Key": "turn-1"}
+    first = client.post(
+        f"/api/v1/public/verify/{TOKEN}/messages", json=body, headers=headers
+    )
+    repo.messages = [
+        m for m in repo.messages if m["id"] != first.json()["data"]["assistant_message_id"]
+    ]
+
+    second = client.post(
+        f"/api/v1/public/verify/{TOKEN}/messages", json=body, headers=headers
+    )
+
+    assert second.status_code == 201
+    assert second.json()["data"]["duplicate"] is False
+    assert len(provider.calls) == 2
+
+
+def test_another_kind_of_ai_event_cannot_replay_a_turn(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    provider = FakeLLMProvider(
+        [json.dumps(CLARIFY_PROPOSAL), json.dumps(CLARIFY_PROPOSAL)]
+    )
+    client, repo = _client(monkeypatch, provider=provider)
+    body = {"content": "my house dey behind the filling station for Tanke"}
+    first = client.post(
+        f"/api/v1/public/verify/{TOKEN}/messages", json=body, headers={"Idempotency-Key": "turn-1"}
+    )
+    repo.ai_events[0]["event_type"] = "voice_turn"
+
+    second = client.post(
+        f"/api/v1/public/verify/{TOKEN}/messages", json=body, headers={"Idempotency-Key": "turn-1"}
+    )
+
+    assert first.status_code == 201
+    assert second.json()["data"]["duplicate"] is False
+    assert len(provider.calls) == 2
+
+
 def test_two_different_keys_are_two_turns(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
