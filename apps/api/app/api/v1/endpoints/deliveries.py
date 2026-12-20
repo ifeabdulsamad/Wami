@@ -12,15 +12,23 @@ GET /api/v1/deliveries/{id} is vendor scoped: another vendor's delivery is a 404
 
 from __future__ import annotations
 
-from typing import Any
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import VendorContext, get_current_vendor, get_repository
+from app.api.v1.endpoints.riders import assignment_view
 from app.domain.audit import build_audit_event
+from app.domain.rider import assignment_override, require_rider_assignable
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
 from app.schemas.deliveries import DeliveryCreateRequest, DeliveryList, DeliverySummary
+from app.schemas.riders import (
+    AssignmentList,
+    AssignmentView,
+    AssignRiderRequest,
+)
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 
@@ -124,3 +132,102 @@ async def get_delivery(
     if delivery is None or str(delivery["vendor_id"]) != vendor.vendor_id:
         raise HTTPException(status_code=404, detail="Delivery not found")
     return ApiSuccess(message="Delivery found", data=_summary(delivery))
+
+
+@router.post(
+    "/{delivery_id}/assign-rider",
+    status_code=201,
+    response_model=ApiSuccess[AssignmentView],
+)
+async def assign_rider(
+    delivery_id: str,
+    payload: AssignRiderRequest,
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
+) -> ApiSuccess[AssignmentView]:
+    """Give a delivery to a rider. Reassignment is the same call.
+
+    The delivery must belong to the calling vendor. The rider must be active and
+    available. An address the customer has not confirmed can still be assigned, but only
+    with an ``override_reason`` (ADR-008 D-5) and the override is written to the audit
+    log. An existing active assignment is closed as ``reassigned`` before the new one is
+    created, because the database allows only one active assignment per delivery.
+    """
+    delivery = await repo.get_delivery(delivery_id)
+    if delivery is None or str(delivery["vendor_id"]) != vendor.vendor_id:
+        raise HTTPException(status_code=404, detail="Delivery not found")
+
+    rider = await repo.get_rider(str(payload.rider_id))
+    if rider is None:
+        raise HTTPException(status_code=404, detail="Rider not found")
+
+    require_rider_assignable(rider)
+
+    address = delivery.get("addresses") or {}
+    override = assignment_override(
+        str(delivery["status"]),
+        address.get("verification_status") == "confirmed",
+        payload.override_reason,
+    )
+
+    now = datetime.now(UTC)
+    previous = await repo.get_active_assignment(delivery_id)
+    if previous is not None:
+        await repo.update_assignment(
+            str(previous["id"]), {"status": "reassigned", "ended_at": now.isoformat()}
+        )
+        if str(previous["rider_id"]) != str(payload.rider_id):
+            # The rider who lost the delivery is free again; the new rider is set busy below.
+            await repo.update_rider(
+                str(previous["rider_id"]), {"availability_status": "available"}
+            )
+
+    assignment = await repo.create_assignment(
+        delivery_id=delivery_id,
+        rider_id=str(payload.rider_id),
+        assigned_by_profile_id=vendor.profile_id,
+        notes=payload.notes,
+    )
+    await repo.update_delivery(
+        delivery_id, {"status": "assigned", "rider_id": str(payload.rider_id)}
+    )
+    await repo.update_rider(str(payload.rider_id), {"availability_status": "busy"})
+
+    await repo.append_audit(
+        build_audit_event(
+            action="delivery.rider_assigned",
+            entity_type="deliveries",
+            entity_id=delivery_id,
+            actor_role="vendor",
+            actor_id=vendor.profile_id,
+            metadata={
+                "rider_id": str(payload.rider_id),
+                "assignment_id": str(assignment["id"]),
+                "override": override,
+                "override_reason": (payload.override_reason or "").strip() if override else None,
+                "replaced_assignment_id": str(previous["id"]) if previous else None,
+            },
+        )
+    )
+
+    view = assignment_view({**assignment, "riders": rider})
+    return ApiSuccess(message="Rider assigned", data=view)
+
+
+@router.get("/{delivery_id}/rider-assignments", response_model=ApiSuccess[AssignmentList])
+async def list_rider_assignments(
+    delivery_id: str,
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
+) -> ApiSuccess[AssignmentList]:
+    """Every assignment this delivery has had, newest first."""
+    delivery = await repo.get_delivery(delivery_id)
+    if delivery is None or str(delivery["vendor_id"]) != vendor.vendor_id:
+        raise HTTPException(status_code=404, detail="Delivery not found")
+
+    rows = await repo.list_assignments(delivery_id)
+    return ApiSuccess(
+        message="Rider assignments",
+        data=AssignmentList(items=[assignment_view(row) for row in rows]),
+        meta={"count": len(rows)},
+    )
