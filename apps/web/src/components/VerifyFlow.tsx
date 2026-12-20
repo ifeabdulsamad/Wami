@@ -10,6 +10,7 @@ import {
   type Candidate,
   type PublicSession,
 } from "@/lib/api";
+import { ConversationPanel } from "@/components/ConversationPanel";
 
 type LoadState =
   | { kind: "loading" }
@@ -150,6 +151,11 @@ export function VerifyFlow({ token }: { token: string }) {
         </section>
       ) : (
         <>
+          <ConversationPanel
+            token={token}
+            onCandidatesChanged={load}
+          />
+
           <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
             <h2 className="font-headline text-headline-sm text-deep-forest">
               Is this the right place?
