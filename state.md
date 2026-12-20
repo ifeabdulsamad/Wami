@@ -2,8 +2,7 @@
 
 **Last updated:** 2026-12-20  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `b067897` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 LLM clue extraction plus the conversation orchestrator (PR #9, which re-landed the stacked PR #8 content), T-011 conversation session and message API (PR #10, `60d6077`) and T-010 the customer conversation screen (PR #11, `b067897`): `/verify/[token]` opens with a conversation panel that posts to the messages route and calls `/search` when `next_action` is `search_location`, and a replayed idempotency key reads its reply back from `messages`. `T-015` rider assignment and delivery access is built and verified on `feat/T-015-rider-assignment`, PR #12 against `main`, awaiting review. Next build is T-016, the rider screen. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
-> Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
+**Status:** Phase 0. `main` at `e07f791` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11) and T-015 rider assignment and delivery access (PR #12). Next build is T-016, the rider screen. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 ---
 
@@ -17,7 +16,7 @@
 | Target languages | English, Yoruba, Nigerian Pidgin, Hausa |
 | Development environment 1 | Antigravity on laptop |
 | Development environment 2 | Hermes in separate WSL environment |
-| Stable branch | `main` at `b067897` (PR #11 merged T-010; PR #10 merged T-011 before it) |
+| Stable branch | `main` at `e07f791` (PR #12 merged T-015; #11 merged T-010 before it) |
 | Integration branch | `integration` at `66ef219`, behind `main` since PR #6 merged the stack directly into `main` |
 | Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
 
@@ -83,7 +82,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-012 | Implement location clue extraction and clarification orchestration | Hermes | Done | `main` since `a1898d8` (PR #9 merged 2026-12-20, re-landing the PR #8 content) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. The conversation route is T-011 |
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
-| T-015 | Implement rider assignment and authorised delivery access | Hermes | In review | `feat/T-015-rider-assignment`, PR #12 against `main` | Rider registration, vendor rider list, assign/reassign with the ADR-008 D-5 override, assignment history, rider queue, status chain `picked_up` to `delivered`, report-issue, server-side rider isolation. `Docs/RIDER_FLOW.md`. 295 API tests, ruff and mypy clean on the new files, live probe against the hosted database passed |
+| T-015 | Implement rider assignment and authorised delivery access | Hermes | Done | `main` since `e07f791` (PR #12 merged 2026-12-20) | Rider registration, vendor rider list, assign/reassign with the ADR-008 D-5 override, assignment history, rider queue, status chain `picked_up` to `delivered`, report-issue, server-side rider isolation. `Docs/RIDER_FLOW.md`. 295 API tests, ruff and mypy clean on the new files, live probe against the hosted database passed |
 | T-016 | Build rider delivery detail experience | Hermes | Not verified | — | Depends on PR #12: `/rider/deliveries` and `/rider/deliveries/[id]` showing the confirmed destination separately from the original words |
 | T-017 | Establish language handling and evaluation set | Hermes | Not verified | — | Prepare representative examples for four languages |
 | T-018 | Implement multilingual prompt and response behavior | Hermes | Not verified | — | Depends on T-017 and approved LLM |
@@ -107,7 +106,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `main` (PR #9 merged 2026-12-20 as `a1898d8`) | Superseded: T-011 wired the orchestrator onto `POST /public/verify/{token}/messages` |
 | T-011 conversation session and message API | Hermes | 2026-12-20 | `main` (PR #10 merged 2026-12-20 as `60d6077`) | Closed. T-010 builds the customer conversation screen on these two routes |
 | T-010 customer conversation screen | Hermes | 2026-12-20 | `main` (PR #11 merged 2026-12-20 as `b067897`) | Closed. Nobody has typed into the panel in a browser yet, so the first real check is opening a verification link and answering one question |
-| T-015 rider assignment and delivery access | Hermes | 2026-12-20 | `feat/T-015-rider-assignment`, PR #12 | Owner review and merge, then T-016 builds the rider screen on `/api/v1/riders/me/*` |
+| T-015 rider assignment and delivery access | Hermes | 2026-12-20 | `main` (PR #12 merged 2026-12-20 as `e07f791`) | Closed. T-016 builds the rider screen on `/api/v1/riders/me/*` |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
 on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
@@ -234,8 +233,8 @@ Only record checks that were actually run. Include the command, environment, dat
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
 4. Owner: revoke the two GitHub tokens pasted on 2026-12-19 and the one pasted on 2026-12-20.
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
-6. Owner: review and merge PR #12 (T-015), then open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
-7. Hermes: T-016, the rider screen at `/rider/deliveries` and `/rider/deliveries/[id]` on the `/api/v1/riders/me/*` routes, with the confirmed destination and the original words drawn as separate blocks.
+6. Owner: open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
+7. Hermes: T-016, the rider screen at `/rider/deliveries` and `/rider/deliveries/[id]` on the `/api/v1/riders/me/*` routes, with the confirmed destination and the original words drawn as separate blocks. No rider screen exists yet, so the rider half of the demo is API only.
 8. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
 9. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 10. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
