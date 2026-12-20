@@ -1,8 +1,8 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-19  
+**Last updated:** 2026-12-20  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `54d7ab9` now carries the T-002 foundation, ADR-008, the `0001` schema, T-009 and the delivery and vendor screens (PR #6 merged 2026-12-19). `T-005` authentication is open as PR #7 against `main`, awaiting review. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `18b8fe2` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6) and T-005 authentication (PR #7 merged 2026-12-20). `T-012` was merged into its base branch rather than into `main` (PR #8 merged into `feat/T-005-auth`, now `1f9c14d`), so the LLM extraction and orchestrator work sits on that branch and needs one PR against `main` to land. Next build is T-011. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
@@ -74,14 +74,14 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | Done | PR #1 merged into `integration`, then PR #5 merged into `main` (`a8e62eb`) | On `main` |
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
-| T-005 | Implement Supabase authentication integration | Hermes | In review | `feat/T-005-auth`, PR #7 against `main` | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
+| T-005 | Implement Supabase authentication integration | Hermes | Done | `main` since `18b8fe2` (PR #7 merged 2026-12-20) | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
 | T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
 | T-009 | Implement verification state machine | Hermes | In review | PR #4 and PR #6; on `main` since `54d7ab9` | Domain layer, routes and screens are on `main`; `Docs/STATE_MACHINES.md` section 7 edges still need owner sign-off before T-011 |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
-| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | — | Confirm AI specification and LLM adapter |
+| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | `feat/T-005-auth` at `1f9c14d` (PR #8 merged into that branch, not into `main`) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. Off `main`: needs one PR from `feat/T-005-auth` into `main`. The conversation route is T-011 |
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
 | T-015 | Implement rider assignment and authorised delivery access | Hermes | Not verified | — | Confirm rider permissions and assignment flow |
@@ -104,11 +104,13 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | Scope reset and open conflicts (ADR-008) | Hermes | 2026-12-18 | `docs/adr-008-scope-reset` (stacked on T-002) | Owner decision on D-1 to D-10 |
 | Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
 | T-009 verification state machine, domain layer | Hermes | 2026-12-18 | `feat/T-009-verification-state-machine` (stacked on the schema branch) | Owner signs off `Docs/STATE_MACHINES.md` section 7, then routes and persistence land in T-011 |
-| T-005 authentication | Hermes | 2026-12-19 | `feat/T-005-auth` (PR #7 against `main`) | Owner review and merge, then walk the browser sign up flow with the publishable key already configured |
+| T-005 authentication | Hermes | 2026-12-19 | `main` (PR #7 merged 2026-12-20 as `18b8fe2`) | Walk the browser sign up flow with the publishable key already configured |
+| T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `feat/T-005-auth` (PR #8 merged into that branch on 2026-12-20, `1f9c14d`) | Open a PR from `feat/T-005-auth` into `main` to land it, then T-011 wires the orchestrator onto `POST /public/verify/{token}/messages` |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
-on 2026-12-19 to repair the merge order, and `feat/T-005-auth` is PR #7 against `main`. `integration`
-is behind `main` and can be fast-forwarded or dropped.
+on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
+PR #8 was stacked on `feat/T-005-auth`, so it merged into that branch (one commit ahead of the PR #7
+head) and not into `main`. `integration` is behind `main` and can be fast-forwarded or dropped.
 
 ## 7. Blockers and decisions
 
@@ -120,7 +122,9 @@ _Record blockers as soon as they are discovered. Include the decision owner and 
 | 2026-12-18 | No repository credentials in the Hermes environment, so nothing could be pushed | Work existed only in one sandbox | Owner | Resolved 2026-12-19: four branches pushed and four pull requests opened, stacked: #1 T-002 into `integration`, #2 ADR-008 into #1, #3 schema into #2, #4 T-009 and the working loop into #3 | Resolved |
 | 2026-12-18 | `0001_initial_schema.sql` was never executed | The migration was unproven SQL | Hermes | Resolved 2026-12-19: applied to hosted project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12) through the Management API, and `0001_schema_checks.sql` ran clean | Resolved |
 | 2026-12-18 | Supabase CLI and Docker not installed in the Hermes WSL sandbox | Migrations could not be applied from here | Owner | Resolved 2026-12-19: hosted dev project exists and a Management API access token lets Hermes apply and query SQL without Docker or the CLI | Resolved |
-| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012 (LLM), T-019, T-020 | Owner | Maps are no longer blocked: T-013 uses keyless Nominatim, with the 30 day coordinate expiry path exercised | Partly resolved |
+| 2026-12-18 | Provider credentials still pending (Awarri key and base URL, maps key, Africa's Talking account) | Blocks T-012 (LLM), T-019, T-020 | Owner | T-012 unblocked 2026-12-19: the owner supplied a DeepSeek key and ADR-002 records DeepSeek as the approved fallback (`LLM_PROVIDER=deepseek`, `deepseek-flash`). Awarri stays unbuilt. Telephony (T-019, T-020) still has no account | Partly resolved |
+| 2026-12-19 | The orchestrator has no conversational route yet | The model can extract and decide, but only through `POST /api/v1/addresses/extract`; conversations and messages are never written | Hermes | T-011 adds `POST /api/v1/public/verify/{token}/messages`, persists `conversations` and `messages`, applies `TurnPlan.state_path` and writes an `ai_events` row | Open |
+| 2026-12-19 | Ruff and mypy run offline now, and the tree already fails them before T-003 | 43 ruff findings and 2 mypy errors on the T-005 + T-012 tree, all in files T-012 did not touch (B008 `Depends` defaults in every endpoint, import order in three domain tests, long lines, two test files), so `T-003` has real cleanup to do, not just CI wiring | Hermes | The T-012 files are clean under both tools; the pre-existing findings belong to T-003 | Open |
 | 2026-12-18 | Demo seed data (Ilorin examples, demo vendor/rider/customer) undefined | `supabase/seed.sql` is a placeholder | Owner | Decide the seed set before the demo run | Open |
 | 2026-12-19 | Customer confirmation loop built before authentication (owner decision: skip auth for now) | Vendor endpoints resolve identity from `DEV_VENDOR_PROFILE_ID`, not a JWT. Refused unless `APP_ENV=development` and `DEV_AUTH_BYPASS=true`, and the server key bypasses RLS | Owner | Replace `app/api/deps.py:get_current_vendor` with JWT verification in T-005; no route signature changes | Accepted risk |
 | 2026-12-19 | Creating a delivery inserts customer, address and delivery as three separate PostgREST calls with no transaction | A failure part way through can leave a customer or address with no delivery | Hermes | Move the bundle into a Postgres function and call it over RPC | Open |
@@ -148,6 +152,7 @@ _Record the latest handoff for each completed or paused task. Link the pull requ
 |---|---|---|---|---|
 | 2026-12-18 | T-002 | Hermes | Project owner (review) | Monorepo foundation on `feat/T-002-monorepo-foundation`. Verified: `npm install` (392 packages), `npm run typecheck`, `npm run build`, `next dev` served `/` with HTTP 200, `uv sync`, `GET /api/v1/health` returned 200 with the standard envelope, `pytest` 5 passed. |
 | 2026-12-19 | T-005 | Hermes | Project owner (review) | Supabase Auth integration, PR #7 on `main`, head `cd7f080`. Backend verifies bearer tokens against GoTrue, adds `GET /api/v1/auth/me` and `POST /api/v1/vendors`; web adds `/sign-in`, `/register`, `/register/business` and route guards. See section 9 for the checks that actually ran. |
+| 2026-12-19 | T-012 | Hermes | Project owner (review) | LLM adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract` on `feat/T-012-llm-clue-extraction`, stacked on `feat/T-005-auth`. Design note: `Docs/LLM_AND_ORCHESTRATOR.md`. Verified: 218 pytest tests, ruff and mypy clean on the new files, live DeepSeek run over five descriptions, one live HTTP request. Known limit: no conversation route yet (T-011). |
 
 ### Handoff checklist
 
@@ -193,19 +198,23 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Sandbox, `next start` on :3000 | GET `/sign-in`, `/register`, `/register/business`, `/deliveries`, `/` | all 200 with the "not configured" copy and the new sign in links | no browser has clicked through the configured flow yet |
 | 2026-12-19 | Hosted project, real GoTrue, publishable key `sb_publishable_...` | `POST /auth/v1/token?grant_type=password` with the publishable key as `apikey` | sign in succeeded for a synthetic user, token returned; user deleted afterwards, no profile left | proves the browser key works for the sign in call the web app makes |
 | 2026-12-19 | Sandbox, `next build` with `apps/web/.env.local` populated | rebuild, then GET `/sign-in` and `/register` from `next start` | 200, real email/password form rendered, "not configured" banner gone, publishable key present in the client bundle | the configured branch renders; nobody has typed credentials into it in a browser yet |
-| 2026-12-19 | DeepSeek API | `GET /user/balance` and `GET /models` with the supplied key | 200, available, 3.03 USD, models `deepseek-flash` and `deepseek-v4-pro` | key is valid; stored in `apps/api/.env` as `LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`; no LLM adapter code calls it yet (T-012) |
+| 2026-12-19 | DeepSeek API | `GET /user/balance` and `GET /models` with the supplied key | 200, available, 3.03 USD, models `deepseek-flash` and `deepseek-v4-pro` | key is valid; stored in `apps/api/.env` as `LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`; the T-012 adapter now calls it |
 | 2026-12-19 | GitHub API, real repo | `git push` with the classic token, then PR #6 create, merge and read back | `feat/T-005-auth` at `cd7f080` on the remote; PR #6 merged, `main` moved to `54d7ab9`; `0001_initial_schema.sql` reads back from `main` (26274 bytes); PR #7 open, mergeable, 4 commits, 21 files | first push attempt failed on `Could not resolve host: github.com` and succeeded on retry |
+| 2026-12-19 | Hermes sandbox, `apps/api` | `pytest` | 218 passed | 194 before the rebase onto T-005, plus 24 auth tests; 29 new for T-012 |
+| 2026-12-19 | Hermes sandbox, `apps/api` | `uv run --offline ruff check` and `mypy app` on the 15 T-012 files | ruff "All checks passed", mypy "no issues found" | the whole tree still has 43 ruff findings and 2 mypy errors, all in files T-012 did not touch |
+| 2026-12-19 | Hermes sandbox, real DeepSeek, no database | `apps/api/.venv/bin/python scripts/probe_llm_extraction.py` | 5 descriptions (pidgin x2, Yoruba, English x2): all decided by the model, 0 failures; 4 asked a clarification, "Green Valley Restaurant, Tanke, Ilorin" went to search_location; Yoruba tone marks preserved in the reply and in the extraction | two runs saw a transient `llm_unavailable`; connection errors are now retried once. One English sample needed the one-shot JSON repair |
+| 2026-12-19 | Sandbox, real uvicorn on :8011, real DeepSeek, hosted DB | `POST /api/v1/addresses/extract` with `DEV_AUTH_BYPASS=true` | HTTP 200, envelope ok, `neighbourhood=Tanke`, `searchable=true`, `provider=deepseek`, `repair_attempts=0`, no coordinate field in the body | server killed; port 8011 returns 000 |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
-1. Owner: pull requests #1 to #5 are merged and closed, but `main` only received T-002. See the merge-order blocker in section 7.
+1. Owner: PR #7 (T-005) is merged into `main`. PR #8 (T-012) merged into `feat/T-005-auth` instead of `main`, so open a PR from `feat/T-005-auth` into `main` to land the 3,462 lines of extraction and orchestrator work. Hermes cannot push without a fresh token.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
-4. Owner: review and merge PR #7 (T-005) on `main`, and revoke both GitHub tokens pasted on 2026-12-19.
+4. Owner: revoke the two GitHub tokens pasted on 2026-12-19.
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
-6. Hermes: T-012 clue extraction by model. `app/domain/clues.py` is a hand written stopword list: it finds "Tanke" in a sentence, but it will not understand "the place wey get yellow gate". The DeepSeek key is already in `apps/api/.env` (`LLM_MODEL=deepseek-flash`, balance 3.03 USD), so this is buildable now.
+6. Hermes: build T-011, which wires the orchestrator into `POST /api/v1/public/verify/{token}/messages` and persists `conversations`, `messages` and `ai_events`. Until that route exists the model can only be reached through `POST /api/v1/addresses/extract`. Branch it off `feat/T-005-auth` so it stacks on T-012.
 7. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
 8. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 9. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.

@@ -116,6 +116,12 @@ Wami-AI/
 ### Decisions Requiring Project Owner Approval
 - Supply/verify the exact **Awarri API credentials, base URL, model ID, and structured-output/rate-limit documentation** for the project's account (see `Docs/PROVIDER_EVALUATION.md`), or approve a secondary fallback provider (e.g., OpenAI/Gemini) behind `LLMProvider` if Awarri hosted access is unavailable for the hackathon.
 
+**Update 2026-12-19 (T-012):** the owner supplied a DeepSeek key, so DeepSeek is the
+approved fallback provider behind `LLMProvider` (`LLM_PROVIDER=deepseek`,
+`https://api.deepseek.com`, `deepseek-flash`). The Awarri adapter is still unbuilt and the
+registry refuses it with a clear message until its base URL, model and key arrive. See
+`Docs/LLM_AND_ORCHESTRATOR.md`.
+
 ---
 
 ## ADR-003: Mapping Provider Strategy & Compliance Boundary
