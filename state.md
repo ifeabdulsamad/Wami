@@ -1,8 +1,8 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-19  
+**Last updated:** 2026-12-20  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `54d7ab9` now carries the T-002 foundation, ADR-008, the `0001` schema, T-009 and the delivery and vendor screens (PR #6 merged 2026-12-19). `T-005` authentication is open as PR #7 against `main`, awaiting review, and `T-012` LLM extraction plus the conversation orchestrator are stacked on it on `feat/T-012-llm-clue-extraction`. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `18b8fe2` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6) and T-005 authentication (PR #7 merged 2026-12-20). `T-012` was merged into its base branch rather than into `main` (PR #8 merged into `feat/T-005-auth`, now `1f9c14d`), so the LLM extraction and orchestrator work sits on that branch and needs one PR against `main` to land. Next build is T-011. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
@@ -74,14 +74,14 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | Done | PR #1 merged into `integration`, then PR #5 merged into `main` (`a8e62eb`) | On `main` |
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
-| T-005 | Implement Supabase authentication integration | Hermes | In review | `feat/T-005-auth`, PR #7 against `main` | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
+| T-005 | Implement Supabase authentication integration | Hermes | Done | `main` since `18b8fe2` (PR #7 merged 2026-12-20) | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
 | T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
 | T-009 | Implement verification state machine | Hermes | In review | PR #4 and PR #6; on `main` since `54d7ab9` | Domain layer, routes and screens are on `main`; `Docs/STATE_MACHINES.md` section 7 edges still need owner sign-off before T-011 |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
-| T-012 | Implement location clue extraction and clarification orchestration | Hermes | In review | `feat/T-012-llm-clue-extraction`, stacked on `feat/T-005-auth` | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; verified by tests and a live run. No PR yet; the conversation route is T-011 |
+| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | `feat/T-005-auth` at `1f9c14d` (PR #8 merged into that branch, not into `main`) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. Off `main`: needs one PR from `feat/T-005-auth` into `main`. The conversation route is T-011 |
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
 | T-015 | Implement rider assignment and authorised delivery access | Hermes | Not verified | — | Confirm rider permissions and assignment flow |
@@ -104,12 +104,13 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | Scope reset and open conflicts (ADR-008) | Hermes | 2026-12-18 | `docs/adr-008-scope-reset` (stacked on T-002) | Owner decision on D-1 to D-10 |
 | Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
 | T-009 verification state machine, domain layer | Hermes | 2026-12-18 | `feat/T-009-verification-state-machine` (stacked on the schema branch) | Owner signs off `Docs/STATE_MACHINES.md` section 7, then routes and persistence land in T-011 |
-| T-005 authentication | Hermes | 2026-12-19 | `feat/T-005-auth` (PR #7 against `main`) | Owner review and merge, then walk the browser sign up flow with the publishable key already configured |
-| T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `feat/T-012-llm-clue-extraction` (stacked on `feat/T-005-auth`) | Push and open a PR against `feat/T-005-auth`, then T-011 wires the orchestrator onto `POST /public/verify/{token}/messages` |
+| T-005 authentication | Hermes | 2026-12-19 | `main` (PR #7 merged 2026-12-20 as `18b8fe2`) | Walk the browser sign up flow with the publishable key already configured |
+| T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `feat/T-005-auth` (PR #8 merged into that branch on 2026-12-20, `1f9c14d`) | Open a PR from `feat/T-005-auth` into `main` to land it, then T-011 wires the orchestrator onto `POST /public/verify/{token}/messages` |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
-on 2026-12-19 to repair the merge order, and `feat/T-005-auth` is PR #7 against `main`. `integration`
-is behind `main` and can be fast-forwarded or dropped.
+on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
+PR #8 was stacked on `feat/T-005-auth`, so it merged into that branch (one commit ahead of the PR #7
+head) and not into `main`. `integration` is behind `main` and can be fast-forwarded or dropped.
 
 ## 7. Blockers and decisions
 
@@ -208,12 +209,12 @@ Only record checks that were actually run. Include the command, environment, dat
 
 ## 10. Immediate next actions
 
-1. Owner: pull requests #1 to #5 are merged and closed, but `main` only received T-002. See the merge-order blocker in section 7.
+1. Owner: PR #7 (T-005) is merged into `main`. PR #8 (T-012) merged into `feat/T-005-auth` instead of `main`, so open a PR from `feat/T-005-auth` into `main` to land the 3,462 lines of extraction and orchestrator work. Hermes cannot push without a fresh token.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
-4. Owner: review and merge PR #7 (T-005) on `main`, and revoke both GitHub tokens pasted on 2026-12-19.
+4. Owner: revoke the two GitHub tokens pasted on 2026-12-19.
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
-6. Hermes: push `feat/T-012-llm-clue-extraction` and open a PR against `feat/T-005-auth`; then build T-011, which wires the orchestrator into `POST /api/v1/public/verify/{token}/messages` and persists `conversations`, `messages` and `ai_events`. Until that route exists the model can only be reached through `POST /api/v1/addresses/extract`.
+6. Hermes: build T-011, which wires the orchestrator into `POST /api/v1/public/verify/{token}/messages` and persists `conversations`, `messages` and `ai_events`. Until that route exists the model can only be reached through `POST /api/v1/addresses/extract`. Branch it off `feat/T-005-auth` so it stacks on T-012.
 7. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
 8. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 9. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
