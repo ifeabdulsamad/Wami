@@ -1,10 +1,12 @@
-# LLM adapter and conversation orchestrator (T-012)
+# LLM adapter, orchestrator and conversation route (T-012, T-011)
 
-**Status:** implementation note for T-012, 2026-12-19
+**Status:** implementation note, T-012 on 2026-12-19, conversation route added by T-011 on
+2026-12-20
 **Code:** `apps/api/app/integrations/llm/`, `apps/api/app/domain/location_extraction.py`,
 `apps/api/app/domain/next_actions.py`, `apps/api/app/domain/orchestrator.py`,
-`apps/api/app/domain/prompts.py`
-**Route:** `POST /api/v1/addresses/extract` (vendor callers, read-only)
+`apps/api/app/domain/prompts.py`, `apps/api/app/domain/conversation.py`
+**Routes:** `POST /api/v1/addresses/extract` (vendor callers, read-only) and
+`POST|GET /api/v1/public/verify/{token}/messages` (customer, scoped token)
 
 ## 1. Provider
 
@@ -91,18 +93,54 @@ returned so the caller applies exactly those transitions.
 
 `TurnPlan` carries no coordinate field.
 
-## 4. What is not built yet
+## 4. Conversation route (T-011)
 
-- No conversation route. `POST /api/v1/public/verify/{token}/messages` is T-011; it will
-  create the `conversations` and `messages` rows, call `run_turn`, apply `state_path`, and
-  write an `ai_events` row with provider, model, latency and token usage.
+`POST /api/v1/public/verify/{token}/messages` (body `{"content": str, "input_type":
+"text"}`) and `GET /api/v1/public/verify/{token}/messages`. The token in the path is the
+whole credential; no account is involved.
+
+One turn, in order:
+
+1. Refuse a confirmed address or a closed session (409).
+2. Find the session's active conversation, or create it on the first message
+   (`conversations`, one per verification session, channel `web`, language from the
+   customer's preference).
+3. Store the customer's message exactly as written.
+4. `run_turn` over the customer message, with `clarifications_asked` and the previous
+   assistant lines loaded from `ai_events` and `messages` so the budget and repeat
+   detection survive a restart.
+5. Move `conversations.current_state` to `plan.conversation_state` and set `status`
+   (`active`, `completed` for VERIFIED/COMPLETED, `failed` for FAILED). `ESCALATED` stays
+   active: a human still has to finish it.
+6. Store the assistant reply and an `ai_events` row with provider, model, latency,
+   `next_action`, `state_path`, `reason` and the clues. No message text is copied into
+   `ai_events`.
+7. Advance `verification_sessions.session_status` from `pending` to
+   `collecting_information` on the first message, and write a `conversation.message`
+   audit row (which the database keeps append only).
+
+`Idempotency-Key` is optional. A repeat of a key already recorded returns the stored turn
+with `duplicate: true`, writes nothing and does not call the model.
+
+The response carries `next_action` and the textual `clues` (state, city, neighbourhood,
+street, landmarks, directions, `searchable`, `has_place_anchor`) and never a coordinate.
+When `next_action` is `search_location` the customer screen calls
+`POST /api/v1/public/verify/{token}/search` next; that call is T-013's surface and is not
+made by this route.
+
+## 5. What is not built yet
+
+- The customer screen for the conversation (T-010). The route works over HTTP; no page
+  posts to it yet.
 - No persistence of extraction output into `address_landmarks`. That write belongs with
-  T-011/T-013 when the candidate search consumes it.
+  T-013 when the candidate search consumes it.
 - The orchestrator prompt sends the asked questions as text in one user turn rather than
   as a replay of the message history. Fine for short clarifications; revisit if the model
   starts losing context.
+- A conversation whose `status` is no longer `active` (completed or failed) is not
+  reopened: a new session gets a new conversation.
 
-## 5. How to check it
+## 6. How to check it
 
 ```bash
 # unit tests, no network
@@ -115,4 +153,10 @@ apps/api/.venv/bin/python scripts/probe_llm_extraction.py
 curl -X POST http://localhost:8000/api/v1/addresses/extract \
   -H 'Content-Type: application/json' \
   -d '{"message":"my house dey behind the filling station for Tanke"}'
+
+# one conversation turn against a real verification link (token in the path is the credential)
+curl -X POST http://localhost:8000/api/v1/public/verify/<token>/messages \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: turn-1' \
+  -d '{"content":"my house dey behind the filling station for Tanke"}'
+curl http://localhost:8000/api/v1/public/verify/<token>/messages
 ```

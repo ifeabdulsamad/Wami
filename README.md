@@ -246,10 +246,14 @@ CI runs these later; `T-002` only establishes the local commands.
   schema with no coordinate field, the conversation orchestrator (closed next-action
   vocabulary, bounded clarifications, refused backend-only actions) and
   `POST /api/v1/addresses/extract`. See [`Docs/LLM_AND_ORCHESTRATOR.md`](./Docs/LLM_AND_ORCHESTRATOR.md).
-  The orchestrator has no conversation route yet; that is T-011.
-- Not yet: the conversation route that drives the assistant inside a verification session,
-  RLS policies for the browser anon key (the API uses the server key and scopes queries
-  itself), rider surfaces, and voice.
+- The customer conversation: `POST /api/v1/public/verify/{token}/messages` stores the
+  customer's message and the assistant reply in `conversations` and `messages`, moves the
+  conversation state along the documented edges, and records every turn in `ai_events`.
+  `GET /api/v1/public/verify/{token}/messages` returns the transcript in order. The route
+  only talks; searching is still `POST /api/v1/public/verify/{token}/search`.
+- Not yet: the customer screen that drives that conversation (T-010), RLS policies for the
+  browser anon key (the API uses the server key and scopes queries itself), rider surfaces,
+  and voice.
 
 Check [`state.md`](./state.md) for task level status and the checks that actually ran.
 

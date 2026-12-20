@@ -15,12 +15,29 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 
 from app.api.deps import SessionContext, get_repository, get_verification_session
+from app.core.config import Settings, get_settings
 from app.domain.audit import build_audit_event
+from app.domain.clues import search_queries
+from app.domain.conversation import (
+    asked_questions,
+    clarifications_asked,
+    conversation_complete,
+    conversation_status_for,
+    find_turn_by_idempotency_key,
+)
+from app.domain.location_extraction import AddressExtraction
+from app.domain.orchestrator import (
+    MAX_CLARIFICATION_QUESTIONS,
+    TurnContext,
+    TurnPlan,
+    plan_turn,
+    run_turn,
+)
 from app.domain.verification import (
     Actor,
     DeliveryStatus,
@@ -30,11 +47,18 @@ from app.domain.verification import (
     transition_session_status,
     transition_verification_status,
 )
-from app.core.config import Settings, get_settings
-from app.domain.clues import search_queries
 from app.infra import nominatim
 from app.infra.repository import Repository
+from app.integrations.llm.base import LLMError
+from app.integrations.llm.registry import build_llm_provider
 from app.schemas.common import ApiSuccess
+from app.schemas.conversation import (
+    Clues,
+    ConversationMessage,
+    ConversationView,
+    MessageRequest,
+    MessageTurn,
+)
 from app.schemas.verification import (
     CandidateView,
     ConfirmationResult,
@@ -437,4 +461,293 @@ async def confirm_candidate(
             confirmed_candidate_id=candidate["id"],
         ),
     )
+
+
+# -- conversation ---------------------------------------------------------
+
+
+def _clues_view(extraction: AddressExtraction | None) -> Clues | None:
+    """The textual clues the model extracted. Never coordinates: the schema has none."""
+    if extraction is None:
+        return None
+    address = extraction.structured_address
+    return Clues(
+        state=address.state,
+        city=address.city,
+        neighbourhood=address.neighbourhood,
+        street=address.street,
+        landmarks=[landmark.name for landmark in address.landmarks],
+        directions=list(address.directions),
+        searchable=address.is_searchable(),
+        has_place_anchor=address.has_place_anchor(),
+    )
+
+
+def _refuse_closed_flow(ctx: SessionContext) -> None:
+    """Reject a message once the destination is confirmed or the session is closed."""
+    if ctx.address["verification_status"] == VerificationStatus.CONFIRMED:
+        raise HTTPException(status_code=409, detail="Destination is already confirmed")
+    if ctx.session["session_status"] in {
+        SessionStatus.CONFIRMED,
+        SessionStatus.EXPIRED,
+        SessionStatus.FAILED,
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Verification session is '{ctx.session['session_status']}' "
+                "and no longer accepts input"
+            ),
+        )
+
+
+@router.post("/{token}/messages", status_code=201, response_model=ApiSuccess[MessageTurn])
+async def submit_message(
+    payload: MessageRequest,
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+) -> ApiSuccess[MessageTurn]:
+    """One customer message in, one assistant reply out.
+
+    The model proposes, this endpoint records. The customer's words are stored as written
+    and never rewritten by the model (``original_text`` is locked to the message). The
+    reply is the orchestrator's, not the model's, and the conversation state only moves
+    along the documented edges. Nothing here can confirm an address: that remains
+    ``POST /{token}/confirm``.
+
+    ``Idempotency-Key`` makes a retried request safe: a repeat of the same key returns the
+    recorded turn instead of calling the model again.
+    """
+    _refuse_closed_flow(ctx)
+
+    conversation = await repo.get_active_conversation(ctx.session_id)
+    if conversation is None:
+        customer = ctx.delivery.get("customers") or {}
+        conversation = await repo.create_conversation(
+            delivery_id=ctx.delivery_id,
+            customer_id=str(ctx.delivery["customer_id"]),
+            verification_session_id=ctx.session_id,
+            language=str(customer.get("preferred_language") or "en"),
+        )
+
+    conversation_id = str(conversation["id"])
+    history = await repo.list_messages(conversation_id)
+    events = await repo.list_ai_events(conversation_id)
+
+    recorded = find_turn_by_idempotency_key(events, idempotency_key)
+    if recorded is not None:
+        output = recorded.get("output_data") or {}
+        return ApiSuccess(
+            message="Message already recorded",
+            data=MessageTurn(
+                conversation_id=conversation_id,
+                customer_message_id=output["customer_message_id"],
+                assistant_message_id=output["assistant_message_id"],
+                reply=output["reply"],
+                next_action=output["next_action"],
+                conversation_state=output["conversation_state"],
+                conversation_status=conversation_status_for(output["conversation_state"]),
+                language=output["language"],
+                clarifications_asked=int(output.get("clarifications_asked") or 0),
+                clarification_limit=MAX_CLARIFICATION_QUESTIONS,
+                conversation_complete=conversation_complete(output["conversation_state"]),
+                clues=output.get("clues"),
+                provider=output.get("provider") or recorded.get("provider"),
+                model=output.get("model") or recorded.get("model"),
+                fallback_used=bool(output.get("fallback_used")),
+                duplicate=True,
+            ),
+        )
+
+    context = TurnContext(
+        conversation_state=str(conversation["current_state"]),
+        original_description=str(ctx.address["original_description"]),
+        language=str(conversation.get("language") or "en"),
+        clarifications_asked=clarifications_asked(events),
+        asked_questions=asked_questions(history),
+    )
+
+    customer_message = await repo.create_message(
+        {
+            "conversation_id": conversation_id,
+            "sender": "customer",
+            "content": payload.content,
+            "language": context.language,
+            "input_type": payload.input_type,
+        }
+    )
+
+    plan, provider_name, model_name = await _decide_turn(
+        settings, context=context, message=payload.content
+    )
+
+    state = plan.conversation_state
+    status = conversation_status_for(state)
+    reply_language = _reply_language(plan, context.language)
+
+    patch: dict[str, Any] = {"current_state": state, "status": status}
+    if reply_language != context.language:
+        patch["language"] = reply_language
+    if status != "active":
+        patch["ended_at"] = datetime.now(UTC).isoformat()
+    await repo.update_conversation(conversation_id, patch)
+
+    assistant_message = await repo.create_message(
+        {
+            "conversation_id": conversation_id,
+            "sender": "assistant",
+            "content": plan.customer_response,
+            "language": reply_language,
+            "input_type": "text",
+        }
+    )
+
+    clues = _clues_view(plan.extraction)
+    complete = conversation_complete(state)
+
+    # ai_events is the audit record of the turn: what the model was given, what the
+    # orchestrator decided, and how long it took. No message text is copied in here.
+    await repo.append_ai_event(
+        {
+            "conversation_id": conversation_id,
+            "event_type": "turn",
+            "provider": plan.provider or provider_name,
+            "model": plan.model or model_name,
+            "input_summary": {
+                "idempotency_key": idempotency_key,
+                "input_type": payload.input_type,
+                "message_chars": len(payload.content),
+                "clarifications_asked_before": context.clarifications_asked,
+            },
+            "output_data": {
+                "next_action": str(plan.next_action),
+                "conversation_state": state,
+                "state_path": list(plan.state_path),
+                "reason": plan.reason,
+                "model_used": plan.model_used,
+                "fallback_used": plan.fallback_used,
+                "repair_attempts": plan.repair_attempts,
+                "repair_problem": plan.repair_problem,
+                "clarifications_asked": plan.clarifications_asked,
+                "conversation_complete": complete,
+                "reply": plan.customer_response,
+                "language": reply_language,
+                "customer_message_id": str(customer_message["id"]),
+                "assistant_message_id": str(assistant_message["id"]),
+                "clues": clues.model_dump() if clues else None,
+            },
+            "latency_ms": plan.latency_ms,
+            "success": plan.model_used,
+            "error_code": None if plan.model_used else plan.reason,
+        }
+    )
+
+    if str(ctx.session["session_status"]) == "pending":
+        session_status = _advance_session(
+            str(ctx.session["session_status"]), SessionStatus.COLLECTING_INFORMATION
+        )
+        await repo.update_session(ctx.session_id, {"session_status": session_status})
+
+    await repo.append_audit(
+        build_audit_event(
+            action="conversation.message",
+            entity_type="conversations",
+            entity_id=conversation_id,
+            actor_role="customer",
+            metadata={
+                "next_action": str(plan.next_action),
+                "conversation_state": state,
+                "model_used": plan.model_used,
+            },
+        )
+    )
+
+    return ApiSuccess(
+        message="Turn recorded",
+        data=MessageTurn(
+            conversation_id=conversation_id,
+            customer_message_id=str(customer_message["id"]),
+            assistant_message_id=str(assistant_message["id"]),
+            reply=plan.customer_response,
+            next_action=str(plan.next_action),
+            conversation_state=state,
+            conversation_status=status,
+            language=reply_language,
+            clarifications_asked=plan.clarifications_asked,
+            clarification_limit=MAX_CLARIFICATION_QUESTIONS,
+            conversation_complete=complete,
+            clues=clues,
+            provider=plan.provider or provider_name,
+            model=plan.model or model_name,
+            fallback_used=plan.fallback_used,
+        ),
+    )
+
+
+@router.get("/{token}/messages", response_model=ApiSuccess[ConversationView])
+async def get_conversation(
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
+) -> ApiSuccess[ConversationView]:
+    """The conversation so far, in the order the customer and assistant said it."""
+    conversation = await repo.get_active_conversation(ctx.session_id)
+    if conversation is None:
+        raise HTTPException(
+            status_code=404, detail="No conversation yet for this verification link"
+        )
+
+    conversation_id = str(conversation["id"])
+    history = await repo.list_messages(conversation_id)
+    state = str(conversation["current_state"])
+
+    return ApiSuccess(
+        message="Conversation",
+        data=ConversationView(
+            conversation_id=conversation_id,
+            current_state=state,
+            status=str(conversation["status"]),
+            language=str(conversation.get("language") or "en"),
+            conversation_complete=conversation_complete(state),
+            messages=[
+                ConversationMessage(
+                    id=str(row["id"]),
+                    sender=str(row["sender"]),
+                    content=str(row["content"]),
+                    language=row.get("language"),
+                    input_type=str(row.get("input_type") or "text"),
+                    created_at=str(row["created_at"]),
+                )
+                for row in history
+            ],
+        ),
+    )
+
+
+async def _decide_turn(
+    settings: Settings, *, context: TurnContext, message: str
+) -> tuple[TurnPlan, str | None, str | None]:
+    """Run the orchestrator for one turn. A missing provider degrades, never raises.
+
+    ``run_turn`` already turns a provider failure into a template plan. This only covers
+    the earlier failure: no provider configured at all, which must still store the
+    customer's message and answer with the fallback clarification.
+    """
+    try:
+        provider = build_llm_provider(settings)
+    except LLMError:
+        plan = plan_turn(context, None)
+        return plan, None, None
+
+    plan = await run_turn(provider, context=context, message=message)
+    return plan, plan.provider, plan.model
+
+
+def _reply_language(plan: TurnPlan, fallback: str) -> str:
+    """The language to record for the reply: what the customer used, if we know it."""
+    if plan.extraction is not None:
+        return str(plan.extraction.language)
+    return fallback
+
 
