@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-20  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `18b8fe2` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6) and T-005 authentication (PR #7 merged 2026-12-20). `T-012` was merged into its base branch rather than into `main` (PR #8 merged into `feat/T-005-auth`, now `1f9c14d`), so the LLM extraction and orchestrator work sits on that branch and needs one PR against `main` to land. Next build is T-011. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `a1898d8` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7) and T-012 LLM clue extraction plus the conversation orchestrator (PR #9, which re-landed the stacked PR #8 content onto `main`). Next build is T-011. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
@@ -81,7 +81,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-009 | Implement verification state machine | Hermes | In review | PR #4 and PR #6; on `main` since `54d7ab9` | Domain layer, routes and screens are on `main`; `Docs/STATE_MACHINES.md` section 7 edges still need owner sign-off before T-011 |
 | T-010 | Build customer location clarification interface | Antigravity | Not verified | — | Confirm customer session and UI contract |
 | T-011 | Implement conversation session and message API | Hermes | Not verified | — | Confirm API and database contracts |
-| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Not verified | `feat/T-005-auth` at `1f9c14d` (PR #8 merged into that branch, not into `main`) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. Off `main`: needs one PR from `feat/T-005-auth` into `main`. The conversation route is T-011 |
+| T-012 | Implement location clue extraction and clarification orchestration | Hermes | Done | `main` since `a1898d8` (PR #9 merged 2026-12-20, re-landing the PR #8 content) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. The conversation route is T-011 |
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
 | T-015 | Implement rider assignment and authorised delivery access | Hermes | Not verified | — | Confirm rider permissions and assignment flow |
@@ -105,7 +105,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | Schema foundation, prerequisite for T-006, T-009, T-011 | Hermes | 2026-12-18 | `feat/db-0001-initial-schema` (stacked on ADR-008) | Reviewed SQL, executed at least once against Postgres, then RLS policies split into `0002` under T-006 |
 | T-009 verification state machine, domain layer | Hermes | 2026-12-18 | `feat/T-009-verification-state-machine` (stacked on the schema branch) | Owner signs off `Docs/STATE_MACHINES.md` section 7, then routes and persistence land in T-011 |
 | T-005 authentication | Hermes | 2026-12-19 | `main` (PR #7 merged 2026-12-20 as `18b8fe2`) | Walk the browser sign up flow with the publishable key already configured |
-| T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `feat/T-005-auth` (PR #8 merged into that branch on 2026-12-20, `1f9c14d`) | Open a PR from `feat/T-005-auth` into `main` to land it, then T-011 wires the orchestrator onto `POST /public/verify/{token}/messages` |
+| T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `main` (PR #9 merged 2026-12-20 as `a1898d8`) | T-011 wires the orchestrator onto `POST /public/verify/{token}/messages` |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
 on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
@@ -204,12 +204,14 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-19 | Hermes sandbox, `apps/api` | `uv run --offline ruff check` and `mypy app` on the 15 T-012 files | ruff "All checks passed", mypy "no issues found" | the whole tree still has 43 ruff findings and 2 mypy errors, all in files T-012 did not touch |
 | 2026-12-19 | Hermes sandbox, real DeepSeek, no database | `apps/api/.venv/bin/python scripts/probe_llm_extraction.py` | 5 descriptions (pidgin x2, Yoruba, English x2): all decided by the model, 0 failures; 4 asked a clarification, "Green Valley Restaurant, Tanke, Ilorin" went to search_location; Yoruba tone marks preserved in the reply and in the extraction | two runs saw a transient `llm_unavailable`; connection errors are now retried once. One English sample needed the one-shot JSON repair |
 | 2026-12-19 | Sandbox, real uvicorn on :8011, real DeepSeek, hosted DB | `POST /api/v1/addresses/extract` with `DEV_AUTH_BYPASS=true` | HTTP 200, envelope ok, `neighbourhood=Tanke`, `searchable=true`, `provider=deepseek`, `repair_attempts=0`, no coordinate field in the body | server killed; port 8011 returns 000 |
+| 2026-12-20 | GitHub API, repo renamed to `ifeabdulsamad/Wami` and now private | read main, create PR #9, merge, read files back from `main` | PR #9 open, mergeable clean, 5 commits, 31 files, +3470 -17; merged, `main` moved to `a1898d8`; `endpoints/addresses.py` (4030 bytes), `domain/location_extraction.py` (9083 bytes) and `Docs/LLM_AND_ORCHESTRATOR.md` (6256 bytes) all read back from `main` | anonymous `git ls-remote` stopped working once the repo went private, so every fetch and push now needs the token in the URL |
+| 2026-12-20 | Hermes sandbox, `apps/api` | `pytest -q` on the T-012 tree | 218 passed | re-run to confirm nothing was broken while T-012 was off `main` |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
 ## 10. Immediate next actions
 
-1. Owner: PR #7 (T-005) is merged into `main`. PR #8 (T-012) merged into `feat/T-005-auth` instead of `main`, so open a PR from `feat/T-005-auth` into `main` to land the 3,462 lines of extraction and orchestrator work. Hermes cannot push without a fresh token.
+1. Owner: PR #7 (T-005) and PR #9 (T-012, re-landing the stacked PR #8) are merged into `main`. Note the repository was renamed from `Wami-AI` to `Wami` and is private; `git remote` is updated to the new URL.
 2. Owner: decide D-1 to D-11 in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, and the five edges in `Docs/STATE_MACHINES.md` section 7.
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
 4. Owner: revoke the two GitHub tokens pasted on 2026-12-19.
