@@ -236,6 +236,86 @@ class Repository:
             "location_candidates", {"id": f"eq.{candidate_id}"}, patch
         )
 
+    # -- conversations -----------------------------------------------------
+
+    async def get_active_conversation(
+        self, verification_session_id: str
+    ) -> dict[str, Any] | None:
+        """The open conversation for a verification session, if one exists.
+
+        One conversation per session: the customer screen reloads the same conversation
+        instead of starting a fresh one on every visit.
+        """
+        return await self.client.select_one(
+            "conversations",
+            {
+                "verification_session_id": f"eq.{verification_session_id}",
+                "status": "eq.active",
+                "select": "*",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+
+    async def create_conversation(
+        self,
+        *,
+        delivery_id: str,
+        customer_id: str,
+        verification_session_id: str,
+        language: str = "en",
+        channel: str = "web",
+    ) -> dict[str, Any]:
+        return await self.client.insert(
+            "conversations",
+            {
+                "delivery_id": delivery_id,
+                "customer_id": customer_id,
+                "verification_session_id": verification_session_id,
+                "channel": channel,
+                "language": language,
+            },
+        )
+
+    async def update_conversation(
+        self, conversation_id: str, patch: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        return await self.client.update(
+            "conversations", {"id": f"eq.{conversation_id}"}, patch
+        )
+
+    # -- messages ----------------------------------------------------------
+
+    async def create_message(self, row: dict[str, Any]) -> dict[str, Any]:
+        return await self.client.insert("messages", row)
+
+    async def list_messages(self, conversation_id: str) -> list[dict[str, Any]]:
+        """Every message in the conversation, oldest first."""
+        return await self.client.select(
+            "messages",
+            {
+                "conversation_id": f"eq.{conversation_id}",
+                "select": "*",
+                "order": "created_at.asc",
+            },
+        )
+
+    # -- ai events ---------------------------------------------------------
+
+    async def append_ai_event(self, row: dict[str, Any]) -> dict[str, Any]:
+        return await self.client.insert("ai_events", row)
+
+    async def list_ai_events(self, conversation_id: str) -> list[dict[str, Any]]:
+        """Every recorded model turn for a conversation, oldest first."""
+        return await self.client.select(
+            "ai_events",
+            {
+                "conversation_id": f"eq.{conversation_id}",
+                "select": "*",
+                "order": "created_at.asc",
+            },
+        )
+
     # -- audit -------------------------------------------------------------
 
     async def append_audit(self, event: AuditEvent) -> None:
