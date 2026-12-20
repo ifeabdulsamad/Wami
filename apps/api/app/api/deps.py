@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends, Header, HTTPException
 
@@ -61,6 +61,23 @@ class VendorContext:
     @property
     def vendor_id(self) -> str:
         return str(self.vendor["id"])
+
+
+@dataclass(frozen=True)
+class RiderContext:
+    """The authenticated rider. Only what the rider endpoints need."""
+
+    profile: dict[str, Any]
+    rider: dict[str, Any]
+    identity_source: IdentitySource = "development_bypass"
+
+    @property
+    def profile_id(self) -> str:
+        return str(self.profile["id"])
+
+    @property
+    def rider_id(self) -> str:
+        return str(self.rider["id"])
 
 
 @dataclass(frozen=True)
@@ -241,6 +258,26 @@ async def get_current_vendor(
     return VendorContext(
         profile=actor.profile,
         vendor=actor.vendor,
+        identity_source=actor.identity_source,
+    )
+
+
+async def get_current_rider(
+    actor: Annotated[Actor, Depends(get_current_actor)],
+) -> RiderContext:
+    """Resolve the calling rider. A vendor account never passes this."""
+    if actor.profile.get("role") != "rider":
+        raise HTTPException(
+            status_code=403, detail="Rider account required for this endpoint"
+        )
+    if actor.rider is None:
+        raise HTTPException(
+            status_code=403,
+            detail="No rider profile yet. Register with POST /api/v1/riders.",
+        )
+    return RiderContext(
+        profile=actor.profile,
+        rider=actor.rider,
         identity_source=actor.identity_source,
     )
 

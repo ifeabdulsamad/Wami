@@ -12,6 +12,7 @@ from app.api.v1.endpoints import (
     deliveries,
     health,
     public_verify,
+    riders,
     vendors,
     verification,
 )
@@ -24,3 +25,4 @@ api_router.include_router(addresses.router)
 api_router.include_router(deliveries.router)
 api_router.include_router(verification.router)
 api_router.include_router(public_verify.router)
+api_router.include_router(riders.router)

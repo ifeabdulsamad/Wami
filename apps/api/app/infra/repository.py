@@ -13,6 +13,7 @@ from app.domain.audit import AuditEvent
 from app.infra.postgrest import PostgrestClient
 
 DELIVERY_DETAIL_SELECT = "*,customers(id,full_name,phone_number,preferred_language),addresses(*)"
+RIDER_SELECT = "*,profiles(id,full_name,phone_number,email)"
 
 
 class Repository:
@@ -315,6 +316,112 @@ class Repository:
                 "order": "created_at.asc",
             },
         )
+
+    # -- riders ------------------------------------------------------------
+
+    async def create_rider(
+        self,
+        *,
+        profile_id: str,
+        vehicle_type: str | None = None,
+        vehicle_registration: str | None = None,
+    ) -> dict[str, Any]:
+        """Create the riders row for an account that already has a profile."""
+        row: dict[str, Any] = {"profile_id": profile_id}
+        if vehicle_type:
+            row["vehicle_type"] = vehicle_type
+        if vehicle_registration:
+            row["vehicle_registration"] = vehicle_registration
+        return await self.client.insert("riders", row)
+
+    async def get_rider(self, rider_id: str) -> dict[str, Any] | None:
+        return await self.client.select_one(
+            "riders", {"id": f"eq.{rider_id}", "select": RIDER_SELECT}
+        )
+
+    async def list_riders(
+        self,
+        *,
+        availability: str | None = None,
+        active_only: bool = True,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Riders a vendor can pick from. Riders are not tenant scoped."""
+        params: dict[str, str] = {
+            "select": RIDER_SELECT,
+            "order": "created_at.asc",
+            "limit": str(limit),
+            "offset": str(offset),
+        }
+        if active_only:
+            params["is_active"] = "eq.true"
+        if availability:
+            params["availability_status"] = f"eq.{availability}"
+        return await self.client.select("riders", params)
+
+    async def update_rider(self, rider_id: str, patch: dict[str, Any]) -> list[dict[str, Any]]:
+        return await self.client.update("riders", {"id": f"eq.{rider_id}"}, patch)
+
+    # -- rider assignments -------------------------------------------------
+
+    async def create_assignment(
+        self,
+        *,
+        delivery_id: str,
+        rider_id: str,
+        assigned_by_profile_id: str,
+        notes: str | None = None,
+    ) -> dict[str, Any]:
+        row: dict[str, Any] = {
+            "delivery_id": delivery_id,
+            "rider_id": rider_id,
+            "assigned_by_profile_id": assigned_by_profile_id,
+            "status": "active",
+        }
+        if notes:
+            row["notes"] = notes
+        return await self.client.insert("rider_assignments", row)
+
+    async def get_active_assignment(self, delivery_id: str) -> dict[str, Any] | None:
+        return await self.client.select_one(
+            "rider_assignments",
+            {"delivery_id": f"eq.{delivery_id}", "status": "eq.active", "select": "*"},
+        )
+
+    async def list_assignments(self, delivery_id: str) -> list[dict[str, Any]]:
+        """Assignment history for one delivery, newest first, with the rider's name."""
+        return await self.client.select(
+            "rider_assignments",
+            {
+                "delivery_id": f"eq.{delivery_id}",
+                "select": "*,riders(id,vehicle_type,profiles(full_name))",
+                "order": "assigned_at.desc",
+            },
+        )
+
+    async def update_assignment(
+        self, assignment_id: str, patch: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        return await self.client.update(
+            "rider_assignments", {"id": f"eq.{assignment_id}"}, patch
+        )
+
+    async def list_rider_assignments(
+        self, rider_id: str, *, status: str | None = "active"
+    ) -> list[dict[str, Any]]:
+        """Assignments held by one rider, each with its delivery, customer and address."""
+        params: dict[str, str] = {
+            "rider_id": f"eq.{rider_id}",
+            "select": (
+                "*,deliveries(*,customers(id,full_name,phone_number,preferred_language),"
+                "addresses(*))"
+            ),
+            "order": "assigned_at.desc",
+        }
+        if status:
+            params["status"] = f"eq.{status}"
+        return await self.client.select("rider_assignments", params)
 
     # -- audit -------------------------------------------------------------
 

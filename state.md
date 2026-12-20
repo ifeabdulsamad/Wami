@@ -2,8 +2,7 @@
 
 **Last updated:** 2026-12-20  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `a1898d8` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7) and T-012 LLM clue extraction plus the conversation orchestrator (PR #9, which re-landed the stacked PR #8 content onto `main`). `T-011` conversation session and message API merged into `main` as `60d6077` (PR #10, 2026-12-20): `POST` and `GET /api/v1/public/verify/{token}/messages` drive the orchestrator and persist `conversations`, `messages` and `ai_events`. T-010, the customer conversation screen, is built on `feat/T-010-customer-conversation-screen` (`ad44cef`) and awaiting review: `/verify/[token]` now opens with a conversation panel that posts to the messages route and calls `/search` when `next_action` is `search_location`; no page posted to the route before this. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
-
+**Status:** Phase 0. `main` at `b067897` carries the T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 LLM clue extraction plus the conversation orchestrator (PR #9, which re-landed the stacked PR #8 content), T-011 conversation session and message API (PR #10, `60d6077`) and T-010 the customer conversation screen (PR #11, `b067897`): `/verify/[token]` opens with a conversation panel that posts to the messages route and calls `/search` when `next_action` is `search_location`, and a replayed idempotency key reads its reply back from `messages`. `T-015` rider assignment and delivery access is built and verified on `feat/T-015-rider-assignment`, PR #12 against `main`, awaiting review. Next build is T-016, the rider screen. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 > Keep this file factual and concise. Update it when task ownership, status, blockers, branches, pull requests, or handoffs change. Do not mark work complete without evidence.
 
 ---
@@ -18,7 +17,7 @@
 | Target languages | English, Yoruba, Nigerian Pidgin, Hausa |
 | Development environment 1 | Antigravity on laptop |
 | Development environment 2 | Hermes in separate WSL environment |
-| Stable branch | `main` at `54d7ab9` (PR #6 merged the T-009 stack, after PR #5 had left `main` with only T-002) |
+| Stable branch | `main` at `b067897` (PR #11 merged T-010; PR #10 merged T-011 before it) |
 | Integration branch | `integration` at `66ef219`, behind `main` since PR #6 merged the stack directly into `main` |
 | Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
 
@@ -79,13 +78,13 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
 | T-009 | Implement verification state machine | Hermes | In review | PR #4 and PR #6; on `main` since `54d7ab9` | Domain layer, routes and screens are on `main`; `Docs/STATE_MACHINES.md` section 7 edges still need owner sign-off before T-011 |
-| T-010 | Build customer location clarification interface | Hermes | In review | `feat/T-010-customer-conversation-screen` (base `main` at `60d6077`), `ad44cef` | `ConversationPanel` on `/verify/[token]`: transcript load, send with one `Idempotency-Key` per unsent message, `/search` on `search_location`, panel locks when the conversation is complete. 251 API tests, `tsc --noEmit` clean, `next build` clean |
+| T-010 | Build customer location clarification interface | Hermes | Done | `main` since `b067897` (PR #11 merged 2026-12-20) | `ConversationPanel` on `/verify/[token]`: transcript load, send with one `Idempotency-Key` per unsent message, `/search` on `search_location`, panel locks when the conversation is complete. 251 API tests, `tsc --noEmit` clean, `next build` clean |
 | T-011 | Implement conversation session and message API | Hermes | Done | `main` since `60d6077` (PR #10 merged 2026-12-20) | `POST` and `GET /api/v1/public/verify/{token}/messages`; conversations, messages and ai_events persist, session status advances, idempotent retries. Verified by 245 tests and a live run against DeepSeek and the hosted project |
 | T-012 | Implement location clue extraction and clarification orchestration | Hermes | Done | `main` since `a1898d8` (PR #9 merged 2026-12-20, re-landing the PR #8 content) | DeepSeek adapter, extraction schema, orchestrator and `POST /api/v1/addresses/extract`; 218 tests pass. The conversation route is T-011 |
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
-| T-015 | Implement rider assignment and authorised delivery access | Hermes | Not verified | — | Confirm rider permissions and assignment flow |
-| T-016 | Build rider delivery detail experience | Antigravity | Not verified | — | Depends on assignment and confirmation |
+| T-015 | Implement rider assignment and authorised delivery access | Hermes | In review | `feat/T-015-rider-assignment`, PR #12 against `main` | Rider registration, vendor rider list, assign/reassign with the ADR-008 D-5 override, assignment history, rider queue, status chain `picked_up` to `delivered`, report-issue, server-side rider isolation. `Docs/RIDER_FLOW.md`. 295 API tests, ruff and mypy clean on the new files, live probe against the hosted database passed |
+| T-016 | Build rider delivery detail experience | Hermes | Not verified | — | Depends on PR #12: `/rider/deliveries` and `/rider/deliveries/[id]` showing the confirmed destination separately from the original words |
 | T-017 | Establish language handling and evaluation set | Hermes | Not verified | — | Prepare representative examples for four languages |
 | T-018 | Implement multilingual prompt and response behavior | Hermes | Not verified | — | Depends on T-017 and approved LLM |
 | T-019 | Evaluate and select telephony and speech providers | Hermes | Not verified | — | Verify Nigerian calling and language capabilities |
@@ -107,12 +106,16 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-005 authentication | Hermes | 2026-12-19 | `main` (PR #7 merged 2026-12-20 as `18b8fe2`) | Walk the browser sign up flow with the publishable key already configured |
 | T-012 LLM clue extraction and orchestrator | Hermes | 2026-12-19 | `main` (PR #9 merged 2026-12-20 as `a1898d8`) | Superseded: T-011 wired the orchestrator onto `POST /public/verify/{token}/messages` |
 | T-011 conversation session and message API | Hermes | 2026-12-20 | `main` (PR #10 merged 2026-12-20 as `60d6077`) | Closed. T-010 builds the customer conversation screen on these two routes |
-| T-010 customer conversation screen | Hermes | 2026-12-20 | `feat/T-010-customer-conversation-screen` (`ad44cef`, base `main` at `60d6077`) | Owner review and merge. Nobody has typed into the panel in a browser yet, so the first real check is the owner opening a verification link and answering one question |
+| T-010 customer conversation screen | Hermes | 2026-12-20 | `main` (PR #11 merged 2026-12-20 as `b067897`) | Closed. Nobody has typed into the panel in a browser yet, so the first real check is opening a verification link and answering one question |
+| T-015 rider assignment and delivery access | Hermes | 2026-12-20 | `feat/T-015-rider-assignment`, PR #12 | Owner review and merge, then T-016 builds the rider screen on `/api/v1/riders/me/*` |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
 on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
 PR #8 was stacked on `feat/T-005-auth`, so it merged into that branch (one commit ahead of the PR #7
 head) and not into `main`. `integration` is behind `main` and can be fast-forwarded or dropped.
+PR #9 to #12 followed on 2026-12-20: #9 re-landed T-012 on `main`, #10 merged T-011, #11 merged T-010
+and #12 is T-015 in review. PR #11 and #12 were cut from the same commit and both edited `state.md`, so
+#12 was rebased onto `b067897` to resolve the overlap before it can merge.
 
 ## 7. Blockers and decisions
 
@@ -214,6 +217,10 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-20 | Hermes sandbox, `apps/api` | `pytest -q` on the T-010 branch | 251 passed, exit 0 | 6 new domain and endpoint tests for the replay fix: non-turn `ai_events` are ignored, a key on a voice event cannot replay, a recorded turn whose message rows are gone is treated as new |
 | 2026-12-20 | Hermes sandbox, `apps/api` | `mypy app/domain/conversation.py app/api/v1/endpoints/public_verify.py`; `uv run --offline ruff check` on the 3 changed files | mypy no issues; ruff All checks passed | `public_verify.py` still carries 8 pre-existing B008 `Depends` default findings, untouched |
 | 2026-12-20 | Hermes sandbox, `apps/web` | `npx tsc --noEmit` and `npx next build` | tsc exit 0; build exit 0, 8 routes, `/verify/[token]` dynamic | nobody has clicked the panel in a browser; only the compiler has seen it |
+| 2026-12-20 | Hermes sandbox, `apps/api` on `feat/T-015-rider-assignment` | `pytest` on the full tree | 295 passed (50 new: 24 domain rules, 26 endpoint) | 295 rather than 301 because the branch was cut from `main` at `60d6077`, before the 6 T-011 replay tests on the T-010 branch; after rebasing onto `b067897` the tree carries both |
+| 2026-12-20 | Hermes sandbox, `apps/api` on `feat/T-015-rider-assignment` | `uv run --offline ruff check` and `mypy` on the six new or changed source files | ruff All checks passed; mypy no issues in 6 source files | `deliveries.py` and `deps.py` keep pre-existing `B008` findings; the new functions add none |
+| 2026-12-20 | Real uvicorn on :8013, hosted project, throwaway GoTrue rider, dev bypass | `scripts/probe_rider_flow.py`: register rider, vendor list, assign without reason (409), assign with reason (201), rider queue, four status moves | 31 checks ok: 409 names `override_reason`; 201 assignment active; rider `busy` and refused going offline (409); one delivery with `confirmed_destination: null` and the original words verbatim; another account gets 403; `picked_up`/`in_transit`/`arrived`/`delivered` each 200; rider available again, queue empty, one history row `unassigned` with `ended_at` and the rider name | setup used the GoTrue admin API because `profiles.id` references `auth.users`; probe deleted the delivery, customer, rider, profile and auth user and PostgREST reads back zero probe rows; server killed, :8013 returns 000. The sandbox network drops TLS handshakes to Supabase intermittently (503 `database_unreachable`), so the probe retries |
+| 2026-12-20 | GitHub API, `ifeabdulsamad/Wami` | push both branches, open PR #11 and #12, read mergeable state, merge #11, read `main` | PR #11 clean and merged as `b067897`; PR #12 clean before #11 merged, then `dirty` on `state.md` only; branch rebased onto `b067897` and the file re-edited | the two branches were cut from the same commit and both edit `state.md`, so the second one always conflicts there |
 | 2026-12-20 | Hermes sandbox, `apps/api` | `mypy` on the four T-011 source files | "Success: no issues found in 4 source files" | whole-tree mypy still has the pre-existing findings T-003 owns |
 | 2026-12-20 | Hermes sandbox, `apps/api` | `uv run --offline ruff check` on the six new or changed files | "All checks passed" for five of them; `public_verify.py` shows only its 8 pre-existing `B008` findings, none on the new functions | new code uses `Annotated[..., Depends(...)]` |
 | 2026-12-20 | Real uvicorn on :8012, real DeepSeek `deepseek-flash`, hosted project | create delivery, issue verification session, `POST /messages` twice with `Idempotency-Key: live-1` on the first, `GET /messages` | 201 both turns: turn 1 `ask_clarification` / `NEEDS_CLARIFICATION`, pidgin reply, `clarifications_asked=1`; repeat of the same key 201 `duplicate=true` with the same reply and one DeepSeek call; turn 2 `search_location` / `SEARCHING_LOCATION`; transcript 200 with 4 messages in order; no coordinate key anywhere in the three bodies | read back from PostgREST: 1 conversation row (`SEARCHING_LOCATION`, `pcm`), 4 message rows, 2 `ai_events` rows (deepseek / deepseek-flash, 4068 ms and 2826 ms, `success=true`), session `collecting_information`; delivery deleted afterwards and the conversation row went with it; 2 `audit_logs` rows remain because that table is append only. Server killed, :8012 returns 000 |
@@ -227,10 +234,11 @@ Only record checks that were actually run. Include the command, environment, dat
 3. Owner: open a verification link in a real browser. `/verify/[token]` is built and served (200) but nobody has looked at it by eye, and the GPS button needs a device with location permission.
 4. Owner: revoke the two GitHub tokens pasted on 2026-12-19 and the one pasted on 2026-12-20.
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
-6. Owner: review and merge T-010 from `feat/T-010-customer-conversation-screen` (`ad44cef`), then open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
-7. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
-8. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
-9. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
+6. Owner: review and merge PR #12 (T-015), then open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
+7. Hermes: T-016, the rider screen at `/rider/deliveries` and `/rider/deliveries/[id]` on the `/api/v1/riders/me/*` routes, with the confirmed destination and the original words drawn as separate blocks.
+8. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
+9. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
+10. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
 ---
 
