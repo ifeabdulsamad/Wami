@@ -6,10 +6,12 @@ riders, admin, voice). Do not register routes directly on the application.
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import deliveries, health, public_verify, verification
+from app.api.v1.endpoints import auth, deliveries, health, public_verify, vendors, verification
 
 api_router = APIRouter()
 api_router.include_router(health.router)
+api_router.include_router(auth.router)
+api_router.include_router(vendors.router)
 api_router.include_router(deliveries.router)
 api_router.include_router(verification.router)
 api_router.include_router(public_verify.router)

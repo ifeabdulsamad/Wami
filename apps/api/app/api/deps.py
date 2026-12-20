@@ -1,16 +1,23 @@
 """Request dependencies: database access, caller identity, and verification tokens.
 
-Identity is the interesting one. T-005 (Supabase authentication) is not built, so the
-caller is resolved from development configuration instead of a verified JWT. That path
-is closed unless DEV_AUTH_BYPASS is on *and* APP_ENV is development, and it refuses to
-start the lookup without an explicit profile id, so it cannot silently pick a user.
+Identity now has two sources, in this order:
+
+1. ``Authorization: Bearer <supabase access token>``, verified against GoTrue by
+   ``app.infra.supabase_auth``. This is the real path (T-005).
+2. The development bypass, only when ``DEV_AUTH_BYPASS=true`` *and*
+   ``APP_ENV=development``, resolving the caller from ``DEV_VENDOR_PROFILE_ID``.
+
+A request that carries an Authorization header never falls through to the bypass: a bad
+token is a 401 even in development, otherwise a broken client would silently become the
+dev vendor. The bypass is kept because the vendor and customer screens were built before
+auth existed; it is refused outside development and can be switched off with one flag.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, Header, HTTPException
 
@@ -18,6 +25,25 @@ from app.core.config import Settings, get_settings
 from app.domain.tokens import hash_token, is_token_usable
 from app.infra.postgrest import PostgrestClient
 from app.infra.repository import Repository
+from app.infra.supabase_auth import (
+    AuthUnavailableError,
+    AuthUser,
+    InvalidTokenError,
+    verify_access_token,
+)
+
+IdentitySource = Literal["access_token", "development_bypass"]
+
+
+@dataclass(frozen=True)
+class Actor:
+    """A resolved caller: verified auth user (when present) plus database rows."""
+
+    profile: dict[str, Any]
+    vendor: dict[str, Any] | None
+    rider: dict[str, Any] | None
+    identity_source: IdentitySource
+    user: AuthUser | None = None
 
 
 @dataclass(frozen=True)
@@ -26,6 +52,7 @@ class VendorContext:
 
     profile: dict[str, Any]
     vendor: dict[str, Any]
+    identity_source: IdentitySource = "development_bypass"
 
     @property
     def profile_id(self) -> str:
@@ -69,22 +96,100 @@ def get_repository() -> Repository:
     return Repository(PostgrestClient(settings.supabase_url, settings.supabase_service_role_key))
 
 
-async def get_current_vendor(
+def bearer_token(authorization: str | None) -> str | None:
+    """Return the token from an ``Authorization: Bearer`` header, or None.
+
+    A header that is present but not a Bearer credential raises 401 rather than being
+    ignored, so a misconfigured client cannot silently hit the development bypass.
+    """
+    if authorization is None:
+        return None
+    scheme, _, credentials = authorization.strip().partition(" ")
+    if scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=401,
+            detail="Authorization header must use the Bearer scheme",
+        )
+    token = credentials.strip()
+    if not token:
+        raise HTTPException(status_code=401, detail="Bearer token is empty")
+    return token
+
+
+async def get_auth_user(
+    authorization: str | None = Header(default=None),
+) -> AuthUser:
+    """Verify a Supabase access token and return the GoTrue user. JWT only."""
+    token = bearer_token(authorization)
+    if token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Sign in required. Send Authorization: Bearer <access token>.",
+        )
+    settings: Settings = get_settings()
+    try:
+        return await verify_access_token(
+            token,
+            base_url=settings.supabase_url,
+            api_key=settings.supabase_service_role_key,
+        )
+    except InvalidTokenError:
+        raise HTTPException(
+            status_code=401, detail="Access token is invalid or expired"
+        ) from None
+    except AuthUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from None
+
+
+async def get_current_actor(
+    authorization: str | None = Header(default=None),
     x_dev_profile_id: str | None = Header(default=None, alias="X-Dev-Profile-Id"),
     repo: Repository = Depends(get_repository),
-) -> VendorContext:
-    """Resolve the calling vendor.
+) -> Actor:
+    """Resolve the calling user, from a verified token or the development bypass.
 
-    Returns 401 with a clear message while JWT verification is unimplemented, rather
-    than pretending an unauthenticated caller is a vendor.
+    Role-specific lookups (vendor, rider) are attached when the profile holds that role,
+    so ``/auth/me`` can answer for any role while ``get_current_vendor`` stays vendor only.
     """
-    settings: Settings = get_settings()
+    token = bearer_token(authorization)
+    if token is not None:
+        settings: Settings = get_settings()
+        try:
+            user = await verify_access_token(
+                token,
+                base_url=settings.supabase_url,
+                api_key=settings.supabase_service_role_key,
+            )
+        except InvalidTokenError:
+            raise HTTPException(
+                status_code=401, detail="Access token is invalid or expired"
+            ) from None
+        except AuthUnavailableError as error:
+            raise HTTPException(status_code=503, detail=str(error)) from None
+
+        profile = await repo.get_profile(user.id)
+        if profile is None:
+            raise HTTPException(
+                status_code=403,
+                detail="This account has no Wami profile yet. Complete vendor registration.",
+            )
+        if not profile.get("is_active", True):
+            raise HTTPException(status_code=403, detail="This account is disabled")
+        return Actor(
+            profile=profile,
+            vendor=await _vendor_for(profile, repo),
+            rider=await _rider_for(profile, repo),
+            identity_source="access_token",
+            user=user,
+        )
+
+    settings = get_settings()
     if not (settings.dev_auth_bypass and settings.app_env == "development"):
         raise HTTPException(
             status_code=401,
             detail=(
-                "Authentication is not implemented yet. "
-                "Set DEV_AUTH_BYPASS to use the development vendor."
+                "Sign in required. Send Authorization: Bearer <access token> "
+                "or set DEV_AUTH_BYPASS for local development."
             ),
         )
 
@@ -98,10 +203,46 @@ async def get_current_vendor(
     profile = await repo.get_profile(profile_id)
     if profile is None:
         raise HTTPException(status_code=403, detail="Development vendor profile does not exist")
-    vendor = await repo.get_vendor_by_profile(profile_id)
-    if vendor is None:
-        raise HTTPException(status_code=403, detail="Development profile is not a vendor")
-    return VendorContext(profile=profile, vendor=vendor)
+    if not profile.get("is_active", True):
+        raise HTTPException(status_code=403, detail="This account is disabled")
+    return Actor(
+        profile=profile,
+        vendor=await _vendor_for(profile, repo),
+        rider=await _rider_for(profile, repo),
+        identity_source="development_bypass",
+    )
+
+
+async def _vendor_for(profile: dict[str, Any], repo: Repository) -> dict[str, Any] | None:
+    if profile.get("role") != "vendor":
+        return None
+    return await repo.get_vendor_by_profile(str(profile["id"]))
+
+
+async def _rider_for(profile: dict[str, Any], repo: Repository) -> dict[str, Any] | None:
+    if profile.get("role") != "rider":
+        return None
+    return await repo.get_rider_by_profile(str(profile["id"]))
+
+
+async def get_current_vendor(
+    actor: Actor = Depends(get_current_actor),
+) -> VendorContext:
+    """Resolve the calling vendor. This is the single seam T-005 replaced."""
+    if actor.profile.get("role") != "vendor":
+        raise HTTPException(
+            status_code=403, detail="Vendor account required for this endpoint"
+        )
+    if actor.vendor is None:
+        raise HTTPException(
+            status_code=403,
+            detail="No vendor business profile yet. Finish registration with POST /api/v1/vendors.",
+        )
+    return VendorContext(
+        profile=actor.profile,
+        vendor=actor.vendor,
+        identity_source=actor.identity_source,
+    )
 
 
 async def get_verification_session(

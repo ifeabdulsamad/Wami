@@ -232,10 +232,20 @@ CI runs these later; `T-002` only establishes the local commands.
 
 ### What exists today
 
-The foundation contains the monorepo layout, a Next.js page that calls the backend health
-endpoint, the FastAPI service with `GET /api/v1/health`, shared TypeScript contracts, and
-Supabase migration scaffolding. Authentication, deliveries, verification, and the voice
-workflow are not implemented. Check [`state.md`](./state.md) for task level status.
+- Monorepo layout: Next.js web app, FastAPI service, shared TypeScript contracts, Supabase
+  migrations applied to the hosted development project.
+- Vendor deliveries at `/deliveries` and `/deliveries/[id]`, with a customer verification
+  link and the customer screen at `/verify/[token]`.
+- Customer confirmation loop: GPS position or Nominatim candidates, explicit confirmation,
+  audit log. The customer's original description is never overwritten.
+- Vendor sign in and registration with Supabase Auth: `/sign-in`, `/register`,
+  `/register/business`. The API verifies the access token with Supabase before using it and
+  scopes every query to the token's vendor. A development bypass (`DEV_AUTH_BYPASS`,
+  development only) remains for local work without keys.
+- Not yet: the AI assistant, RLS policies for the browser anon key (the API uses the server
+  key and scopes queries itself), rider surfaces, and voice.
+
+Check [`state.md`](./state.md) for task level status and the checks that actually ran.
 
 ### Environment configuration
 

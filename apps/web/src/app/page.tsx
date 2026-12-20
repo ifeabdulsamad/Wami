@@ -36,12 +36,23 @@ export default function HomePage() {
           Turns an informal Nigerian location description into a destination the customer has
           confirmed. Built for vendors, riders, and the people who describe home by landmarks.
         </p>
-        <Link
-          href="/deliveries"
-          className="mt-4 inline-block rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory"
-        >
-          Open deliveries
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/deliveries"
+            className="inline-block rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory"
+          >
+            Open deliveries
+          </Link>
+          <Link
+            href="/sign-in"
+            className="inline-block rounded-lg border-2 border-deep-forest px-4 py-2 font-label text-label-md text-deep-forest"
+          >
+            Sign in
+          </Link>
+          <Link href="/register" className="font-label text-label-md text-deep-forest underline">
+            Register a business
+          </Link>
+        </div>
       </header>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -71,8 +82,15 @@ export default function HomePage() {
             <li>Health endpoint at /api/v1/health, which probes the database before saying ready.</li>
             <li>Vendor delivery creation and a customer verification link, stored in Supabase.</li>
             <li>Customer screen at /verify/[token]: share a position, then confirm the destination.</li>
-            <li>No authentication yet. Vendor endpoints use a development identity and refuse to run outside development.</li>
-            <li>No AI assistant or map lookup yet: the only candidate source is the customer&apos;s own GPS.</li>
+            <li>
+              Vendor sign in with Supabase Auth (email and password). Protected endpoints verify
+              the access token with Supabase before doing anything, and the browser never holds a
+              service role key.
+            </li>
+            <li>
+              No AI assistant yet: candidates come from the customer&apos;s own GPS or a Nominatim map
+              search, and the customer still has to confirm one.
+            </li>
           </ul>
           <p className="mt-4 font-body text-body-sm text-muted-text">
             Task status is tracked in state.md. Nothing here claims a feature that has not been
