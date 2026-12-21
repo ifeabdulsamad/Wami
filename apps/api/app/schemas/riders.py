@@ -74,6 +74,7 @@ class ConfirmedDestination(BaseModel):
     """What the customer confirmed. Present only when verification_status is confirmed."""
 
     formatted_address: str | None
+    neighbourhood: str | None
     latitude: float | None
     longitude: float | None
     precision_type: str

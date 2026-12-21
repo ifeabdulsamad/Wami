@@ -461,6 +461,7 @@ export type RiderProfile = {
 /** What the customer confirmed. Null unless the address was actually confirmed. */
 export type ConfirmedDestination = {
   formatted_address: string | null;
+  neighbourhood: string | null;
   latitude: number | null;
   longitude: number | null;
   precision_type: string;
