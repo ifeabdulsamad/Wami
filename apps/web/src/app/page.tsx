@@ -44,6 +44,12 @@ export default function HomePage() {
             Open deliveries
           </Link>
           <Link
+            href="/rider/deliveries"
+            className="inline-block rounded-lg border-2 border-deep-forest px-4 py-2 font-label text-label-md text-deep-forest"
+          >
+            Rider deliveries
+          </Link>
+          <Link
             href="/sign-in"
             className="inline-block rounded-lg border-2 border-deep-forest px-4 py-2 font-label text-label-md text-deep-forest"
           >
@@ -88,8 +94,12 @@ export default function HomePage() {
               service role key.
             </li>
             <li>
-              No AI assistant yet: candidates come from the customer&apos;s own GPS or a Nominatim map
-              search, and the customer still has to confirm one.
+              Customer assistant at /verify/[token]: the customer types where the place is, the
+              assistant asks follow up questions, and it never confirms anything itself.
+            </li>
+            <li>
+              Rider screen at /rider/deliveries: the confirmed destination drawn separately from
+              the customer&apos;s original words, with the delivery status chain the rider owns.
             </li>
           </ul>
           <p className="mt-4 font-body text-body-sm text-muted-text">

@@ -82,6 +82,7 @@ def _confirmed_destination(address: dict[str, Any]) -> ConfirmedDestination | No
         return None
     return ConfirmedDestination(
         formatted_address=address.get("formatted_address"),
+        neighbourhood=address.get("neighbourhood"),
         latitude=address.get("latitude"),
         longitude=address.get("longitude"),
         precision_type=str(address.get("precision_type") or "unknown"),

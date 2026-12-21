@@ -102,6 +102,7 @@ class FakeRepository:
                     "original_description": "my house dey behind the filling station for Tanke",
                     "verification_status": "confirmed",
                     "formatted_address": "Tanke, Ilorin, Kwara",
+                    "neighbourhood": "Tanke",
                     "latitude": 8.4966,
                     "longitude": 4.5421,
                     "precision_type": "street",
@@ -607,6 +608,7 @@ def test_the_rider_sees_the_confirmed_destination_next_to_the_original_words(
     item = response.json()["data"]["items"][0]
     assert item["reference"] == "WMI-7F3K2A"
     assert item["confirmed_destination"]["formatted_address"] == "Tanke, Ilorin, Kwara"
+    assert item["confirmed_destination"]["neighbourhood"] == "Tanke"
     assert item["confirmed_destination"]["latitude"] == 8.4966
     assert item["original_description"].startswith("my house dey behind")
 
