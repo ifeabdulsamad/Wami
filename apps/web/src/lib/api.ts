@@ -441,3 +441,216 @@ export async function fetchTranscript(token: string): Promise<
     return { ok: false, notStarted: false, reason };
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Rider (T-016)                                                              */
+/* -------------------------------------------------------------------------- */
+
+export type RiderProfile = {
+  id: string;
+  profile_id: string;
+  full_name: string | null;
+  phone_number: string | null;
+  vehicle_type: string | null;
+  vehicle_registration: string | null;
+  availability_status: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+/** What the customer confirmed. Null unless the address was actually confirmed. */
+export type ConfirmedDestination = {
+  formatted_address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  precision_type: string;
+};
+
+/**
+ * One delivery assigned to the signed in rider.
+ *
+ * `confirmed_destination` and `original_description` are separate fields on purpose: the
+ * screen draws the confirmed destination as the place to navigate to and the original
+ * words as text that was never verified.
+ */
+export type RiderDelivery = {
+  id: string;
+  reference: string;
+  status: string;
+  order_reference: string | null;
+  delivery_notes: string | null;
+  assignment_id: string;
+  assigned_at: string;
+  assignment_notes: string | null;
+  customer: { full_name?: string | null; phone_number?: string | null };
+  confirmed_destination: ConfirmedDestination | null;
+  original_description: string;
+};
+
+/** The rider's own row. 403 means the account has no rider profile yet. */
+export async function fetchMyRider(): Promise<
+  { ok: true; rider: RiderProfile } | { ok: false; reason: string; status: number }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/riders/me`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response), status: response.status };
+    }
+    const body = await readJson<{ data: RiderProfile }>(response);
+    return { ok: true, rider: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason, status: 0 };
+  }
+}
+
+/** Turn the signed in account into a rider. The profile role is set by the API. */
+export async function registerRider(input: {
+  full_name?: string | null;
+  phone_number?: string | null;
+  vehicle_type?: string | null;
+  vehicle_registration?: string | null;
+}): Promise<{ ok: true; rider: RiderProfile } | { ok: false; reason: string; status: number }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/riders`, {
+      method: "POST",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      return { ok: false, reason: await readError(response), status: response.status };
+    }
+    const body = await readJson<{ data: RiderProfile }>(response);
+    return { ok: true, rider: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason, status: 0 };
+  }
+}
+
+/** available or offline. The server refuses offline while a delivery is held. */
+export async function setRiderAvailability(
+  availability: "available" | "offline",
+): Promise<{ ok: true; rider: RiderProfile } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/riders/me`, {
+      method: "PATCH",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ availability_status: availability }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: RiderProfile }>(response);
+    return { ok: true, rider: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Deliveries actively assigned to the signed in rider. */
+export async function fetchRiderDeliveries(): Promise<
+  { ok: true; items: RiderDelivery[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/riders/me/deliveries?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: RiderDelivery[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** One of the rider's deliveries. Anything else is a 404, not a 403. */
+export async function fetchRiderDelivery(
+  deliveryId: string,
+): Promise<{ ok: true; delivery: RiderDelivery } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/riders/me/deliveries/${encodeURIComponent(deliveryId)}`,
+      {
+        headers: await authHeaders(),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: RiderDelivery }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+const RIDER_STATUS_LABELS: Record<string, string> = {
+  picked_up: "Picked up",
+  in_transit: "In transit",
+  arrived: "Arrived",
+  delivered: "Delivered",
+  delivery_failed: "Delivery failed",
+};
+
+/** Human label for a rider status target. */
+export function riderStatusLabel(status: string): string {
+  return RIDER_STATUS_LABELS[status] ?? status;
+}
+
+/** Report one execution status. The server refuses any step the chain does not allow. */
+export async function reportRiderStatus(
+  deliveryId: string,
+  status: string,
+): Promise<{ ok: true; delivery: RiderDelivery } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/riders/me/deliveries/${encodeURIComponent(deliveryId)}/status`,
+      {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ status }),
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: RiderDelivery }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Tell the vendor why this delivery cannot be completed. Does not end the job. */
+export async function reportRiderIssue(
+  deliveryId: string,
+  note: string,
+): Promise<{ ok: true; reportedAt: string } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/riders/me/deliveries/${encodeURIComponent(deliveryId)}/report-issue`,
+      {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ note }),
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { reported_at: string } }>(response);
+    return { ok: true, reportedAt: body.data.reported_at };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}

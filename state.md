@@ -1,8 +1,8 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-20  
+**Last updated:** 2026-12-21  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `e07f791` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11) and T-015 rider assignment and delivery access (PR #12). Next build is T-016, the rider screen. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `e07f791` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11) T-015 rider assignment and delivery access (PR #12). T-016, the rider screen, is built on the local branch `feat/T-016-rider-screen` and not pushed yet. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 ---
 
@@ -83,7 +83,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
 | T-015 | Implement rider assignment and authorised delivery access | Hermes | Done | `main` since `e07f791` (PR #12 merged 2026-12-20) | Rider registration, vendor rider list, assign/reassign with the ADR-008 D-5 override, assignment history, rider queue, status chain `picked_up` to `delivered`, report-issue, server-side rider isolation. `Docs/RIDER_FLOW.md`. 295 API tests, ruff and mypy clean on the new files, live probe against the hosted database passed |
-| T-016 | Build rider delivery detail experience | Hermes | Not verified | — | Depends on PR #12: `/rider/deliveries` and `/rider/deliveries/[id]` showing the confirmed destination separately from the original words |
+| T-016 | Build rider delivery detail experience | Hermes | In review | `feat/T-016-rider-screen` (local, unpushed) | `/rider/deliveries` and `/rider/deliveries/[id]` on `/api/v1/riders/me/*`: solid emerald `CONFIRMED DESTINATION` block, dashed terracotta `ORIGINAL DESCRIPTION, NOT VERIFIED` block, Maps deep link, availability toggle, status chain buttons that mirror `DELIVERY_TRANSITIONS`, report issue, rider self-registration when the account has no rider profile. `tsc --noEmit` and `next build` clean. No browser has clicked it yet |
 | T-017 | Establish language handling and evaluation set | Hermes | Not verified | — | Prepare representative examples for four languages |
 | T-018 | Implement multilingual prompt and response behavior | Hermes | Not verified | — | Depends on T-017 and approved LLM |
 | T-019 | Evaluate and select telephony and speech providers | Hermes | Not verified | — | Verify Nigerian calling and language capabilities |
@@ -234,7 +234,7 @@ Only record checks that were actually run. Include the command, environment, dat
 4. Owner: revoke the two GitHub tokens pasted on 2026-12-19 and the one pasted on 2026-12-20.
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
 6. Owner: open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
-7. Hermes: T-016, the rider screen at `/rider/deliveries` and `/rider/deliveries/[id]` on the `/api/v1/riders/me/*` routes, with the confirmed destination and the original words drawn as separate blocks. No rider screen exists yet, so the rider half of the demo is API only.
+7. Owner: paste a fresh fine-grained PAT so the T-016 branch can be pushed and opened as a PR; then open `/rider/deliveries` in a browser as a rider account and walk one delivery from assigned to delivered.
 8. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
 9. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 10. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
