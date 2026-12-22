@@ -53,6 +53,18 @@ create table if not exists auth.users (
     email text,
     created_at timestamptz default now()
 );
+-- Same body Supabase ships: the signed-in user id comes from the request JWT claims,
+-- which PostgREST sets per request. Tests set 'request.jwt.claims' themselves.
+create or replace function auth.uid()
+returns uuid
+language sql
+stable
+as $$
+    select coalesce(
+        nullif(current_setting('request.jwt.claim.sub', true), ''),
+        (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+    )::uuid;
+$$;
 do $$
 begin
     if not exists (select 1 from pg_roles where rolname = 'anon') then

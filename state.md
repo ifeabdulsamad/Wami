@@ -1,8 +1,8 @@
 # Wámi AI — Project State
 
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-22  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `e07f791` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11) T-015 rider assignment and delivery access (PR #12). T-016, the rider screen, is in review as PR #14 on `feat/T-016-rider-screen` (PR #13 auto-closed when `main` was mistakenly pushed to the branch head; `main` was force-pushed back to `29880ab`). Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `ac350b7` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11), T-015 rider assignment (PR #12) and T-016 rider screen (PR #14 merged 2026-12-22). T-006 database row level security is in review as `feat/T-006-rls-tenant-isolation`, not pushed. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 ---
 
@@ -16,17 +16,17 @@
 | Target languages | English, Yoruba, Nigerian Pidgin, Hausa |
 | Development environment 1 | Antigravity on laptop |
 | Development environment 2 | Hermes in separate WSL environment |
-| Stable branch | `main` at `e07f791` (PR #12 merged T-015; #11 merged T-010 before it) |
+| Stable branch | `main` at `ac350b7` (PR #14 merged T-016; #12 merged T-015; #11 merged T-010 before it) |
 | Integration branch | `integration` at `66ef219`, behind `main` since PR #6 merged the stack directly into `main` |
-| Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), schema `0001` applied |
+| Dev database | Hosted Supabase project `cakwjjhfdtsanbgpqbux` (eu-central-2, Postgres 17.12), `0001` and `0002` applied; `0003` RLS policies verified locally only, not applied |
 
 Wámi AI helps customers clarify informal destination descriptions and confirm the intended location. AI-generated suggestions must remain distinct from customer-confirmed destinations.
 
 ## 2. Current project status
 
 **Overall phase:** Phase 0 — Repository & engineering foundation  
-**Implementation status:** T-001 complete; T-002 in review (`feat/T-002-monorepo-foundation`, owner Hermes since 2026-12-18); T-003 blocked on T-002 merge  
-**Current focus:** Review and merge T-002, then start T-003 quality gates.
+**Implementation status:** T-001, T-002, T-005, T-009, T-010, T-011, T-012, T-015 and T-016 complete and merged; T-006 in review locally on `feat/T-006-rls-tenant-isolation`; T-003 not started; T-007, T-008, T-013, T-014, T-017 to T-025 not verified.  
+**Current focus:** T-006 row level security. Queue after it, non-UI: T-003 CI checks, T-017/T-018 multilingual evaluation, T-023 security review, then T-007 and T-013 marked verified against what is already built.
 
 T-002 created the working foundation on branch `feat/T-002-monorepo-foundation` (commit recorded in the pull request):
 
@@ -73,7 +73,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
 | T-005 | Implement Supabase authentication integration | Hermes | Done | `main` since `18b8fe2` (PR #7 merged 2026-12-20) | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
-| T-006 | Implement organisation membership and role authorisation | Hermes | Not verified | — | Confirm roles, schema and RLS design |
+| T-006 | Implement organisation membership and role authorisation | Hermes | In review | `feat/T-006-rls-tenant-isolation` (local, not pushed) | `0003_rls_policies.sql`: 17 tenant-scoped SELECT policies, UPDATE only on own profile, vendor, rider row and own notifications, no client INSERT or DELETE, no client write to verification sessions, candidates, conversations, messages, AI events, calls, webhooks, audit logs. `app_private` security definer helpers, profiles role/is_active trigger guard. `supabase/tests/0003_rls_isolation_checks.sql` passes in the local Postgres harness. Not yet applied to the hosted project |
 | T-007 | Implement delivery creation | Antigravity | Not verified | — | Confirm delivery schema and API contract |
 | T-008 | Implement delivery list and detail views | Antigravity | Not verified | — | Depends on delivery creation and read API |
 | T-009 | Implement verification state machine | Hermes | In review | PR #4 and PR #6; on `main` since `54d7ab9` | Domain layer, routes and screens are on `main`; `Docs/STATE_MACHINES.md` section 7 edges still need owner sign-off before T-011 |
@@ -83,7 +83,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-013 | Integrate location search and candidate normalisation | Hermes | Not verified | — | Select and approve mapping provider |
 | T-014 | Implement candidate review and explicit customer confirmation | Antigravity | Not verified | — | Depends on verification, UI and candidate APIs |
 | T-015 | Implement rider assignment and authorised delivery access | Hermes | Done | `main` since `e07f791` (PR #12 merged 2026-12-20) | Rider registration, vendor rider list, assign/reassign with the ADR-008 D-5 override, assignment history, rider queue, status chain `picked_up` to `delivered`, report-issue, server-side rider isolation. `Docs/RIDER_FLOW.md`. 295 API tests, ruff and mypy clean on the new files, live probe against the hosted database passed |
-| T-016 | Build rider delivery detail experience | Hermes | In review | PR #14 on `feat/T-016-rider-screen` | `/rider/deliveries` and `/rider/deliveries/[id]` on `/api/v1/riders/me/*`: solid emerald `CONFIRMED DESTINATION` block, dashed terracotta `ORIGINAL DESCRIPTION, NOT VERIFIED` block, Maps deep link, availability toggle, status chain buttons that mirror `DELIVERY_TRANSITIONS`, report issue, rider self-registration when the account has no rider profile. `tsc --noEmit` and `next build` clean. No browser has clicked it yet |
+| T-016 | Build rider delivery detail experience | Hermes | Done | `main` since `ac350b7` (PR #14 merged 2026-12-22) | `/rider/deliveries` and `/rider/deliveries/[id]` on `/api/v1/riders/me/*`: solid emerald `CONFIRMED DESTINATION` block, dashed terracotta `ORIGINAL DESCRIPTION, NOT VERIFIED` block, Maps deep link, availability toggle, status chain buttons that mirror `DELIVERY_TRANSITIONS`, report issue, rider self-registration when the account has no rider profile. `tsc --noEmit` and `next build` clean. No browser has clicked it yet |
 | T-017 | Establish language handling and evaluation set | Hermes | Not verified | — | Prepare representative examples for four languages |
 | T-018 | Implement multilingual prompt and response behavior | Hermes | Not verified | — | Depends on T-017 and approved LLM |
 | T-019 | Evaluate and select telephony and speech providers | Hermes | Not verified | — | Verify Nigerian calling and language capabilities |
@@ -107,6 +107,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-011 conversation session and message API | Hermes | 2026-12-20 | `main` (PR #10 merged 2026-12-20 as `60d6077`) | Closed. T-010 builds the customer conversation screen on these two routes |
 | T-010 customer conversation screen | Hermes | 2026-12-20 | `main` (PR #11 merged 2026-12-20 as `b067897`) | Closed. Nobody has typed into the panel in a browser yet, so the first real check is opening a verification link and answering one question |
 | T-015 rider assignment and delivery access | Hermes | 2026-12-20 | `main` (PR #12 merged 2026-12-20 as `e07f791`) | Closed. T-016 builds the rider screen on `/api/v1/riders/me/*` |
+| T-006 row level security and tenant isolation | Hermes | 2026-12-22 | `feat/T-006-rls-tenant-isolation` (local, unpushed) | Review `0003_rls_policies.sql` and the checks file, push with a PAT, apply `0003` to the hosted project |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
 on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
@@ -223,6 +224,9 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-20 | Hermes sandbox, `apps/api` | `mypy` on the four T-011 source files | "Success: no issues found in 4 source files" | whole-tree mypy still has the pre-existing findings T-003 owns |
 | 2026-12-20 | Hermes sandbox, `apps/api` | `uv run --offline ruff check` on the six new or changed files | "All checks passed" for five of them; `public_verify.py` shows only its 8 pre-existing `B008` findings, none on the new functions | new code uses `Annotated[..., Depends(...)]` |
 | 2026-12-20 | Real uvicorn on :8012, real DeepSeek `deepseek-flash`, hosted project | create delivery, issue verification session, `POST /messages` twice with `Idempotency-Key: live-1` on the first, `GET /messages` | 201 both turns: turn 1 `ask_clarification` / `NEEDS_CLARIFICATION`, pidgin reply, `clarifications_asked=1`; repeat of the same key 201 `duplicate=true` with the same reply and one DeepSeek call; turn 2 `search_location` / `SEARCHING_LOCATION`; transcript 200 with 4 messages in order; no coordinate key anywhere in the three bodies | read back from PostgREST: 1 conversation row (`SEARCHING_LOCATION`, `pcm`), 4 message rows, 2 `ai_events` rows (deepseek / deepseek-flash, 4068 ms and 2826 ms, `success=true`), session `collecting_information`; delivery deleted afterwards and the conversation row went with it; 2 `audit_logs` rows remain because that table is append only. Server killed, :8012 returns 000 |
+| 2026-12-22 | Hermes sandbox, Postgres 17.12 installed from Debian trixie | `scripts/verify_migrations.sh` | PASS: 0001, 0002 and 0003 applied; `0001_schema_checks.sql` and `0003_rls_isolation_checks.sql` both ran clean; seed applied | first local run of the harness at all. `auth.uid()` and the `request.jwt.claims` convention added to the shim so the policies can be exercised as a real client role |
+| 2026-12-22 | Hermes sandbox, same harness, mutation test | widened `customers` SELECT policy to `using (true)` and re-ran | failed: "vendor B saw 2 customers, expected 1" | the isolation checks bite; the widened policy was reverted and the harness re-run clean |
+| 2026-12-22 | Hermes sandbox, local cluster | `0003_rls_policies.sql` policy inventory | 17 SELECT policies (one per table) and 4 UPDATE policies (`profiles`, `vendors`, `riders`, `notifications`), 0 INSERT, 0 DELETE, 0 FOR ALL | asserted in the checks file, not counted by eye |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
 
@@ -235,7 +239,7 @@ Only record checks that were actually run. Include the command, environment, dat
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
 6. Owner: open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
 7. Owner: open `/rider/deliveries` in a browser as a rider account and walk one delivery from assigned to delivered, and compare PR #14 against `Docs/Design/rider_delivery_110f55.png/screen.png` (built from prose, layout not matched).
-8. Hermes: RLS policies as `0003`, needed once anything in the browser uses the publishable key; today the browser only calls the API.
+8. Hermes: RLS policies as `0003` are written and pass the local harness, sitting on `feat/T-006-rls-tenant-isolation` (T-006). Owner: push the branch with a PAT, then apply `0003` to the hosted project; until then the hosted database keeps RLS on with no policies (deny all clients).
 9. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 10. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 
