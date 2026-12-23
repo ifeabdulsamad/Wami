@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.testclient import TestClient
 
@@ -53,10 +53,10 @@ class TestValidation:
 
         application: FastAPI = create_app()
         handler = application.exception_handlers[RequestValidationError]
-        response = asyncio.run(handler(None, exc))  # type: ignore[arg-type]
+        response: Response = asyncio.run(handler(None, exc))  # type: ignore[arg-type]
 
         assert response.status_code == 422
-        body = response.body.decode()
+        body = bytes(response.body).decode()
         assert '"code":"VALIDATION_ERROR"' in body
         assert '"location":["body","phone_number"]' in body
 
