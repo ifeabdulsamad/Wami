@@ -12,9 +12,14 @@
     "build": "npm run build --workspace=apps/web",
     "start": "npm run start --workspace=apps/web",
     "typecheck": "npm run typecheck --workspace=apps/web",
+    "lint": "npm run lint --workspace=apps/web",
+    "test": "npm run test --workspace=apps/web",
     "api:sync": "cd apps/api && uv sync",
     "api:dev": "cd apps/api && uv run --no-sync uvicorn app.main:app --reload --port 8000",
-    "api:test": "cd apps/api && uv run --no-sync pytest"
+    "api:test": "cd apps/api && uv run --no-sync pytest",
+    "api:lint": "cd apps/api && uv run --no-sync ruff check app",
+    "api:typecheck": "cd apps/api && uv run --no-sync mypy app",
+    "db:verify": "bash scripts/verify_migrations.sh"
   },
   "engines": {
     "node": ">=20"

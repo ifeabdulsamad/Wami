@@ -160,8 +160,8 @@ def _candidate_view(row: dict[str, Any]) -> CandidateView:
 
 @router.get("/{token}", response_model=ApiSuccess[PublicSessionView])
 async def get_public_session(
-    ctx: SessionContext = Depends(get_verification_session),
-    repo: Repository = Depends(get_repository),
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[PublicSessionView]:
     """Everything the customer screen needs, and nothing else."""
     address = ctx.address
@@ -193,8 +193,8 @@ async def get_public_session(
 
 @router.post("/{token}/search", response_model=ApiSuccess[SearchResult])
 async def search_by_description(
-    ctx: SessionContext = Depends(get_verification_session),
-    repo: Repository = Depends(get_repository),
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[SearchResult]:
     """Turn the customer's own description into candidates for them to judge.
 
@@ -305,8 +305,8 @@ async def search_by_description(
 @router.post("/{token}/gps", status_code=201, response_model=ApiSuccess[GpsAccepted])
 async def submit_gps(
     payload: GpsSubmission,
-    ctx: SessionContext = Depends(get_verification_session),
-    repo: Repository = Depends(get_repository),
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[GpsAccepted]:
     """Record a consented browser GPS position as a candidate the customer can confirm."""
     if ctx.address["verification_status"] == VerificationStatus.CONFIRMED:
@@ -374,8 +374,8 @@ async def submit_gps(
 @router.post("/{token}/confirm", response_model=ApiSuccess[ConfirmationResult])
 async def confirm_candidate(
     payload: ConfirmRequest,
-    ctx: SessionContext = Depends(get_verification_session),
-    repo: Repository = Depends(get_repository),
+    ctx: Annotated[SessionContext, Depends(get_verification_session)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[ConfirmationResult]:
     """Confirm one candidate. The only path to verification_status = 'confirmed'."""
     if ctx.address["verification_status"] == VerificationStatus.CONFIRMED:
