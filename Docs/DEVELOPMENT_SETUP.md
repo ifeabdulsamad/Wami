@@ -142,6 +142,36 @@ WEBHOOK_BASE_URL=
 
 ---
 
+### 4.4 Quality Gates (`T-003`)
+
+Run every gate locally before opening a PR; CI runs the same commands.
+
+```bash
+npm run lint            # eslint (apps/web), flat config
+npm run typecheck       # tsc --noEmit (apps/web)
+npm test                # vitest run (apps/web)
+npm run api:lint        # ruff check app (apps/api)
+npm run api:typecheck   # mypy app (apps/api)
+npm run api:test        # pytest (apps/api)
+npm run db:verify       # migrations, schema checks, RLS checks, seed on local Postgres
+```
+
+`.github/workflows/ci.yml` has three jobs: `api` (ruff, mypy, pytest), `web` (typecheck,
+lint, vitest, build) and `db` (install Postgres, run `scripts/verify_migrations.sh`). No
+job needs a Supabase key, an LLM key or a map key.
+
+Known limits, stated on purpose:
+
+- `react-hooks/set-state-in-effect` is a warning, not an error. Ten screens load data with
+  an effect that sets loading state before awaiting. Re-enable the rule and restructure
+  those effects when the screens get their first browser pass.
+- Playwright E2E (`T-024`) is not in CI yet because the screens are not verified in a
+  browser.
+- The `db` job has been proven locally with `scripts/verify_migrations.sh` on Postgres
+  17.12. It has not run on a GitHub runner yet.
+
+---
+
 ## 5. Testing Strategy
 
 1. **Backend Unit & API Tests (`apps/api` — `uv run pytest`):**

@@ -12,6 +12,8 @@ state heals instead of blocking the account.
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import get_auth_user, get_repository
@@ -40,8 +42,8 @@ def _public(vendor: dict) -> VendorPublic:
 @router.post("", status_code=201, response_model=ApiSuccess[VendorPublic])
 async def create_vendor(
     payload: VendorCreateRequest,
-    user: AuthUser = Depends(get_auth_user),
-    repo: Repository = Depends(get_repository),
+    user: Annotated[AuthUser, Depends(get_auth_user)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[VendorPublic]:
     """Register the calling account as a vendor business."""
     profile = await repo.get_profile(user.id)

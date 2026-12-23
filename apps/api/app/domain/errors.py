@@ -19,9 +19,10 @@ class InvalidTransition(DomainError):
         self.current = current
         self.target = target
         self.allowed = allowed
+        allowed_text = ", ".join(allowed) if allowed else "none (terminal state)"
         super().__init__(
             f"{field} cannot move from '{current}' to '{target}'. "
-            f"Allowed from '{current}': {', '.join(allowed) if allowed else 'none (terminal state)'}"
+            f"Allowed from '{current}': {allowed_text}"
         )
 
 

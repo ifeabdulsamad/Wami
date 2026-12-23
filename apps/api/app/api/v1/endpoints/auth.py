@@ -7,6 +7,8 @@ still needs to register a business.
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 
 from app.api.deps import Actor, get_current_actor
@@ -17,7 +19,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.get("/me", response_model=ApiSuccess[AuthMe])
-async def me(actor: Actor = Depends(get_current_actor)) -> ApiSuccess[AuthMe]:
+async def me(actor: Annotated[Actor, Depends(get_current_actor)]) -> ApiSuccess[AuthMe]:
     """Return the authenticated profile and, when present, its vendor or rider row."""
     profile = actor.profile
     vendor = actor.vendor
