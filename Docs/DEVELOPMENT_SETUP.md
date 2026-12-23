@@ -167,8 +167,8 @@ Known limits, stated on purpose:
   those effects when the screens get their first browser pass.
 - Playwright E2E (`T-024`) is not in CI yet because the screens are not verified in a
   browser.
-- The `db` job has been proven locally with `scripts/verify_migrations.sh` on Postgres
-  17.12. It has not run on a GitHub runner yet.
+- All three jobs ran green on GitHub for the first time on pull request #16 (run 1,
+  2026-12-23, 46 seconds), including the `db` job installing Postgres and applying 0001 to 0003.
 
 ---
 
