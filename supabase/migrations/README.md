@@ -23,8 +23,13 @@ Never edit a migration that has been applied to a shared environment. Add a new 
 
 - `0001_initial_schema.sql` creates the 17 tables, the reconciled enums, indexes, the
   `updated_at` triggers, the immutability guards, and enables RLS on every table.
-- `0002_rls_policies.sql` (T-006) is not written yet. With RLS on and no policies, every
-  `anon` and `authenticated` request is denied until those policies land.
+- `0002_delivery_reference_sequence.sql` adds the readable delivery reference sequence.
+- `0003_rls_policies.sql` (T-006) adds the tenant isolation and role authorisation
+  policies. Clients (`authenticated`) get SELECT on their own tenant's rows and UPDATE on
+  their own profile, vendor or rider row and own notifications. No client INSERT or
+  DELETE anywhere, and no client write to verification sessions, candidates,
+  conversations, messages, AI events, calls, webhooks or audit logs. `anon` gets nothing.
+  `app_private` holds the `security definer` ownership helpers those policies call.
 - `supabase/seed.sql` is still a placeholder, see ADR-008 D-8.
 
 ## Verifying without the Supabase CLI
