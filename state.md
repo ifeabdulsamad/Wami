@@ -237,6 +237,7 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-22 | Hermes sandbox, `apps/web` | `npm test`, `tsc --noEmit`, `next build` | 5 vitest tests pass, tsc clean, build ok | vitest 5.1.2 needs Node 22 so vitest 3.2.7 was installed; npm crashed with `edgesOut` until `--legacy-peer-deps` |
 | 2026-12-22 | Hermes sandbox | `npm ci --dry-run` | in sync, 106 packages | the lockfile CI will use, checked before pushing |
 | 2026-12-22 | Hermes sandbox | `scripts/verify_migrations.sh` after the rebase onto T-006 | PASS, 0001, 0002 and 0003 plus both check files | the db CI job runs this script |
+| 2026-12-23 | GitHub Actions, PR #16 (`cec70e7`), run 1 | `CI` workflow on a real runner | success in 46s: API (ruff, mypy, pytest), Web (typecheck, lint, vitest, build) and Database (postgres installed, 0001 to 0003 applied, both check files) all green | PR #15 has no check run because the workflow file only exists on #16, which is stacked on it |
 
 ## 10. Immediate next actions
 
