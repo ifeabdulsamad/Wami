@@ -60,4 +60,9 @@
     direction: ltr;
     vertical-align: middle;
   }
+
+  .adire-hero-pattern {
+    background-color: #123c32;
+    background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpolygon points='36,6 66,36 36,66 6,36' stroke='%23168568' stroke-width='2'/%3E%3Cpolygon points='36,16 56,36 36,56 16,36' stroke='%23D9A441' stroke-width='2'/%3E%3Cpolygon points='36,26 46,36 36,46 26,36' stroke='%23168568' stroke-width='1.5'/%3E%3Ccircle cx='36' cy='36' r='3' fill='%23C87553'/%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23168568'/%3E%3Ccircle cx='66' cy='6' r='2.5' fill='%23168568'/%3E%3Ccircle cx='6' cy='66' r='2.5' fill='%23168568'/%3E%3Ccircle cx='66' cy='66' r='2.5' fill='%23168568'/%3E%3C/g%3E%3C/svg%3E");
+  }
 }
