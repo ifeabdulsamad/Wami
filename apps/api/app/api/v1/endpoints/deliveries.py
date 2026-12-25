@@ -61,8 +61,8 @@ def _summary(delivery: dict[str, Any]) -> DeliverySummary:
 @router.post("", status_code=201, response_model=ApiSuccess[DeliverySummary])
 async def create_delivery(
     payload: DeliveryCreateRequest,
-    vendor: VendorContext = Depends(get_current_vendor),
-    repo: Repository = Depends(get_repository),
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[DeliverySummary]:
     """Create a delivery with its customer and initial address."""
     customer = await repo.create_customer(
@@ -100,11 +100,11 @@ async def create_delivery(
 
 @router.get("", response_model=ApiSuccess[DeliveryList])
 async def list_deliveries(
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     status: str | None = Query(default=None),
-    vendor: VendorContext = Depends(get_current_vendor),
-    repo: Repository = Depends(get_repository),
 ) -> ApiSuccess[DeliveryList]:
     """List this vendor's deliveries, newest first."""
     rows = await repo.list_deliveries(
@@ -124,8 +124,8 @@ async def list_deliveries(
 @router.get("/{delivery_id}", response_model=ApiSuccess[DeliverySummary])
 async def get_delivery(
     delivery_id: str,
-    vendor: VendorContext = Depends(get_current_vendor),
-    repo: Repository = Depends(get_repository),
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[DeliverySummary]:
     """Return one delivery belonging to the calling vendor."""
     delivery = await repo.get_delivery(delivery_id)

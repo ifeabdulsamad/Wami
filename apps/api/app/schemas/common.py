@@ -4,11 +4,9 @@ Contract: Docs/SPECIFICATION_RECONCILIATION.md section 5, sourced from WAMI-API-
 section 3.4. Every endpoint returns either an ApiSuccess or ApiFailure shape.
 """
 
-from typing import Any, Generic, Literal, TypeVar
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-
-DataT = TypeVar("DataT")
 
 
 class ApiError(BaseModel):
@@ -26,7 +24,7 @@ class ApiFailure(BaseModel):
     error: ApiError
 
 
-class ApiSuccess(BaseModel, Generic[DataT]):
+class ApiSuccess[DataT](BaseModel):
     """Success envelope."""
 
     success: Literal[True] = True

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22  
 **Document purpose:** Shared progress and handoff tracker for the project owner, Antigravity, and Hermes.  
-**Status:** Phase 0. `main` at `ac350b7` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11), T-015 rider assignment (PR #12) and T-016 rider screen (PR #14 merged 2026-12-22). T-006 database row level security is in review as `feat/T-006-rls-tenant-isolation`, not pushed. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
+**Status:** Phase 0. `main` at `ac350b7` carries T-002 foundation, ADR-008, the `0001` schema, T-009, the delivery and vendor screens (PR #6), T-005 authentication (PR #7), T-012 extraction and orchestrator (PR #9), T-011 conversation API (PR #10), T-010 customer conversation screen (PR #11), T-015 rider assignment (PR #12) and T-016 rider screen (PR #14 merged 2026-12-22). T-006 database row level security is in review as PR #15 on `feat/T-006-rls-tenant-isolation`, and T-003 quality gates and CI as PR #16 on `feat/T-003-quality-gates`, stacked on #15. Scope reset and nine open conflicts proposed in `Docs/ADR-008-scope-reset-and-open-conflicts.md`, awaiting owner approval. `T-003` not started.
 
 ---
 
@@ -25,8 +25,8 @@ Wámi AI helps customers clarify informal destination descriptions and confirm t
 ## 2. Current project status
 
 **Overall phase:** Phase 0 — Repository & engineering foundation  
-**Implementation status:** T-001, T-002, T-005, T-009, T-010, T-011, T-012, T-015 and T-016 complete and merged; T-006 in review locally on `feat/T-006-rls-tenant-isolation`; T-003 not started; T-007, T-008, T-013, T-014, T-017 to T-025 not verified.  
-**Current focus:** T-006 row level security. Queue after it, non-UI: T-003 CI checks, T-017/T-018 multilingual evaluation, T-023 security review, then T-007 and T-013 marked verified against what is already built.
+**Implementation status:** T-001, T-002, T-005, T-009, T-010, T-011, T-012, T-015 and T-016 complete and merged; T-006 and T-003 in review as PR #15 and PR #16; T-007, T-008, T-013, T-014, T-017 to T-025 not verified.  
+**Current focus:** merge PR #15 then PR #16. Queue after them, non-UI: T-017/T-018 multilingual evaluation, T-023 security review, then T-007 and T-013 marked verified against what is already built.
 
 T-002 created the working foundation on branch `feat/T-002-monorepo-foundation` (commit recorded in the pull request):
 
@@ -70,7 +70,7 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 |---|---|---|---|---|---|
 | T-001 | Inspect and baseline repository | Antigravity | Done | `main` | Baseline audited & reconciled in `Docs/` |
 | T-002 | Establish reproducible developer setup | Hermes (reassigned 2026-12-18) | Done | PR #1 merged into `integration`, then PR #5 merged into `main` (`a8e62eb`) | On `main` |
-| T-003 | Establish quality and CI checks | Hermes | Not verified | — | Depends on T-002 |
+| T-003 | Establish quality and CI checks | Hermes | In review | PR #16 on `feat/T-003-quality-gates` (stacked on #15) | ruff and mypy clean over 76 files (42 + 6 findings fixed in code, nothing suppressed), 301 API tests pass with no `.env`; eslint flat config, vitest 3.2.7 with 5 web tests, typecheck and build clean; `.github/workflows/ci.yml` with api, web and db jobs. `react-hooks/set-state-in-effect` is a warning, see `Docs/DEVELOPMENT_SETUP.md` 4.4 |
 | T-004 | Build responsive application shell | Antigravity | Not verified | — | Check UI specification and existing implementation |
 | T-005 | Implement Supabase authentication integration | Hermes | Done | `main` since `18b8fe2` (PR #7 merged 2026-12-20) | Server side and the publishable key verified against the hosted GoTrue; owner has not clicked the browser flow yet |
 | T-006 | Implement organisation membership and role authorisation | Hermes | In review | `feat/T-006-rls-tenant-isolation` (local, not pushed) | `0003_rls_policies.sql`: 17 tenant-scoped SELECT policies, UPDATE only on own profile, vendor, rider row and own notifications, no client INSERT or DELETE, no client write to verification sessions, candidates, conversations, messages, AI events, calls, webhooks, audit logs. `app_private` security definer helpers, profiles role/is_active trigger guard. `supabase/tests/0003_rls_isolation_checks.sql` passes in the local Postgres harness. Not yet applied to the hosted project |
@@ -107,7 +107,8 @@ The IDs below correspond to Document 11, Implementation Task Breakdown. The stat
 | T-011 conversation session and message API | Hermes | 2026-12-20 | `main` (PR #10 merged 2026-12-20 as `60d6077`) | Closed. T-010 builds the customer conversation screen on these two routes |
 | T-010 customer conversation screen | Hermes | 2026-12-20 | `main` (PR #11 merged 2026-12-20 as `b067897`) | Closed. Nobody has typed into the panel in a browser yet, so the first real check is opening a verification link and answering one question |
 | T-015 rider assignment and delivery access | Hermes | 2026-12-20 | `main` (PR #12 merged 2026-12-20 as `e07f791`) | Closed. T-016 builds the rider screen on `/api/v1/riders/me/*` |
-| T-006 row level security and tenant isolation | Hermes | 2026-12-22 | `feat/T-006-rls-tenant-isolation` (local, unpushed) | Review `0003_rls_policies.sql` and the checks file, push with a PAT, apply `0003` to the hosted project |
+| T-006 row level security and tenant isolation | Hermes | 2026-12-22 | `feat/T-006-rls-tenant-isolation` (PR #15) | Review `0003_rls_policies.sql` and the checks file, merge #15, then apply `0003` to the hosted project |
+| T-003 quality gates and CI | Hermes | 2026-12-22 | `feat/T-003-quality-gates` (PR #16, stacked on #15) | Merge after #15, then watch the three CI jobs run on GitHub for the first time |
 
 PR #1 to #5 are merged and closed. PR #6 merged `feat/T-009-verification-state-machine` into `main`
 on 2026-12-19 to repair the merge order, and PR #7 merged `feat/T-005-auth` into `main` on 2026-12-20.
@@ -229,6 +230,14 @@ Only record checks that were actually run. Include the command, environment, dat
 | 2026-12-22 | Hermes sandbox, local cluster | `0003_rls_policies.sql` policy inventory | 17 SELECT policies (one per table) and 4 UPDATE policies (`profiles`, `vendors`, `riders`, `notifications`), 0 INSERT, 0 DELETE, 0 FOR ALL | asserted in the checks file, not counted by eye |
 | 2026-12-18 | Hermes sandbox | `scripts/verify_migrations.sh` | NOT RUN | no Postgres binary in the sandbox; superseded by the hosted run above |
 | 2026-12-18 | Hermes sandbox | `uv run ruff`, `uv run mypy` | NOT RUN | dev group not installed, wheels never downloaded |
+| 2026-12-22 | Hermes sandbox, `apps/api` on `feat/T-003-quality-gates` | `.venv/bin/ruff check app` and `mypy app` before the fix | 42 ruff findings (22 B008, 14 E501, 4 I001, 1 UP037, 1 UP046), 6 mypy errors in 3 files | the real size of the T-003 cleanup, measured not guessed |
+| 2026-12-22 | Hermes sandbox, `apps/api` | ruff, mypy, pytest after the fix | ruff "All checks passed", mypy "no issues found in 76 source files", 301 passed | Depends converted to Annotated in six files, long lines wrapped, PEP 695 generic on ApiSuccess, FakeRepository.audit typed as list[AuditEvent] |
+| 2026-12-22 | Hermes sandbox, `apps/api` with `.env` moved away | `pytest` | 301 passed | the suite does not need real keys, so the CI job needs no secrets |
+| 2026-12-22 | Hermes sandbox, `apps/web` | `npm run lint` | 11 problems, 10 of them `react-hooks/set-state-in-effect` in existing screens | rule downgraded to a warning with the reason written in `eslint.config.mjs`; 0 errors, 11 warnings now |
+| 2026-12-22 | Hermes sandbox, `apps/web` | `npm test`, `tsc --noEmit`, `next build` | 5 vitest tests pass, tsc clean, build ok | vitest 5.1.2 needs Node 22 so vitest 3.2.7 was installed; npm crashed with `edgesOut` until `--legacy-peer-deps` |
+| 2026-12-22 | Hermes sandbox | `npm ci --dry-run` | in sync, 106 packages | the lockfile CI will use, checked before pushing |
+| 2026-12-22 | Hermes sandbox | `scripts/verify_migrations.sh` after the rebase onto T-006 | PASS, 0001, 0002 and 0003 plus both check files | the db CI job runs this script |
+| 2026-12-23 | GitHub Actions, PR #16 (`cec70e7`), run 1 | `CI` workflow on a real runner | success in 46s: API (ruff, mypy, pytest), Web (typecheck, lint, vitest, build) and Database (postgres installed, 0001 to 0003 applied, both check files) all green | PR #15 has no check run because the workflow file only exists on #16, which is stacked on it |
 
 ## 10. Immediate next actions
 
@@ -239,7 +248,7 @@ Only record checks that were actually run. Include the command, environment, dat
 5. Owner: run the web app locally with the publishable key already in `apps/web/.env.local`, then sign up, register business, sign out and sign in at http://localhost:3000. Nobody has clicked this flow yet.
 6. Owner: open a verification link in a browser and answer the assistant once. That is the first time the conversation loop is clickable end to end.
 7. Owner: open `/rider/deliveries` in a browser as a rider account and walk one delivery from assigned to delivered, and compare PR #14 against `Docs/Design/rider_delivery_110f55.png/screen.png` (built from prose, layout not matched).
-8. Hermes: RLS policies as `0003` are written and pass the local harness, sitting on `feat/T-006-rls-tenant-isolation` (T-006). Owner: push the branch with a PAT, then apply `0003` to the hosted project; until then the hosted database keeps RLS on with no policies (deny all clients).
+8. Owner: merge PR #15 (T-006, `0003` RLS policies, verified on the local Postgres harness) and then PR #16 (T-003, quality gates and CI, stacked on #15). After #15 lands, apply `0003` to the hosted project; until then the hosted database keeps RLS on with no policies (deny all clients).
 9. Owner: rotate the service key, JWT secret, Supabase access token and GitHub token before production. All four have passed through a chat transcript. The synthetic auth user `hermes.auth.test@example.com` was deleted after the T-005 live run.
 10. Owner: decide the demo seed set, then `supabase/seed.sql` stops being a placeholder.
 

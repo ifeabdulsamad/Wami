@@ -438,7 +438,8 @@ def transition_delivery_status(
         and not verified_address
     ):
         raise ConfirmationRequired(
-            "delivery cannot move to address_confirmed until the address is confirmed by the customer"
+            "delivery cannot move to address_confirmed until the address is "
+            "confirmed by the customer"
         )
 
     require_transition(

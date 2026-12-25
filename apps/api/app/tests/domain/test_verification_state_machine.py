@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from app.domain.errors import ActorNotPermitted, ConfirmationRequired, InvalidTransition
 from app.domain.transitions import allowed_targets, is_terminal
 from app.domain.verification import (

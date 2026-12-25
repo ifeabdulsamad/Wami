@@ -159,9 +159,9 @@ async def get_auth_user(
 
 
 async def get_current_actor(
+    repo: Annotated[Repository, Depends(get_repository)],
     authorization: str | None = Header(default=None),
     x_dev_profile_id: str | None = Header(default=None, alias="X-Dev-Profile-Id"),
-    repo: Repository = Depends(get_repository),
 ) -> Actor:
     """Resolve the calling user, from a verified token or the development bypass.
 
@@ -243,7 +243,7 @@ async def _rider_for(profile: dict[str, Any], repo: Repository) -> dict[str, Any
 
 
 async def get_current_vendor(
-    actor: Actor = Depends(get_current_actor),
+    actor: Annotated[Actor, Depends(get_current_actor)],
 ) -> VendorContext:
     """Resolve the calling vendor. This is the single seam T-005 replaced."""
     if actor.profile.get("role") != "vendor":
@@ -284,7 +284,7 @@ async def get_current_rider(
 
 async def get_verification_session(
     token: str,
-    repo: Repository = Depends(get_repository),
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> SessionContext:
     """Resolve a scoped customer token to its session, delivery and address."""
     settings: Settings = get_settings()

@@ -41,7 +41,7 @@ class DeliveryCreateRequest(BaseModel):
 class DeliveryList(BaseModel):
     """One page of a vendor's deliveries."""
 
-    items: list["DeliverySummary"]
+    items: list[DeliverySummary]
     limit: int
     offset: int
 
