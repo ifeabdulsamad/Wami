@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Wámi AI",
   description:
-    "Location clarification and verification for Nigerian deliveries. Customer confirmed destinations, not guesses.",
+    "Every location has a way. Wámi finds it. Location clarification and verification for Nigerian deliveries.",
 };
 
 export default function RootLayout({
@@ -21,8 +21,12 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=Fira+Code:wght@500&display=swap"
           rel="stylesheet"
         />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+          rel="stylesheet"
+        />
       </head>
-      <body>{children}</body>
+      <body className="bg-warm-ivory text-on-background font-body antialiased">{children}</body>
     </html>
   );
 }

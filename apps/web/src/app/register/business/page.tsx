@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { AuthShell } from "@/components/shells/AuthShell";
+import { Icon } from "@/components/ui/BrandPrimitives";
 import { registerVendorBusiness } from "@/lib/api";
 import { getStoredSession, isAuthConfigured } from "@/lib/auth";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
-  { code: "yo", label: "Yoruba" },
+  { code: "yo", label: "Yorùbá" },
   { code: "pcm", label: "Nigerian Pidgin" },
   { code: "ha", label: "Hausa" },
 ] as const;
@@ -34,132 +36,176 @@ export default function RegisterBusinessPage() {
     setChecking(false);
   }, [configured, router]);
 
-  async function submit() {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!businessName.trim()) {
+      setError("Enter your business name.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     const session = getStoredSession();
     const result = await registerVendorBusiness({
-      business_name: businessName,
-      business_phone: phone || null,
-      business_address: address || null,
+      business_name: businessName.trim(),
+      business_phone: phone.trim() || null,
+      business_address: address.trim() || null,
       full_name: session?.user.user_metadata?.full_name ?? null,
     });
     setSubmitting(false);
-    if (result.ok) {
-      router.push("/deliveries");
-      return;
-    }
-    // 409: the business row already exists, so there is nothing left to do here.
-    if (result.status === 409) {
-      router.push("/deliveries");
+    if (result.ok || result.status === 409) {
+      router.push("/dashboard");
       return;
     }
     setError(result.reason);
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-md px-4 pb-16 pt-8 sm:px-6">
-      <div
-        aria-hidden
-        className="h-2 w-full bg-[repeating-linear-gradient(90deg,#123C32_0px,#123C32_18px,#D9A441_18px,#D9A441_36px,#C87553_36px,#C87553_54px,#FAF8F2_54px,#FAF8F2_72px)]"
-      />
-      <header className="pt-6">
-        <p className="font-label text-label-md uppercase tracking-[0.2em] text-muted-text">Vendor</p>
-        <h1 className="mt-1 font-display text-display-lg-mobile text-deep-forest sm:text-display-lg">
-          Your business
-        </h1>
-        <p className="mt-2 font-body text-body-md text-muted-text">
-          Step 2 of 2. Deliveries and customers are scoped to this business.
-        </p>
-      </header>
-
-      {!configured ? (
-        <section
-          role="alert"
-          className="mt-6 rounded-lg border-2 border-dashed border-terracotta bg-warm-ivory p-5"
-        >
-          <h2 className="font-headline text-headline-sm text-deep-forest">Registration is not configured</h2>
-          <p className="mt-2 font-body text-body-md text-muted-text">
-            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>apps/web/.env.local</code>, then restart
-            the web server.
+    <AuthShell>
+      <section
+        aria-labelledby="business-heading"
+        className="flex w-full max-w-lg flex-col gap-5 rounded-lg border-2 border-deep-forest bg-surface p-6 wami-card-shadow sm:p-8"
+      >
+        <div className="flex flex-col gap-2">
+          <span className="inline-flex self-start rounded-full bg-nigerian-gold px-3.5 py-1 font-label text-label-sm uppercase tracking-wider text-on-nigerian-gold">
+            Step 2 of 2 · Business Details
+          </span>
+          <h1
+            id="business-heading"
+            className="font-headline text-headline-md text-deep-forest sm:text-headline-lg"
+          >
+            Your business profile
+          </h1>
+          <p className="font-body text-body-md text-muted-text text-pretty">
+            Deliveries and customer records are scoped exclusively to this business.
           </p>
-        </section>
-      ) : checking ? (
-        <p className="mt-6 font-body text-body-md text-muted-text" role="status">
-          Checking session...
-        </p>
-      ) : (
-        <section className="mt-6 rounded-lg border-2 border-outline-variant bg-surface p-5 shadow-card-soft">
-          <div className="grid gap-4">
-            <label className="block">
-              <span className="font-label text-label-md text-muted-text">Business name</span>
-              <input
-                value={businessName}
-                onChange={(event) => setBusinessName(event.target.value)}
-                className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-                placeholder="LUIPHYX Stores"
-              />
-            </label>
-            <label className="block">
-              <span className="font-label text-label-md text-muted-text">Business phone (optional)</span>
-              <input
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-                placeholder="+234****0000"
-              />
-            </label>
-            <label className="block">
-              <span className="font-label text-label-md text-muted-text">Business address (optional)</span>
-              <input
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-                placeholder="Ilorin, Kwara State"
-              />
-            </label>
-            <label className="block">
-              <span className="font-label text-label-md text-muted-text">Default language</span>
-              <select
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-                className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-              >
-                {LANGUAGES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+        </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={submit}
-              disabled={submitting || !businessName.trim()}
-              className="rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory disabled:opacity-50"
-            >
-              {submitting ? "Saving..." : "Finish registration"}
-            </button>
+        {!configured ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-md border-2 border-dashed border-terracotta bg-terracotta-soft p-4 text-on-terracotta-soft"
+          >
+            <Icon name="warning" className="shrink-0 text-title-md" />
+            <p className="font-body text-body-sm">
+              Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+              <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>apps/web/.env.local</code>, then
+              restart the web server.
+            </p>
+          </div>
+        ) : checking ? (
+          <p className="font-body text-body-md text-muted-text" role="status">
+            Checking session...
+          </p>
+        ) : (
+          <>
             {error ? (
-              <span role="alert" className="font-body text-body-sm text-terracotta">
-                {error}
-              </span>
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-md border-2 border-deep-forest bg-terracotta-soft p-3.5 text-on-terracotta-soft"
+              >
+                <Icon name="error" className="shrink-0 text-title-md" />
+                <p className="font-body text-body-sm">{error}</p>
+              </div>
             ) : null}
-          </div>
 
-          <p className="mt-4 font-body text-body-sm text-muted-text">
-            Wrong account?{" "}
-            <Link href="/sign-in" className="underline">
-              Sign in with another
-            </Link>
-            .
-          </p>
-        </section>
-      )}
-    </main>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="business-name"
+                  className="font-label text-label-md text-deep-forest"
+                >
+                  Business name
+                </label>
+                <input
+                  id="business-name"
+                  value={businessName}
+                  onChange={(event) => setBusinessName(event.target.value)}
+                  placeholder="e.g. Lagos Craft Kitchen"
+                  className="w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="business-phone"
+                    className="font-label text-label-md text-deep-forest"
+                  >
+                    Business phone (optional)
+                  </label>
+                  <input
+                    id="business-phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder="0803 000 0000"
+                    className="w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-4 py-2.5 font-body text-body-md tabular-nums text-on-surface placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="default-language"
+                    className="font-label text-label-md text-deep-forest"
+                  >
+                    Default language
+                  </label>
+                  <select
+                    id="default-language"
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value)}
+                    className="w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-4 py-2.5 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-emerald"
+                  >
+                    {LANGUAGES.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="business-address"
+                  className="font-label text-label-md text-deep-forest"
+                >
+                  Business address (optional)
+                </label>
+                <input
+                  id="business-address"
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="e.g. Tanke, Ilorin, Kwara State"
+                  className="w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-emerald"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting || !businessName.trim()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded border-2 border-deep-forest bg-emerald px-5 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow transition-colors hover:bg-deep-forest disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? (
+                  <Icon name="progress_activity" className="animate-spin text-title-md" />
+                ) : null}
+                <span>{submitting ? "Saving..." : "Create Vendor Account"}</span>
+              </button>
+            </form>
+
+            <p className="border-t border-outline-variant pt-4 text-center font-body text-body-sm text-muted-text">
+              Wrong account?{" "}
+              <Link
+                href="/sign-in"
+                className="font-label text-label-md text-deep-forest underline hover:text-emerald"
+              >
+                Sign in with another
+              </Link>
+            </p>
+          </>
+        )}
+      </section>
+    </AuthShell>
   );
 }
