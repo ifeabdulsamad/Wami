@@ -1,4 +1,6 @@
 # Secrets and environment files
+.env
+.env.*
 !.env.example
 !apps/*/.env.example
 
@@ -37,4 +39,3 @@ supabase/.temp/
 .DS_Store
 Thumbs.db
 *.log
-config.bat
