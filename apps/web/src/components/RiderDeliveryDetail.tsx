@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import { RiderShell } from "@/components/shells/RiderShell";
+import { Icon, MapPreview } from "@/components/ui/BrandPrimitives";
 import {
   fetchRiderDelivery,
   reportRiderIssue,
@@ -18,9 +20,6 @@ const STATUS_LABELS: Record<string, string> = {
   arrived: "Arrived",
   delivered: "Delivered",
   delivery_failed: "Delivery failed",
-  awaiting_address: "Awaiting address",
-  address_confirmed: "Address confirmed",
-  cancelled: "Cancelled",
 };
 
 const PRECISION_LABELS: Record<string, string> = {
@@ -31,13 +30,6 @@ const PRECISION_LABELS: Record<string, string> = {
   unknown: "Precision unknown",
 };
 
-/**
- * The statuses a rider may report from where the delivery is now.
- *
- * This mirrors DELIVERY_TRANSITIONS in apps/api/app/domain/verification.py. The API refuses
- * anything else anyway; the list exists so the screen never offers a button the server will
- * reject.
- */
 const NEXT_STEPS: Record<string, string[]> = {
   assigned: ["picked_up"],
   picked_up: ["in_transit", "delivery_failed"],
@@ -45,9 +37,7 @@ const NEXT_STEPS: Record<string, string[]> = {
   arrived: ["delivered", "delivery_failed"],
 };
 
-/** Statuses that end the job. Nothing can be reported from them. */
 const CLOSED_STATUSES = new Set(["delivered", "delivery_failed", "cancelled"]);
-
 const MIN_ISSUE_NOTE = 10;
 
 function mapsUrl(delivery: RiderDelivery): string | null {
@@ -58,14 +48,7 @@ function mapsUrl(delivery: RiderDelivery): string | null {
   return `https://www.google.com/maps/search/?api=1&query=${destination.latitude},${destination.longitude}`;
 }
 
-/**
- * Rider delivery detail.
- *
- * The confirmed destination and the customer's original words are two separate blocks with
- * different shapes: a solid emerald card for what the customer confirmed and can be
- * navigated to, a dashed terracotta block for the words that were never verified. The two
- * are never merged into one address line.
- */
+/** Rider delivery detail screen matching Docs/Design/rider_delivery_110f55.png. */
 export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
   const [delivery, setDelivery] = useState<RiderDelivery | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,7 +84,6 @@ export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
         setIssueSent(null);
       } else {
         setActionError(result.reason);
-        // A refused step means the row moved under us; reload so the buttons match reality.
         await load();
       }
     },
@@ -122,20 +104,34 @@ export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
   }, [deliveryId, note]);
 
   if (loading) {
-    return <p className="font-body text-body-md text-muted-text">Loading delivery...</p>;
+    return (
+      <RiderShell subtitle="Loading...">
+        <div className="h-64 animate-pulse rounded-lg bg-soft-sand" />
+      </RiderShell>
+    );
   }
 
   if (error || !delivery) {
     return (
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
-        <h1 className="font-headline text-headline-sm text-deep-forest">Delivery not available</h1>
-        <p className="mt-2 font-body text-body-md text-muted-text">
-          {error ?? "This delivery is not assigned to you."}
-        </p>
-        <Link href="/rider/deliveries" className="mt-4 inline-block font-label text-label-md text-emerald">
-          Back to your deliveries
-        </Link>
-      </section>
+      <RiderShell subtitle="Unavailable">
+        <section
+          role="alert"
+          className="rounded-lg border-2 border-deep-forest bg-surface p-6 wami-card-shadow"
+        >
+          <h1 className="font-headline text-headline-sm text-deep-forest">
+            Delivery not available
+          </h1>
+          <p className="mt-2 font-body text-body-md text-muted-text">
+            {error ?? "This delivery is not assigned to you."}
+          </p>
+          <Link
+            href="/rider/deliveries"
+            className="mt-4 inline-flex rounded border-2 border-deep-forest bg-emerald px-4 py-2 font-label text-label-md text-on-emerald"
+          >
+            Back to your deliveries
+          </Link>
+        </section>
+      </RiderShell>
     );
   }
 
@@ -145,179 +141,193 @@ export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
   const phone = delivery.customer.phone_number ?? null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Link href="/rider/deliveries" className="font-label text-label-md text-emerald">
-          Back to your deliveries
-        </Link>
+    <RiderShell subtitle={STATUS_LABELS[delivery.status] ?? delivery.status}>
+      <Link
+        href="/rider/deliveries"
+        className="inline-flex items-center gap-1 self-start font-label text-label-md text-emerald underline"
+      >
+        <Icon name="arrow_back" className="text-label-lg" />
+        <span>All assigned deliveries</span>
+      </Link>
+
+      {/* Reference + Verification pill */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-headline text-headline-md tabular-nums text-deep-forest">
+          {delivery.reference}
+        </h1>
+        {destination ? (
+          <span
+            role="status"
+            className="inline-flex items-center gap-1 rounded-full bg-muted-sage px-3 py-1 font-label text-label-md text-on-muted-sage"
+          >
+            <Icon name="check" className="text-label-lg" />
+            <span>Confirmed by customer</span>
+          </span>
+        ) : (
+          <span
+            role="status"
+            className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1 font-label text-label-md text-on-gold-soft"
+          >
+            <Icon name="diamond" className="text-label-md" />
+            <span>Not confirmed</span>
+          </span>
+        )}
       </div>
 
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6 shadow-card-soft">
-        <p className="font-label text-label-md uppercase tracking-[0.2em] text-muted-text">
-          {delivery.order_reference ?? "No order reference"}
-        </p>
-        <h1 className="mt-1 font-headline text-headline-md text-deep-forest">{delivery.reference}</h1>
-        <p className="mt-2 font-body text-body-md text-muted-text">
-          {delivery.customer.full_name ?? "Customer"} ·{" "}
-          <strong className="text-deep-forest">
-            {STATUS_LABELS[delivery.status] ?? delivery.status}
-          </strong>
-        </p>
-        {delivery.delivery_notes ? (
-          <p className="mt-1 font-body text-body-md text-muted-text">{delivery.delivery_notes}</p>
-        ) : null}
-        {delivery.assignment_notes ? (
-          <p className="mt-1 font-body text-body-md text-muted-text">
-            Vendor note: {delivery.assignment_notes}
-          </p>
-        ) : null}
-      </section>
-
+      {/* Confirmed Destination Card (solid emerald border + emerald shadow) */}
       {destination ? (
-        <section className="rounded-lg border-2 border-emerald bg-surface p-6 shadow-card-confirmed">
-          <p className="font-label text-label-sm uppercase tracking-[0.2em] text-emerald">
+        <article className="flex flex-col gap-3 rounded-lg border-2 border-emerald bg-surface p-4 wami-card-shadow-emerald">
+          <span className="font-label text-label-sm uppercase tracking-wider text-emerald">
             Confirmed destination
-          </p>
-          <h2 className="mt-2 font-headline text-headline-sm text-deep-forest">
-            {destination.formatted_address ?? "Confirmed point"}
-          </h2>
-          <p className="mt-2 font-body text-body-md text-muted-text">
-            {PRECISION_LABELS[destination.precision_type] ?? destination.precision_type}
-            {destination.latitude !== null && destination.longitude !== null
-              ? ` · ${destination.latitude.toFixed(5)}, ${destination.longitude.toFixed(5)}`
-              : ""}
-          </p>
-          <p className="mt-2 font-body text-body-sm text-muted-text">
-            The customer confirmed this point. Navigate here.
-          </p>
-          {navigate ? (
-            <a
-              href={navigate}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-block rounded-lg bg-emerald px-4 py-2 font-label text-label-md text-on-emerald"
-            >
-              Open in Maps
-            </a>
+          </span>
+
+          <MapPreview
+            mode="confirmed"
+            latitude={destination.latitude}
+            longitude={destination.longitude}
+            heightClass="h-36"
+          />
+
+          <div>
+            <h2 className="font-headline text-headline-sm text-deep-forest">
+              {destination.formatted_address ?? destination.neighbourhood ?? "Confirmed point"}
+            </h2>
+            <p className="mt-0.5 font-body text-body-sm text-muted-text">
+              {destination.neighbourhood ? `Area: ${destination.neighbourhood} · ` : ""}
+              {PRECISION_LABELS[destination.precision_type] ?? destination.precision_type}
+            </p>
+          </div>
+
+          {delivery.delivery_notes ? (
+            <p className="border-t border-outline-variant pt-2.5 font-body text-body-sm text-on-surface">
+              Note: {delivery.delivery_notes}
+            </p>
           ) : null}
-        </section>
+          {delivery.assignment_notes ? (
+            <p className="font-body text-body-sm text-muted-text">
+              Vendor note: {delivery.assignment_notes}
+            </p>
+          ) : null}
+        </article>
       ) : (
-        <section className="rounded-lg border-2 border-dashed border-nigerian-gold bg-warm-ivory p-6">
-          <p className="font-label text-label-sm uppercase tracking-[0.2em] text-on-gold-soft">
+        <article className="flex flex-col gap-2 rounded-lg border-2 border-dashed border-nigerian-gold bg-warm-ivory p-4">
+          <span className="font-label text-label-sm uppercase tracking-wider text-on-gold-soft">
             Not confirmed
-          </p>
-          <h2 className="mt-2 font-headline text-headline-sm text-deep-forest">
-            No confirmed destination for this delivery
+          </span>
+          <h2 className="font-headline text-headline-sm text-deep-forest">
+            No confirmed destination yet
           </h2>
-          <p className="mt-2 font-body text-body-md text-muted-text">
-            The customer has not confirmed a point. What is below is their own description and
-            there is nothing to navigate to yet. Contact the vendor before moving.
+          <p className="font-body text-body-sm text-muted-text">
+            The customer has not confirmed a pin. Contact the vendor before navigating on the
+            original description below.
           </p>
-        </section>
+        </article>
       )}
 
-      <section className="rounded-lg border-2 border-dashed border-terracotta bg-surface p-6">
-        <p className="font-label text-label-sm uppercase tracking-[0.2em] text-terracotta">
-          Original description, not verified
-        </p>
-        <blockquote className="mt-3 border-l-4 border-terracotta pl-4 font-body text-body-lg text-deep-forest">
-          {delivery.original_description || "No description was recorded."}
-        </blockquote>
-        <p className="mt-3 font-body text-body-sm text-muted-text">
-          These are the customer&apos;s exact words. They were used to find the destination,
-          not as the destination.
-        </p>
-      </section>
+      {/* Primary Action Buttons */}
+      <div className="flex flex-col gap-2.5">
+        {navigate ? (
+          <a
+            href={navigate}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded border-2 border-deep-forest bg-emerald px-5 py-3 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest"
+          >
+            <Icon name="map" className="text-title-md" />
+            <span>Open in Maps</span>
+          </a>
+        ) : null}
 
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
-        <h2 className="font-headline text-headline-sm text-deep-forest">Customer contact</h2>
         {phone ? (
           <a
             href={`tel:${phone.replace(/\s+/g, "")}`}
-            className="mt-2 inline-block font-label text-label-md text-emerald underline"
+            className="inline-flex w-full items-center justify-center gap-2 rounded border-2 border-deep-forest bg-surface px-5 py-3 font-label text-label-lg text-deep-forest wami-btn-shadow-gold hover:bg-soft-sand"
           >
-            Call {delivery.customer.full_name ?? "customer"} on {phone}
+            <Icon name="call" className="text-title-md" />
+            <span>Call {delivery.customer.full_name ?? "customer"}</span>
           </a>
         ) : (
-          <p className="mt-2 font-body text-body-md text-muted-text">
-            No phone number on file. Contact the vendor.
+          <p className="rounded-md border border-outline-variant bg-surface px-4 py-2.5 text-center font-body text-body-sm text-muted-text">
+            No customer phone number on file. Contact the vendor.
           </p>
         )}
-      </section>
+      </div>
 
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
-        <h2 className="font-headline text-headline-sm text-deep-forest">Delivery status</h2>
+      {/* Update Status row */}
+      <section className="flex flex-col gap-2.5">
+        <span className="font-label text-label-sm uppercase tracking-wider text-muted-text">
+          Update status
+        </span>
         {steps.length > 0 ? (
-          <div className="mt-3 flex flex-wrap gap-3">
-            {steps.map((step) => (
+          <div className="flex flex-wrap gap-2">
+            {steps.map((step, index) => (
               <button
                 key={step}
                 type="button"
-                onClick={() => advance(step)}
                 disabled={busy}
-                className={
+                onClick={() => void advance(step)}
+                className={`flex-1 rounded border-2 border-deep-forest px-4 py-2.5 font-label text-label-md transition-colors disabled:opacity-50 ${
                   step === "delivery_failed"
-                    ? "rounded-lg border-2 border-terracotta px-4 py-2 font-label text-label-md text-terracotta disabled:opacity-50"
-                    : "rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory disabled:opacity-50"
-                }
+                    ? "bg-terracotta-soft text-on-terracotta-soft hover:bg-terracotta-tint"
+                    : index === 0
+                      ? "bg-nigerian-gold text-on-nigerian-gold hover:bg-gold-tint"
+                      : "bg-surface text-deep-forest hover:bg-soft-sand"
+                }`}
               >
-                Mark {riderStatusLabel(step).toLowerCase()}
+                {riderStatusLabel(step)}
               </button>
             ))}
           </div>
         ) : (
-          <p className="mt-2 font-body text-body-md text-muted-text">
+          <p className="font-body text-body-sm text-muted-text">
             {CLOSED_STATUSES.has(delivery.status)
               ? "This delivery is closed. Nothing left to report."
-              : `No rider step from ${(
-                  STATUS_LABELS[delivery.status] ?? delivery.status
-                ).toLowerCase()}. Contact the vendor before moving.`}
+              : "No rider action available from the current status."}
           </p>
         )}
-        <p className="mt-3 font-body text-body-sm text-muted-text">
-          Steps cannot be skipped. Delivered or delivery failed closes the job and frees you for
-          the next delivery.
-        </p>
         {actionError ? (
-          <p role="alert" className="mt-3 font-body text-body-sm text-terracotta">
+          <p role="alert" className="font-body text-body-sm text-on-terracotta-soft">
             {actionError}
           </p>
         ) : null}
       </section>
 
+      {/* Dashed ORIGINAL DESCRIPTION, NOT VERIFIED */}
+      <section className="flex flex-col gap-1.5 rounded-lg border-2 border-dashed border-deep-forest bg-surface p-4">
+        <span className="font-label text-label-sm uppercase tracking-wider text-muted-text">
+          Original description, not verified
+        </span>
+        <p className="font-body text-body-md text-on-surface">
+          &ldquo;{delivery.original_description || "No description was recorded."}&rdquo;
+        </p>
+      </section>
+
+      {/* Report Issue */}
       {steps.length > 0 ? (
-        <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
+        <section className="flex flex-col gap-2.5 rounded-lg border-2 border-deep-forest bg-surface p-4">
           <h2 className="font-headline text-headline-sm text-deep-forest">Report an issue</h2>
-          <p className="mt-2 font-body text-body-md text-muted-text">
-            Tell the vendor what went wrong. This does not end the delivery by itself.
-          </p>
           <textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            rows={3}
-            className="mt-3 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-            placeholder="Gate is locked and the customer is not picking up the phone"
+            rows={2}
+            placeholder="Gate is locked and customer is not answering"
+            className="w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-3 py-2 font-body text-body-md"
           />
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={sendIssue}
-              disabled={busy || note.trim().length < MIN_ISSUE_NOTE}
-              className="rounded-lg border-2 border-deep-forest px-4 py-2 font-label text-label-md text-deep-forest disabled:opacity-50"
-            >
-              Report issue
-            </button>
-            <span className="font-body text-body-sm text-muted-text">
-              At least {MIN_ISSUE_NOTE} characters.
-            </span>
-          </div>
+          <button
+            type="button"
+            disabled={busy || note.trim().length < MIN_ISSUE_NOTE}
+            onClick={() => void sendIssue()}
+            className="rounded border-2 border-deep-forest bg-surface px-4 py-2 font-label text-label-md text-deep-forest hover:bg-soft-sand disabled:opacity-50"
+          >
+            Send issue note
+          </button>
           {issueSent ? (
-            <p role="status" className="mt-3 font-body text-body-sm text-emerald">
+            <p role="status" className="font-body text-body-sm text-emerald">
               Issue reported to the vendor.
             </p>
           ) : null}
         </section>
       ) : null}
-    </div>
+    </RiderShell>
   );
 }

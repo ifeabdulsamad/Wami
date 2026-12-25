@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import { RiderShell } from "@/components/shells/RiderShell";
+import { Icon } from "@/components/ui/BrandPrimitives";
+import { DeliveryStatusBadge } from "@/components/ui/StatusBadge";
 import {
   fetchMyRider,
   fetchRiderDeliveries,
@@ -12,31 +15,12 @@ import {
   type RiderProfile,
 } from "@/lib/api";
 
-const STATUS_LABELS: Record<string, string> = {
-  assigned: "Assigned",
-  picked_up: "Picked up",
-  in_transit: "In transit",
-  arrived: "Arrived",
-  delivered: "Delivered",
-  delivery_failed: "Delivery failed",
-  awaiting_address: "Awaiting address",
-  address_confirmed: "Address confirmed",
-  cancelled: "Cancelled",
-};
-
 const AVAILABILITY_LABELS: Record<string, string> = {
-  available: "Available for work",
+  available: "Available",
   offline: "Offline",
-  busy: "Busy on a delivery",
+  busy: "Busy",
 };
 
-/**
- * Rider home: the rider's own deliveries and their availability.
- *
- * A signed in account with no rider profile gets the registration form instead of an error,
- * because POST /riders is the only way to become a rider. A vendor account is refused by
- * the same route and the message is shown as the API worded it.
- */
 export function RiderDeliveries() {
   const [phase, setPhase] = useState<"loading" | "ready" | "register" | "error">("loading");
   const [rider, setRider] = useState<RiderProfile | null>(null);
@@ -68,7 +52,6 @@ export function RiderDeliveries() {
       await loadDeliveries();
       return;
     }
-    // 403 from /riders/me is either "no rider profile yet" (register) or a vendor account.
     if (result.status === 403 && result.reason.toLowerCase().includes("no rider profile")) {
       setPhase("register");
       return;
@@ -114,189 +97,221 @@ export function RiderDeliveries() {
     }
   }, [fullName, loadDeliveries, phone, vehicleRegistration, vehicleType]);
 
+  const subtitle =
+    phase === "ready"
+      ? `${items.length} ${items.length === 1 ? "delivery" : "deliveries"} assigned`
+      : "Rider Portal";
+
   if (phase === "loading") {
-    return <p className="font-body text-body-md text-muted-text">Loading your rider profile...</p>;
+    return (
+      <RiderShell subtitle={subtitle}>
+        <div className="h-32 animate-pulse rounded-lg bg-soft-sand" />
+        <div className="h-44 animate-pulse rounded-lg bg-soft-sand" />
+      </RiderShell>
+    );
   }
 
   if (phase === "error") {
     return (
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6">
-        <h1 className="font-headline text-headline-sm text-deep-forest">Rider account unavailable</h1>
-        <p className="mt-2 font-body text-body-md text-muted-text" role="alert">
-          {problem ?? "The API did not return a rider profile."}
-        </p>
-        <Link href="/sign-in" className="mt-4 inline-block font-label text-label-md text-emerald">
-          Go to sign in
-        </Link>
-      </section>
+      <RiderShell subtitle={subtitle}>
+        <section
+          role="alert"
+          className="rounded-lg border-2 border-deep-forest bg-surface p-6 wami-card-shadow"
+        >
+          <h1 className="font-headline text-headline-sm text-deep-forest">
+            Rider account unavailable
+          </h1>
+          <p className="mt-2 font-body text-body-md text-muted-text">
+            {problem ?? "The API did not return a rider profile."}
+          </p>
+          <Link
+            href="/sign-in"
+            className="mt-4 inline-flex rounded border-2 border-deep-forest bg-emerald px-4 py-2 font-label text-label-md text-on-emerald"
+          >
+            Go to sign in
+          </Link>
+        </section>
+      </RiderShell>
     );
   }
 
   if (phase === "register") {
     return (
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6 shadow-card-soft">
-        <h1 className="font-headline text-headline-sm text-deep-forest">Become a rider</h1>
-        <p className="mt-2 font-body text-body-md text-muted-text">
-          This account is not a rider yet. Register once and the vendor will see you in their
-          rider list.
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="font-label text-label-md text-muted-text">Full name</span>
-            <input
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-              placeholder="Musa Ibrahim"
-            />
-          </label>
-          <label className="block">
-            <span className="font-label text-label-md text-muted-text">Phone</span>
-            <input
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-              placeholder="0803 000 0000"
-            />
-          </label>
-          <label className="block">
-            <span className="font-label text-label-md text-muted-text">Vehicle type</span>
-            <input
-              value={vehicleType}
-              onChange={(event) => setVehicleType(event.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-              placeholder="Motorcycle"
-            />
-          </label>
-          <label className="block">
-            <span className="font-label text-label-md text-muted-text">Vehicle registration</span>
-            <input
-              value={vehicleRegistration}
-              onChange={(event) => setVehicleRegistration(event.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-outline-variant px-3 py-2 font-body text-body-md"
-              placeholder="KWL 123 AB"
-            />
-          </label>
-        </div>
-        <div className="mt-4 flex items-center gap-3">
+      <RiderShell subtitle="Onboarding">
+        <section className="flex flex-col gap-4 rounded-lg border-2 border-deep-forest bg-surface p-5 wami-card-shadow">
+          <div>
+            <h1 className="font-headline text-headline-md text-deep-forest">Become a rider</h1>
+            <p className="mt-1 font-body text-body-md text-muted-text">
+              Register once and vendors can assign deliveries to you.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <label className="block">
+              <span className="font-label text-label-md text-deep-forest">Full name</span>
+              <input
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                className="mt-1 w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-3.5 py-2 font-body text-body-md"
+                placeholder="Musa Ibrahim"
+              />
+            </label>
+            <label className="block">
+              <span className="font-label text-label-md text-deep-forest">Phone</span>
+              <input
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                className="mt-1 w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-3.5 py-2 font-body text-body-md"
+                placeholder="0803 000 0000"
+              />
+            </label>
+            <label className="block">
+              <span className="font-label text-label-md text-deep-forest">Vehicle type</span>
+              <input
+                value={vehicleType}
+                onChange={(event) => setVehicleType(event.target.value)}
+                className="mt-1 w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-3.5 py-2 font-body text-body-md"
+                placeholder="Motorcycle"
+              />
+            </label>
+            <label className="block">
+              <span className="font-label text-label-md text-deep-forest">
+                Vehicle registration
+              </span>
+              <input
+                value={vehicleRegistration}
+                onChange={(event) => setVehicleRegistration(event.target.value)}
+                className="mt-1 w-full rounded-md border-2 border-deep-forest bg-warm-ivory px-3.5 py-2 font-body text-body-md"
+                placeholder="KWL 123 AB"
+              />
+            </label>
+          </div>
+          {formError ? (
+            <p role="alert" className="font-body text-body-sm text-on-terracotta-soft">
+              {formError}
+            </p>
+          ) : null}
           <button
             type="button"
-            onClick={submitRegistration}
             disabled={busy}
-            className="rounded-lg bg-deep-forest px-4 py-2 font-label text-label-md text-warm-ivory disabled:opacity-50"
+            onClick={() => void submitRegistration()}
+            className="w-full rounded border-2 border-deep-forest bg-emerald px-4 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest disabled:opacity-50"
           >
-            Register as a rider
+            {busy ? "Registering..." : "Register as a rider"}
           </button>
-          {formError ? (
-            <span role="alert" className="font-body text-body-sm text-terracotta">
-              {formError}
-            </span>
-          ) : null}
-        </div>
-      </section>
+        </section>
+      </RiderShell>
     );
   }
 
   const availability = rider?.availability_status ?? "offline";
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-lg border-2 border-outline-variant bg-surface p-6 shadow-card-soft">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <RiderShell subtitle={subtitle}>
+      <section className="flex flex-col gap-3 rounded-lg border-2 border-deep-forest bg-surface p-4 wami-card-shadow-sm">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="font-label text-label-md uppercase tracking-[0.2em] text-muted-text">
-              Rider
-            </p>
-            <h1 className="mt-1 font-headline text-headline-md text-deep-forest">
-              {rider?.full_name ?? "Your deliveries"}
+            <h1 className="font-headline text-headline-sm text-deep-forest">
+              {rider?.full_name ?? "Your rider profile"}
             </h1>
-            <p className="mt-1 font-body text-body-md text-muted-text">
+            <p className="font-body text-body-sm text-muted-text">
               {rider?.vehicle_type ?? "No vehicle on file"}
               {rider?.vehicle_registration ? ` · ${rider.vehicle_registration}` : ""}
             </p>
           </div>
           <span
-            className={
+            className={`rounded-full px-3 py-1 font-label text-label-md ${
               availability === "available"
-                ? "rounded-full bg-emerald px-3 py-1 font-label text-label-md text-on-emerald"
-                : "rounded-full bg-soft-sand px-3 py-1 font-label text-label-md text-on-soft-sand"
-            }
+                ? "bg-emerald text-on-emerald"
+                : availability === "busy"
+                  ? "bg-nigerian-gold text-on-nigerian-gold"
+                  : "bg-soft-sand text-on-soft-sand"
+            }`}
           >
             {AVAILABILITY_LABELS[availability] ?? availability}
           </span>
         </div>
 
         {availability === "busy" ? (
-          <p className="mt-3 font-body text-body-sm text-muted-text">
-            You are holding a delivery. Availability is set by the assignment, not by you.
+          <p className="font-body text-body-sm text-muted-text">
+            You are holding an active delivery. Availability resets once it closes.
           </p>
         ) : (
           <button
             type="button"
-            onClick={toggleAvailability}
             disabled={busy}
-            className="mt-4 rounded-lg border-2 border-deep-forest px-4 py-2 font-label text-label-md text-deep-forest disabled:opacity-50"
+            onClick={() => void toggleAvailability()}
+            className="w-full rounded border-2 border-deep-forest bg-surface px-4 py-2 font-label text-label-md text-deep-forest wami-btn-shadow-gold hover:bg-soft-sand disabled:opacity-50"
           >
             {availability === "offline" ? "Go available" : "Go offline"}
           </button>
         )}
 
         {problem ? (
-          <p role="alert" className="mt-3 font-body text-body-sm text-terracotta">
+          <p role="alert" className="font-body text-body-sm text-on-terracotta-soft">
             {problem}
           </p>
         ) : null}
       </section>
 
-      <section>
+      <section className="flex flex-col gap-3">
         <h2 className="font-headline text-headline-sm text-deep-forest">Assigned deliveries</h2>
         {items.length === 0 ? (
-          <p className="mt-3 font-body text-body-md text-muted-text">
-            Nothing assigned to you right now.
-          </p>
+          <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-deep-forest bg-surface p-8 text-center">
+            <Icon name="two_wheeler" className="text-display-lg-mobile text-muted-text" />
+            <p className="font-body text-body-md text-muted-text">
+              Nothing assigned to you right now.
+            </p>
+          </div>
         ) : (
-          <ul className="mt-3 space-y-3">
+          <ul className="flex flex-col gap-4">
             {items.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/rider/deliveries/${item.id}`}
-                  className="block rounded-lg border-2 border-outline-variant bg-surface p-4 hover:border-deep-forest"
+                  className="flex flex-col gap-3 rounded-lg border-2 border-deep-forest bg-surface p-4 wami-card-shadow-sm hover:bg-warm-ivory"
                 >
-                  <span className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-headline text-headline-sm text-deep-forest">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-mono-sm font-bold text-deep-forest">
                       {item.reference}
                     </span>
-                    <span className="font-label text-label-md text-muted-text">
-                      {STATUS_LABELS[item.status] ?? item.status}
-                    </span>
-                  </span>
-                  <span className="mt-1 block font-body text-body-md text-muted-text">
+                    <DeliveryStatusBadge status={item.status} />
+                  </div>
+                  <p className="font-title text-title-md text-deep-forest">
                     {item.customer.full_name ?? "Customer"}
-                  </span>
+                  </p>
+
                   {item.confirmed_destination ? (
-                    <span className="mt-3 block rounded-md border-2 border-emerald bg-surface p-3">
-                      <span className="font-label text-label-sm uppercase tracking-[0.15em] text-emerald">
-                        Confirmed destination
+                    <div className="rounded-md border-2 border-emerald bg-surface p-3">
+                      <span className="inline-flex items-center gap-1 font-label text-label-sm uppercase text-emerald">
+                        <Icon name="check" className="text-label-md" />
+                        <span>Confirmed destination</span>
                       </span>
-                      <span className="mt-1 block font-body text-body-md text-deep-forest">
+                      <p className="mt-1 font-body text-body-md text-deep-forest">
                         {item.confirmed_destination.formatted_address ??
+                          item.confirmed_destination.neighbourhood ??
                           `${item.confirmed_destination.latitude?.toFixed(5)}, ${item.confirmed_destination.longitude?.toFixed(5)}`}
-                      </span>
-                    </span>
+                      </p>
+                    </div>
                   ) : (
-                    <span className="mt-3 block rounded-md border-2 border-dashed border-nigerian-gold bg-warm-ivory p-3 font-body text-body-sm text-muted-text">
-                      No confirmed destination yet. Do not navigate on the customer&apos;s words.
-                    </span>
+                    <div className="rounded-md border-2 border-dashed border-nigerian-gold bg-warm-ivory p-3 font-body text-body-sm text-on-gold-soft">
+                      Not confirmed yet. Contact the vendor before navigating.
+                    </div>
                   )}
-                  <span className="mt-2 block border-l-4 border-dashed border-terracotta pl-3 font-body text-body-sm text-muted-text">
-                    Original words, not verified: {item.original_description}
-                  </span>
+
+                  <div className="rounded-md border-2 border-dashed border-deep-forest bg-warm-ivory p-2.5">
+                    <span className="block font-label text-label-sm uppercase text-muted-text">
+                      Original description, not verified
+                    </span>
+                    <p className="mt-0.5 line-clamp-2 font-body text-body-sm text-on-surface">
+                      &ldquo;{item.original_description}&rdquo;
+                    </p>
+                  </div>
                 </Link>
               </li>
             ))}
           </ul>
         )}
       </section>
-    </div>
+    </RiderShell>
   );
 }

@@ -262,19 +262,33 @@ export async function fetchVerificationSession(
 }
 
 /** Search the map from the customer's own description. Candidates still need confirming. */
-export async function searchCandidates(
-  token: string,
-): Promise<{ ok: true } | { ok: false; reason: string }> {
+export async function searchCandidates(token: string): Promise<
+  | {
+      ok: true;
+      candidatesFound: number;
+      message: string;
+    }
+  | { ok: false; reason: string }
+> {
   try {
     const response = await fetch(
       `${API_BASE_URL}/public/verify/${encodeURIComponent(token)}/search`,
-      { method: "POST", signal: AbortSignal.timeout(12000) },
+      // Backend tries up to 3 Nominatim queries (8s each) + 1.1s sleeps (~26s worst case).
+      { method: "POST", signal: AbortSignal.timeout(30000) },
     );
 
     if (!response.ok) {
       return { ok: false, reason: await readError(response) };
     }
-    return { ok: true };
+    const body = await readJson<{
+      message?: string;
+      data?: { geocoder_candidates_found?: number; message?: string };
+    }>(response);
+    return {
+      ok: true,
+      candidatesFound: body.data?.geocoder_candidates_found ?? 0,
+      message: body.data?.message ?? body.message ?? "Search complete.",
+    };
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown network error";
     return { ok: false, reason };
@@ -650,6 +664,86 @@ export async function reportRiderIssue(
     if (!response.ok) return { ok: false, reason: await readError(response) };
     const body = await readJson<{ data: { reported_at: string } }>(response);
     return { ok: true, reportedAt: body.data.reported_at };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Vendor rider assignment (T-015 backend endpoints)                          */
+/* -------------------------------------------------------------------------- */
+
+export type RiderAssignment = {
+  id: string;
+  delivery_id: string;
+  rider_id: string;
+  rider_name: string | null;
+  status: string;
+  notes: string | null;
+  assigned_at: string;
+  ended_at: string | null;
+};
+
+/** List riders a vendor can assign. */
+export async function fetchRiders(): Promise<
+  { ok: true; items: RiderProfile[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/riders?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: RiderProfile[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Assignment history for one delivery, newest first. */
+export async function fetchDeliveryAssignments(
+  deliveryId: string,
+): Promise<{ ok: true; items: RiderAssignment[] } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/rider-assignments`,
+      {
+        headers: await authHeaders(),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: RiderAssignment[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Assign or reassign a rider to a delivery (supports ADR-008 D-5 override_reason). */
+export async function assignRiderToDelivery(
+  deliveryId: string,
+  input: { rider_id: string; notes?: string | null; override_reason?: string | null },
+): Promise<{ ok: true; assignment: RiderAssignment } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/assign-rider`,
+      {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: RiderAssignment }>(response);
+    return { ok: true, assignment: body.data };
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown network error";
     return { ok: false, reason };
