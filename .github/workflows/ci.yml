@@ -10,9 +10,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Tripwire for the 2026-12-25 incident: PR #20 added an obfuscated `init` file
+  # (plus a copy in apps/web and a copy appended to postcss.config.mjs) and hooked
+  # it into the npm scripts with `node init &&`. Fails before any npm script runs.
+  guard:
+    name: Guard (no injected scripts or payload files)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reject payload files, obfuscated blobs and npm script hooks
+        run: |
+          set -e
+          status=0
+          for f in init apps/web/init; do
+            if [ -e "$f" ]; then echo "payload file present: $f"; status=1; fi
+          done
+          markers=$(grep -rIl --exclude-dir=node_modules --exclude-dir=.git --exclude=ci.yml \
+            -e 'onorewJD' -e 'mRuCD$WVI' . || true)
+          if [ -n "$markers" ]; then echo "obfuscated payload marker in: $markers"; status=1; fi
+          if grep -n 'node init' package.json apps/web/package.json >/dev/null; then
+            echo "npm script hooks a local init file"; status=1
+          fi
+          if ! grep -qx '.env' .gitignore; then
+            echo ".env is not ignored in .gitignore"; status=1
+          fi
+          if [ "$status" -ne 0 ]; then exit 1; fi
+          echo "hygiene guard clean"
+
   api:
     name: API (ruff, mypy, pytest)
     runs-on: ubuntu-latest
+    needs: guard
     defaults:
       run:
         working-directory: apps/api
@@ -41,6 +70,7 @@ jobs:
   web:
     name: Web (typecheck, lint, tests, build)
     runs-on: ubuntu-latest
+    needs: guard
     steps:
       - uses: actions/checkout@v4
 
@@ -67,6 +97,7 @@ jobs:
   db:
     name: Database (migrations, RLS checks, seed)
     runs-on: ubuntu-latest
+    needs: guard
     steps:
       - uses: actions/checkout@v4
 
