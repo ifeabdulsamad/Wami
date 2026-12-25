@@ -1,6 +1,6 @@
 # Language handling and evaluation set (T-017, T-018)
 
-**Status:** dataset v1 drafted 2026-12-23; prompt v1 scored the same day.
+**Status:** dataset v1 drafted 2026-12-23; prompt v1 scored the same day, prompt v2 the same evening (decisions 53% to about 77%).
 **Code:** `apps/api/app/eval/` (`dataset.py`, `harness.py`, `dataset/eval_set.json`),
 `scripts/run_language_eval.py`, `apps/api/app/tests/test_language_eval.py`.
 **Prompt under test:** `apps/api/app/domain/prompts.py` (`PROMPT_ID` `wami.address_extraction`).
@@ -101,7 +101,42 @@ What the numbers say:
   line with the repair rate already noted in `LLM_AND_ORCHESTRATOR.md`; the harness records
   it per case instead of stopping the run.
 
-## 5. Open decisions
+## 5. Prompt v2 (T-018, 2026-12-23)
+
+What changed in `app/domain/prompts.py`, version 2:
+
+- Rule 8 now defines `requires_clarification` as "nothing a map search could use", with an
+  explicit list (no city, area, street, market, roundabout, named landmark) and the cost
+  named: asking spends one of three questions.
+- Rule 10 says what to do with an anchor: search, because the candidate list answers
+  "which branch, which side, which filling station". Asking out of caution is called out.
+- Rule 11 names the escalate case, and rule 12 adds the language-mixing rule (reply in the
+  language the customer used most, keep place names as written).
+
+Six live runs of the same 32 cases against `deepseek-flash`:
+
+| run | prompt | decisions | flag | language | anchors | marks | invented | errors |
+|---|---|---|---|---|---|---|---|---|
+| 1-2 | v1 | 53%, 53% | 53% | 97% | 97% | 100% | 0 | 1 |
+| 3-8 | v2 | 78%, 78%, 81%, 78%, 75%, 75% | 85-90% | 97-100% | 97-100% | 100% | 0 | 0-1 |
+
+Decision accuracy moved from 53% to a mean of about 77%, flag accuracy from 53% to about
+86%. Language, anchors, tone marks and invented places did not move: extraction was never
+the weak part.
+
+Tried and reverted: a version 3 adding "a named area with a vague landmark still counts,
+for example a brown gate near Oja Oba" scored 72% in one run, inside the noise band of v2,
+so it was dropped rather than kept on one lucky sample. Rewrapping the v2 sentences to fit
+100 columns, a whitespace-only change, scored 66% in one run; the text is kept as measured
+and `pyproject.toml` ignores E501 for `prompts.py` with that reason.
+
+Remaining failures after v2, reproduced across runs: the four explicit "speak to a person"
+cases (orchestrator rule 5, not the prompt), plus `en-brown-gate-oja-oba`, `yo-big-market`
+and usually `en-utc-roundabout` or `pcm-stadium-road`, where the model still asks. Further
+prompt wording stops moving these; what would move them is a candidate-first reply or the
+rule 5 decision below.
+
+## 6. Open decisions
 
 1. Should an explicit request for a human escalate on turn one? Today it does not
    (orchestrator rule 5). Either the rule changes for `escalate` requests, or the rubric
