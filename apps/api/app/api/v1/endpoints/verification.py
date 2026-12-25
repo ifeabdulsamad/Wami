@@ -9,18 +9,19 @@ new one is issued.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import VendorContext, get_current_vendor, get_repository
 from app.core.config import Settings, get_settings
 from app.domain.audit import build_audit_event
+from app.domain.tokens import generate_verification_token
 from app.domain.verification import (
     Actor,
     VerificationStatus,
     transition_verification_status,
 )
-from app.domain.tokens import generate_verification_token
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
 from app.schemas.verification import SessionCreated
@@ -35,8 +36,8 @@ router = APIRouter(prefix="/deliveries", tags=["verification"])
 )
 async def create_verification_session(
     delivery_id: str,
-    vendor: VendorContext = Depends(get_current_vendor),
-    repo: Repository = Depends(get_repository),
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[SessionCreated]:
     """Issue a fresh customer verification link for a delivery."""
     delivery = await repo.get_delivery(delivery_id)

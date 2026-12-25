@@ -19,6 +19,7 @@ from fastapi.testclient import TestClient
 import app.api.deps as deps
 from app.api.deps import get_repository
 from app.core.config import Settings
+from app.domain.audit import AuditEvent
 from app.infra import supabase_auth
 from app.infra.supabase_auth import (
     AuthUnavailableError,
@@ -184,7 +185,7 @@ class FakeRepository:
         self.profiles = profiles or {}
         self.vendors = vendors or {}
         self.riders = riders or {}
-        self.audit: list[dict[str, Any]] = []
+        self.audit: list[AuditEvent] = []
 
     async def get_profile(self, profile_id: str) -> dict[str, Any] | None:
         return self.profiles.get(profile_id)
@@ -215,7 +216,9 @@ class FakeRepository:
         self.profiles[profile_id] = row
         return row
 
-    async def create_vendor(self, *, profile_id: str, business_name: str, **rest: Any) -> dict[str, Any]:
+    async def create_vendor(
+        self, *, profile_id: str, business_name: str, **rest: Any
+    ) -> dict[str, Any]:
         row = {
             "id": VENDOR_ID,
             "profile_id": profile_id,
@@ -229,7 +232,7 @@ class FakeRepository:
         self.vendors[profile_id] = row
         return row
 
-    async def append_audit(self, event: dict[str, Any]) -> None:
+    async def append_audit(self, event: AuditEvent) -> None:
         self.audit.append(event)
 
 
@@ -288,11 +291,17 @@ def _configure(
 
 async def _valid_user(token: str, **_: Any) -> AuthUser:
     if token == "valid":
-        return AuthUser(id=VENDOR_PROFILE_ID, email="vendor@example.com", full_name=None, role="authenticated")
+        return AuthUser(
+            id=VENDOR_PROFILE_ID, email="vendor@example.com", full_name=None, role="authenticated"
+        )
     if token == "rider":
-        return AuthUser(id=RIDER_PROFILE_ID, email="rider@example.com", full_name=None, role="authenticated")
+        return AuthUser(
+            id=RIDER_PROFILE_ID, email="rider@example.com", full_name=None, role="authenticated"
+        )
     if token == "unknown":
-        return AuthUser(id=NO_PROFILE_ID, email="new@example.com", full_name="New Vendor", role="authenticated")
+        return AuthUser(
+            id=NO_PROFILE_ID, email="new@example.com", full_name="New Vendor", role="authenticated"
+        )
     raise InvalidTokenError("invalid")
 
 
@@ -305,21 +314,27 @@ def test_me_requires_a_token_when_bypass_is_off(monkeypatch: pytest.MonkeyPatch)
 
 def test_invalid_token_is_401_even_with_bypass_on(monkeypatch: pytest.MonkeyPatch) -> None:
     """A broken client must not silently become the development vendor."""
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user, bypass=True, app_env="development")
     response = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer bad"})
     assert response.status_code == 401
 
 
 def test_non_bearer_authorization_header_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user, bypass=True, app_env="development")
     response = client.get("/api/v1/auth/me", headers={"Authorization": "Basic dXNlcjpwYXNz"})
     assert response.status_code == 401
 
 
 def test_valid_token_returns_profile_and_vendor(monkeypatch: pytest.MonkeyPatch) -> None:
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user)
 
     response = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer valid"})
@@ -393,7 +408,9 @@ def test_provider_outage_is_503_not_401(monkeypatch: pytest.MonkeyPatch) -> None
     async def unavailable(token: str, **_: Any) -> AuthUser:
         raise AuthUnavailableError("Authentication provider is unreachable")
 
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=unavailable)
     response = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer valid"})
     assert response.status_code == 503
@@ -402,7 +419,9 @@ def test_provider_outage_is_503_not_401(monkeypatch: pytest.MonkeyPatch) -> None
 def test_development_bypass_still_resolves_the_configured_vendor(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user, bypass=True, app_env="development")
 
     response = client.get("/api/v1/auth/me")
@@ -411,7 +430,9 @@ def test_development_bypass_still_resolves_the_configured_vendor(
 
 
 def test_bypass_is_refused_outside_development(monkeypatch: pytest.MonkeyPatch) -> None:
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user, bypass=True, app_env="production")
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 401
@@ -445,7 +466,9 @@ def test_vendor_registration_requires_a_name_for_a_new_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def nameless(token: str, **_: Any) -> AuthUser:
-        return AuthUser(id=NO_PROFILE_ID, email="new@example.com", full_name=None, role="authenticated")
+        return AuthUser(
+            id=NO_PROFILE_ID, email="new@example.com", full_name=None, role="authenticated"
+        )
 
     repo = FakeRepository()
     _configure(monkeypatch, repo, verify=nameless)
@@ -459,7 +482,9 @@ def test_vendor_registration_requires_a_name_for_a_new_profile(
 
 
 def test_vendor_registration_twice_is_409(monkeypatch: pytest.MonkeyPatch) -> None:
-    repo = FakeRepository({VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()})
+    repo = FakeRepository(
+        {VENDOR_PROFILE_ID: _vendor_profile()}, {VENDOR_PROFILE_ID: _vendor_row()}
+    )
     _configure(monkeypatch, repo, verify=_valid_user)
     response = client.post(
         "/api/v1/vendors",

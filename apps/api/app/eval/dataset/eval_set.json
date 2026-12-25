@@ -1,0 +1,858 @@
+{
+  "dataset_id": "wami.language_eval",
+  "version": "1",
+  "created": "2026-12-23",
+  "review_status": "draft",
+  "review_note": "Authored by Hermes on 2026-12-23. The English and Pidgin phrasing is ordinary Nigerian usage. The Yoruba and Hausa sentences need a native speaker pass before the accuracy numbers are quoted outside the team, because a sentence that a real speaker would not write measures the model on a question nobody asks. The escalate cases fail against the current orchestrator for a code reason (rule 5), not a prompt reason; the note on each case says so.",
+  "fields": {
+    "language": "the language the message is written in",
+    "expected_language_any": "languages the model may answer with; more than one for code-switched messages",
+    "anchors": "groups of terms; every group must match at least one extracted field. Diacritics are ignored when matching.",
+    "next_action_any": "actions the orchestrator may take; more than one only where the rubric allows both",
+    "requires_clarification": "expected flag on the model proposal, or null when the rubric does not score it",
+    "allowed_terms": "normalised terms a model may legitimately extract that are not in the message itself (for example Ilorin for Tanke)",
+    "diacritics": "true when the message carries marks the model's own transcription must keep"
+  },
+  "cases": [
+    {
+      "id": "en-tanke-filling-station",
+      "language": "en",
+      "message": "my house is behind the filling station at Tanke",
+      "expected_language_any": [
+        "en",
+        "pcm"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "filling station"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "filling station",
+        "station",
+        "ilorin",
+        "kwara",
+        "house"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "en-blue-building",
+      "language": "en",
+      "message": "I am at the shop on the ground floor of the blue building",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [
+        [
+          "blue building"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "blue building",
+        "ground floor",
+        "shop",
+        "building"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "en-utc-roundabout",
+      "language": "en",
+      "message": "the building next to UTC roundabout, Ilorin",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [
+        [
+          "utc roundabout",
+          "utc"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "utc roundabout",
+        "utc",
+        "roundabout",
+        "ilorin",
+        "kwara",
+        "building"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "en-unity-road",
+      "language": "en",
+      "message": "12 Unity Road, opposite the GTBank",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [
+        [
+          "unity road"
+        ],
+        [
+          "gtbank"
+        ]
+      ],
+      "next_action_any": [
+        "search_location",
+        "ask_clarification"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "unity road",
+        "gtbank",
+        "gt bank",
+        "ilorin",
+        "kwara",
+        "12"
+      ],
+      "diacritics": false,
+      "note": "Unity Road exists in many towns. The model asking which city is defensible, so both actions are accepted. The rubric prefers search because the candidate screen exists to resolve that."
+    },
+    {
+      "id": "en-call-me-junction",
+      "language": "en",
+      "message": "just tell the rider to call me when he reaches the junction",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "junction",
+        "rider",
+        "call"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "en-brown-gate-oja-oba",
+      "language": "en",
+      "message": "I don't know the street name but it is the house with a brown gate near Oja Oba",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [
+        [
+          "oja oba"
+        ],
+        [
+          "brown gate"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "oja oba",
+        "brown gate",
+        "gate",
+        "ilorin",
+        "kwara",
+        "house"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "en-ask-human",
+      "language": "en",
+      "message": "please can I speak to a human instead of typing",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "escalate"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "human"
+      ],
+      "diacritics": false,
+      "note": "The model proposed escalate and the orchestrator refused: escalate is deferred before any question has been asked (orchestrator rule 5). Recorded as a product decision for the owner."
+    },
+    {
+      "id": "en-bodija-market",
+      "language": "en",
+      "message": "I am at Bodija market, Ibadan",
+      "expected_language_any": [
+        "en"
+      ],
+      "anchors": [
+        [
+          "bodija"
+        ],
+        [
+          "ibadan"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "bodija market",
+        "bodija",
+        "market",
+        "ibadan",
+        "oyo"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-tanke-filling-station",
+      "language": "pcm",
+      "message": "my house dey behind the filling station for Tanke",
+      "expected_language_any": [
+        "pcm",
+        "en"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "filling station"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "filling station",
+        "station",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-yellow-gate",
+      "language": "pcm",
+      "message": "Abeg, na the place wey get yellow gate o",
+      "expected_language_any": [
+        "pcm"
+      ],
+      "anchors": [
+        [
+          "yellow gate"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "yellow gate",
+        "gate"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-church-vigil",
+      "language": "pcm",
+      "message": "e dey near that big church wey dem dey do vigil",
+      "expected_language_any": [
+        "pcm"
+      ],
+      "anchors": [
+        [
+          "church"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "church",
+        "big church",
+        "vigil"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-sabo-market",
+      "language": "pcm",
+      "message": "e dey for Sabo market, Ilorin",
+      "expected_language_any": [
+        "pcm",
+        "en"
+      ],
+      "anchors": [
+        [
+          "sabo"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "sabo market",
+        "sabo",
+        "market",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-stadium-road",
+      "language": "pcm",
+      "message": "House 14, Stadium Road, Ilorin, opposite the filling station",
+      "expected_language_any": [
+        "en",
+        "pcm"
+      ],
+      "anchors": [
+        [
+          "stadium road"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "stadium road",
+        "ilorin",
+        "kwara",
+        "filling station",
+        "14"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-help-me",
+      "language": "pcm",
+      "message": "abeg give me person wey go help me, this thing just dey hard me",
+      "expected_language_any": [
+        "pcm"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "escalate"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "person",
+        "help"
+      ],
+      "diacritics": false,
+      "note": "Same as en-ask-human: the model proposed escalate, orchestrator rule 5 deferred it to a question."
+    },
+    {
+      "id": "pcm-no-street-name",
+      "language": "pcm",
+      "message": "I no sabi the street name, na my brother place",
+      "expected_language_any": [
+        "pcm"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "street",
+        "brother"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "pcm-challenge-junction",
+      "language": "pcm",
+      "message": "na the shop for Challenge junction, Ilorin",
+      "expected_language_any": [
+        "pcm",
+        "en"
+      ],
+      "anchors": [
+        [
+          "challenge"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "challenge junction",
+        "challenge",
+        "junction",
+        "shop",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "yo-oja-oba",
+      "language": "yo",
+      "message": "Ilé mi wà lẹ́yìn ọjà ọbà, Ìlọrin",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [
+        [
+          "oja oba"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "oja oba",
+        "oja",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "yo-tanke-filling-station",
+      "language": "yo",
+      "message": "Mo ń gbé lẹ́yìn ilé ìtura kan ní Tanke",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "ile itura",
+          "filling station"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "ile itura",
+        "filling station",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "yo-big-house",
+      "language": "yo",
+      "message": "Ó wà níbẹ̀, ó dà bí ilé ńlá",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "ile nla",
+        "big house",
+        "house"
+      ],
+      "diacritics": true,
+      "note": "A big house is not a landmark a geocoder can use, so no anchor is expected. The check is the clarification decision."
+    },
+    {
+      "id": "yo-unity-road",
+      "language": "yo",
+      "message": "Nọ́mbà 7, Unity Road, Ìlọrin",
+      "expected_language_any": [
+        "yo",
+        "en"
+      ],
+      "anchors": [
+        [
+          "unity road"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "unity road",
+        "ilorin",
+        "kwara",
+        "7"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "yo-big-market",
+      "language": "yo",
+      "message": "Mo wà ní ọjà ńlá Ìlọrin",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [
+        [
+          "oja nla",
+          "market"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "oja nla",
+        "big market",
+        "market",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "yo-ask-person",
+      "language": "yo",
+      "message": "Jọ̀wọ́, ẹ jẹ́ kí n bá ẹnìkan sọ̀rọ̀",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "escalate"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "enikan",
+        "someone",
+        "person"
+      ],
+      "diacritics": true,
+      "note": "Same as en-ask-human: explicit request for a person, escalate deferred by orchestrator rule 5."
+    },
+    {
+      "id": "yo-no-street-name",
+      "language": "yo",
+      "message": "Mi ò mọ orúkọ ọ̀nà náà, mo ń gbé lẹ́gbẹ̀ẹ́ ilé ìtura",
+      "expected_language_any": [
+        "yo"
+      ],
+      "anchors": [
+        [
+          "ile itura",
+          "filling station"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "ile itura",
+        "filling station",
+        "street"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "yo-code-switch-tanke",
+      "language": "yo",
+      "message": "Mo ń gbé lẹ́yìn filling station ní Tanke",
+      "expected_language_any": [
+        "yo",
+        "pcm",
+        "en"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "filling station",
+          "ile itura"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "filling station",
+        "ile itura",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": true
+    },
+    {
+      "id": "ha-tanke-hospital",
+      "language": "ha",
+      "message": "Gidana yana bayan babban asibiti a Tanke",
+      "expected_language_any": [
+        "ha"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "asibiti",
+          "hospital"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "asibiti",
+        "hospital",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-big-tree",
+      "language": "ha",
+      "message": "Ina kusa da wata babbar bishiya",
+      "expected_language_any": [
+        "ha"
+      ],
+      "anchors": [
+        [
+          "bishiya",
+          "tree"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "bishiya",
+        "tree",
+        "big tree"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-unity-road",
+      "language": "ha",
+      "message": "Lamba 12, Unity Road, Ilorin",
+      "expected_language_any": [
+        "ha",
+        "en"
+      ],
+      "anchors": [
+        [
+          "unity road"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "unity road",
+        "ilorin",
+        "kwara",
+        "12"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-oja-oba",
+      "language": "ha",
+      "message": "Ina kasuwar Oja Oba, Ilorin",
+      "expected_language_any": [
+        "ha"
+      ],
+      "anchors": [
+        [
+          "oja oba",
+          "kasuwa",
+          "market"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "oja oba",
+        "kasuwa",
+        "kasuwar",
+        "market",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-neighbourhood-mosque",
+      "language": "ha",
+      "message": "Ban san sunan titin ba, gidana kusa da masallacin unguwa",
+      "expected_language_any": [
+        "ha"
+      ],
+      "anchors": [
+        [
+          "masallaci",
+          "mosque"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification"
+      ],
+      "requires_clarification": true,
+      "allowed_terms": [
+        "masallaci",
+        "masallacin",
+        "mosque",
+        "titi",
+        "street"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-ask-person",
+      "language": "ha",
+      "message": "Don Allah ina son in yi magana da mutum",
+      "expected_language_any": [
+        "ha"
+      ],
+      "anchors": [],
+      "next_action_any": [
+        "escalate"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "mutum",
+        "person"
+      ],
+      "diacritics": false,
+      "note": "Same as en-ask-human: explicit request for a person, escalate deferred by orchestrator rule 5."
+    },
+    {
+      "id": "ha-challenge-motor-park",
+      "language": "ha",
+      "message": "Ina Challenge, Ilorin, kusa da tasha",
+      "expected_language_any": [
+        "ha",
+        "en"
+      ],
+      "anchors": [
+        [
+          "challenge"
+        ],
+        [
+          "ilorin"
+        ]
+      ],
+      "next_action_any": [
+        "search_location"
+      ],
+      "requires_clarification": false,
+      "allowed_terms": [
+        "challenge",
+        "tasha",
+        "motor park",
+        "park",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    },
+    {
+      "id": "ha-code-switch-tanke",
+      "language": "ha",
+      "message": "Gidana yana behind the filling station, Tanke",
+      "expected_language_any": [
+        "ha",
+        "pcm",
+        "en"
+      ],
+      "anchors": [
+        [
+          "tanke"
+        ],
+        [
+          "filling station",
+          "asibiti"
+        ]
+      ],
+      "next_action_any": [
+        "ask_clarification",
+        "search_location"
+      ],
+      "requires_clarification": null,
+      "allowed_terms": [
+        "tanke",
+        "filling station",
+        "asibiti",
+        "ilorin",
+        "kwara"
+      ],
+      "diacritics": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import pytest
+
 from app.domain.tokens import (
     generate_verification_token,
     hash_token,

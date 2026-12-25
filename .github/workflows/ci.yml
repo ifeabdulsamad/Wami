@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, integration]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies from the lockfile
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run --no-sync ruff check app
+
+      - name: Type check
+        run: uv run --no-sync mypy app
+
+      - name: Tests
+        run: uv run --no-sync pytest
+
+  web:
+    name: Web (typecheck, lint, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test --workspace=apps/web
+
+      - name: Build
+        run: npm run build
+
+  db:
+    name: Database (migrations, RLS checks, seed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Postgres server binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql
+
+      - name: Apply migrations, run the schema and RLS checks, apply the seed
+        run: bash scripts/verify_migrations.sh

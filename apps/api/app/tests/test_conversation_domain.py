@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from uuid import uuid4
 
 from app.domain import orchestrator
@@ -20,7 +21,7 @@ def _event(
     key: str | None = None,
     *,
     event_type: str = "turn",
-    output: dict[str, object] | None = None,
+    output: dict[str, Any] | None = None,
 ) -> dict[str, object]:
     return {
         "id": str(uuid4()),
@@ -56,7 +57,7 @@ def test_only_terminal_states_end_the_conversation() -> None:
 
 
 def test_only_clarification_turns_count() -> None:
-    events = [
+    events: list[dict[str, Any]] = [
         _event("ask_clarification"),
         _event("search_location"),
         _event("ask_clarification"),
@@ -123,7 +124,7 @@ def test_a_key_on_another_kind_of_event_is_not_replayed() -> None:
 
 
 def test_a_turn_without_its_message_ids_is_not_replayed() -> None:
-    events = [
+    events: list[dict[str, Any]] = [
         _event(None, key="turn-1", output={"next_action": "ask_clarification"}),
         _event(None, key="turn-2", output={"next_action": "ask_clarification"}),
         {
