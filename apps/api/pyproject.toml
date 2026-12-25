@@ -33,6 +33,12 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Prompt prose is not reflowed to satisfy a line-length rule. A whitespace-only rewrap of
+# these sentences scored 66% on decisions against 75-81% for the text as written; prompts
+# are measured, not formatted. See Docs/LANGUAGE_EVAL.md.
+"app/domain/prompts.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
