@@ -6,7 +6,6 @@ import Link from "next/link";
 import { HealthCheck } from "@/components/HealthCheck";
 import {
   AdireFooterBand,
-  AdireStripe,
   BrandMark,
   Icon,
   MapPreview,
@@ -160,16 +159,17 @@ export default function HomePage() {
         ) : null}
       </header>
 
-      <AdireStripe />
+      {/* Top Adire-inspired Square Color Stripe */}
+      <div className="adire-square-stripe w-full" aria-hidden="true" />
 
       {/* Deep Forest Hero Section matching LandingPage.html */}
       <section className="relative overflow-hidden bg-deep-forest text-on-deep-forest">
         <div
           aria-hidden="true"
-          className="adire-hero-pattern absolute inset-y-0 right-0 hidden w-1/2 opacity-90 lg:block"
+          className="adire-hero-pattern absolute inset-x-0 bottom-0 h-1/2 opacity-45 lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[56%] lg:opacity-100"
         />
 
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 lg:grid-cols-12 lg:px-8 lg:py-16">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-16">
           {/* Left Copy */}
           <div className="flex flex-col gap-4 lg:col-span-6">
             <span className="inline-flex self-start rounded-full bg-nigerian-gold px-4 py-1 font-label text-label-md text-on-nigerian-gold">
@@ -213,8 +213,8 @@ export default function HomePage() {
 
           {/* Right Interactive Concept Preview Card */}
           <div className="flex flex-col items-center lg:col-span-6">
-            <div className="w-full max-w-sm rounded-xl border-2 border-nigerian-gold bg-warm-ivory p-4 text-charcoal wami-card-shadow">
-              <div className="mb-3 flex items-center justify-between gap-2 rounded-md bg-emerald px-3.5 py-2 text-on-emerald">
+            <div className="w-full max-w-xs rounded-xl border-2 border-deep-forest bg-warm-ivory p-3 text-charcoal wami-card-shadow-gold">
+              <div className="mb-2.5 flex items-center justify-between gap-2 rounded-md bg-emerald px-3 py-1.5 text-on-emerald">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-surface text-deep-forest">
                     <Icon name="location_on" className="text-title-md" filled />
@@ -229,30 +229,30 @@ export default function HomePage() {
                 <Icon name="graphic_eq" className="text-nigerian-gold" />
               </div>
 
-              <div className="flex flex-col gap-2 text-body-sm">
-                <div className="max-w-[88%] rounded-md bg-muted-sage p-2.5 text-on-muted-sage">
+              <div className="flex flex-col gap-1.5 text-body-sm">
+                <div className="max-w-[90%] rounded-md bg-muted-sage px-3 py-1.5 text-on-muted-sage">
                   Good afternoon! I&apos;m Wámi. I&apos;m helping your rider find you. Where are you?
                 </div>
-                <div className="ml-auto max-w-[88%] rounded-md border-2 border-deep-forest bg-surface p-2.5 text-on-surface">
+                <div className="ml-auto max-w-[90%] rounded-md border-2 border-deep-forest bg-surface px-3 py-1.5 text-on-surface">
                   I dey Tanke, near the big filling station, opposite pharmacy.
                 </div>
-                <div className="max-w-[88%] rounded-md bg-muted-sage p-2.5 text-on-muted-sage">
+                <div className="max-w-[90%] rounded-md bg-muted-sage px-3 py-1.5 text-on-muted-sage">
                   Plenty filling stations dey Tanke. Wetin be the name of the one wey dey near you?
                 </div>
               </div>
 
-              <div className="mt-3">
+              <div className="mt-2.5">
                 <div className="mb-1 font-label text-label-sm uppercase text-muted-text">
                   WÁMI UNDERSTOOD
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded-full bg-muted-sage px-2.5 py-0.5 font-label text-label-md text-deep-forest">
+                  <span className="rounded-full bg-muted-sage px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
                     Area: Tanke
                   </span>
-                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-md text-deep-forest">
+                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
                     Landmark: filling station
                   </span>
-                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-md text-deep-forest">
+                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
                     Landmark: pharmacy
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export default function HomePage() {
                     { id: "a", label: "A" },
                     { id: "b", label: "B" },
                   ]}
-                  heightClass="h-24"
+                  heightClass="h-20"
                 />
               </div>
 
@@ -285,12 +285,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdireStripe />
+      {/* Bottom Hero Adire Square Stripe */}
+      <div className="adire-square-stripe w-full" aria-hidden="true" />
 
       {/* How It Works */}
       <section id="how-it-works" className="bg-soft-sand py-12">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <h2 className="font-headline text-headline-lg text-deep-forest">How it works</h2>
+          <h2 className="font-headline text-headline-lg font-extrabold text-deep-forest">
+            How it works
+          </h2>
           <p className="mb-6 mt-1 font-body text-body-md text-muted-text text-balance">
             From a vague description to a destination the rider can trust.
           </p>
@@ -304,7 +307,9 @@ export default function HomePage() {
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-deep-forest font-label text-label-md text-on-deep-forest">
                   {step.num}
                 </span>
-                <h3 className="font-title text-title-md text-deep-forest">{step.title}</h3>
+                <h3 className="font-title text-title-md font-bold text-deep-forest">
+                  {step.title}
+                </h3>
                 <p className="font-body text-body-sm text-muted-text">{step.body}</p>
               </article>
             ))}
@@ -313,19 +318,19 @@ export default function HomePage() {
       </section>
 
       {/* Why Delivery Teams Use Wámi + Live Health Check */}
-      <section id="why-wami" className="bg-warm-ivory py-12">
-        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:px-8">
+      <section id="why-wami" className="bg-warm-ivory py-10 lg:py-12">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 lg:gap-10 lg:px-8">
           <div>
-            <h2 className="font-headline text-headline-lg text-deep-forest">
+            <h2 className="font-headline text-headline-md font-extrabold text-deep-forest lg:text-headline-lg">
               Why delivery teams use Wámi
             </h2>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4">
               {WHY_WAMI.map((item) => (
                 <article
                   key={item.title}
-                  className={`flex flex-col gap-1.5 rounded-lg border-2 border-deep-forest p-6 wami-card-shadow-sm ${item.cardClass}`}
+                  className={`flex flex-col gap-1.5 rounded-lg border-2 border-deep-forest p-4 wami-card-shadow-sm lg:p-6 ${item.cardClass}`}
                 >
-                  <h3 className="font-title text-title-md">{item.title}</h3>
+                  <h3 className="font-title text-title-md font-bold">{item.title}</h3>
                   <p className={`font-body text-body-sm ${item.bodyClass}`}>{item.body}</p>
                 </article>
               ))}
@@ -335,8 +340,8 @@ export default function HomePage() {
           <HealthCheck />
 
           {/* Bottom Gold CTA Banner */}
-          <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-deep-forest bg-nigerian-gold p-8 text-center wami-card-shadow">
-            <h2 className="font-headline text-headline-lg text-deep-forest">
+          <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-deep-forest bg-nigerian-gold p-6 text-center wami-card-shadow lg:p-8">
+            <h2 className="font-headline text-headline-md font-extrabold text-deep-forest lg:text-headline-lg">
               Stop chasing addresses.
             </h2>
             <p className="font-body text-body-md text-deep-forest/90">
@@ -344,7 +349,7 @@ export default function HomePage() {
             </p>
             <Link
               href="/register"
-              className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded border-2 border-deep-forest bg-emerald px-6 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest"
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded border-2 border-deep-forest bg-emerald px-6 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest sm:w-auto"
             >
               Get Started
             </Link>
@@ -352,13 +357,122 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto bg-warm-ivory">
+      {/* 4-Column Footer */}
+      <footer className="mt-auto border-t-2 border-deep-forest bg-soft-sand">
         <AdireFooterBand />
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 font-body text-body-sm text-muted-text sm:flex-row lg:px-8">
-          <span className="font-headline font-bold text-deep-forest">Wámi AI</span>
-          <span>Every location has a way. Wámi finds it.</span>
-          <span>© 2026 Wámi AI</span>
+
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 lg:grid-cols-4 lg:gap-8 lg:px-8 lg:py-10">
+          {/* Brand Column */}
+          <div className="col-span-2 flex flex-col gap-1.5 pb-1 lg:col-span-1 lg:pb-0">
+            <Link href="/" className="inline-flex items-center">
+              <BrandMark size="sm" />
+            </Link>
+            <p className="mt-1.5 font-body text-body-sm text-muted-text">
+              Every location has a way. Wámi finds it.
+            </p>
+            <p className="mt-1 font-label text-label-sm text-deep-forest">
+              English · Yorùbá · Nigerian Pidgin · Hausa
+            </p>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex flex-col gap-1.5">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Navigation
+            </h3>
+            <Link href="/" className="font-body text-body-sm text-muted-text hover:text-deep-forest">
+              Home
+            </Link>
+            <a
+              href="#how-it-works"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              How it works
+            </a>
+            <a
+              href="#why-wami"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Why Wámi
+            </a>
+            <a
+              href="#languages"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Supported Languages
+            </a>
+          </div>
+
+          {/* Platform */}
+          <div className="flex flex-col gap-1.5">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Platform
+            </h3>
+            <Link
+              href="/sign-in"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Vendor Sign In
+            </Link>
+            <Link
+              href="/register"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Create Vendor Account
+            </Link>
+            <Link
+              href="/dashboard"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Vendor Dashboard
+            </Link>
+            <Link
+              href="/rider/deliveries"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Rider View
+            </Link>
+          </div>
+
+          {/* Legal & Trust */}
+          <div className="col-span-2 flex flex-col gap-1.5 lg:col-span-1">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Legal &amp; Trust
+            </h3>
+            <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
+              <a
+                href="#why-wami"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Privacy Policy
+              </a>
+              <a
+                href="#why-wami"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Terms of Service
+              </a>
+              <a
+                href="#how-it-works"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Location &amp; Voice Consent
+              </a>
+              <a
+                href="#health-heading"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                System Status
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-outline-variant">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 font-body text-body-sm text-muted-text sm:flex-row lg:px-8">
+            <span>© 2026 Wámi AI. All rights reserved.</span>
+            <span>Built for Nigerian deliveries.</span>
+          </div>
         </div>
       </footer>
     </div>
