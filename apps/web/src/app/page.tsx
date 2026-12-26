@@ -1,421 +1,355 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 
-const HOW_CARDS = [
+import { HealthCheck } from "@/components/HealthCheck";
+import {
+  AdireFooterBand,
+  BrandMark,
+  Icon,
+  MapPreview,
+} from "@/components/ui/BrandPrimitives";
+
+const HOW_IT_WORKS = [
   {
     num: "1",
     title: "Create the delivery",
-    body: "Add the customer’s name and phone number. No perfect street address needed.",
-    bg: "bg-[#F2D58A]",
+    body: "Add the customer's name and phone number. No perfect street address needed.",
+    bg: "bg-gold-soft",
   },
   {
     num: "2",
     title: "Customer explains",
-    body: "By call or web link, in their own language, using landmarks they know.",
-    bg: "bg-white",
+    body: "By web link, in their own language, using landmarks they know.",
+    bg: "bg-surface",
   },
   {
     num: "3",
-    title: "Wámi asks what’s missing",
+    title: "Wámi asks what's missing",
     body: "Short follow-up questions and a shared GPS pin when one is needed.",
-    bg: "bg-[#DCE9DF]",
+    bg: "bg-muted-sage",
   },
   {
     num: "4",
     title: "Customer confirms",
     body: "The rider receives the confirmed pin, landmarks and instructions.",
-    bg: "bg-[#EBC2AF]",
+    bg: "bg-terracotta-soft",
   },
 ] as const;
 
-const WHY_CARDS = [
+const WHY_WAMI = [
   {
     title: "Natural for customers",
     body: "People describe where they are the way they would to a neighbour. No forms, no formal addresses.",
-    bg: "bg-[#168568] text-white",
-    bodyColor: "text-white",
+    cardClass: "bg-emerald text-on-emerald",
+    bodyClass: "text-on-emerald",
   },
   {
     title: "Honest about certainty",
     body: "Nothing is marked verified until the customer confirms it. AI guesses are always labelled as guesses.",
-    bg: "bg-[#D9A441] text-[#123C32]",
-    bodyColor: "text-[#123C32]",
+    cardClass: "bg-nigerian-gold text-on-nigerian-gold",
+    bodyClass: "text-deep-forest",
   },
   {
     title: "Clear for riders",
     body: "Pin, landmarks and plain instructions in one place, so fewer repeat calls to the customer.",
-    bg: "bg-[#EBC2AF] text-[#123C32]",
-    bodyColor: "text-[#123C32]",
+    cardClass: "bg-terracotta-soft text-on-terracotta-soft",
+    bodyClass: "text-muted-text",
   },
 ] as const;
 
-function KenteStripe({ id }: { id: string }) {
-  return (
-    <svg aria-hidden="true" width="100%" height="16" className="block">
-      <defs>
-        <pattern id={id} width="96" height="16" patternUnits="userSpaceOnUse">
-          <rect width="24" height="16" fill="#D9A441" />
-          <rect x="24" width="24" height="16" fill="#123C32" />
-          <rect x="48" width="24" height="16" fill="#C87553" />
-          <rect x="72" width="24" height="16" fill="#168568" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="16" fill={`url(#${id})`} />
-    </svg>
-  );
-}
-
 export default function HomePage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <div id="top" className="min-h-screen bg-[#FAF8F2] font-body leading-normal text-[#202824]">
-      {/* Header */}
-      <header className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between px-5 md:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 text-[20px] font-extrabold text-[#123C32] no-underline"
-        >
-          <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="#123C32" />
-            <path
-              d="M16 7a6.5 6.5 0 0 0-6.5 6.5C9.5 18.5 16 25 16 25s6.5-6.5 6.5-11.5A6.5 6.5 0 0 0 16 7z"
-              fill="#FAF8F2"
-            />
-            <circle cx="16" cy="13.5" r="2.4" fill="#D9A441" />
-          </svg>
-          <span>Wámi AI</span>
-        </Link>
-
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-          <a
-            href="#how"
-            className="px-1 py-3 text-[15px] font-semibold text-[#123C32] no-underline hover:text-[#168568]"
-          >
-            How it works
-          </a>
-          <a
-            href="#why"
-            className="px-1 py-3 text-[15px] font-semibold text-[#123C32] no-underline hover:text-[#168568]"
-          >
-            Why Wámi
-          </a>
-          <a
-            href="#languages"
-            className="px-1 py-3 text-[15px] font-semibold text-[#123C32] no-underline hover:text-[#168568]"
-          >
-            Languages
-          </a>
-          <Link
-            href="/sign-in"
-            className="px-1 py-3 text-[15px] font-semibold text-[#123C32] no-underline hover:text-[#168568]"
-          >
-            Sign in
+    <div className="flex min-h-screen flex-col bg-warm-ivory text-on-background">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b-2 border-deep-forest bg-surface">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8">
+          <Link href="/" className="inline-flex items-center">
+            <BrandMark />
           </Link>
-        </nav>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#123C32] bg-white px-4 text-[15px] font-bold text-[#123C32] no-underline shadow-[4px_4px_0_#D9A441] md:hidden"
-          >
-            Sign in
-          </Link>
-          <span
-            aria-label="Language: English"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#123C32] bg-white px-4 text-[15px] font-bold text-[#123C32] shadow-[4px_4px_0_#D9A441]"
-          >
-            English ▾
-          </span>
+          <nav aria-label="Primary navigation" className="hidden items-center gap-8 lg:flex">
+            <a
+              href="#how-it-works"
+              className="font-label text-label-lg text-deep-forest transition-colors hover:text-emerald"
+            >
+              How it works
+            </a>
+            <a
+              href="#why-wami"
+              className="font-label text-label-lg text-deep-forest transition-colors hover:text-emerald"
+            >
+              Why Wámi
+            </a>
+            <a
+              href="#languages"
+              className="font-label text-label-lg text-deep-forest transition-colors hover:text-emerald"
+            >
+              Languages
+            </a>
+            <Link
+              href="/rider/deliveries"
+              className="font-label text-label-lg text-deep-forest transition-colors hover:text-emerald"
+            >
+              Rider portal
+            </Link>
+            <Link
+              href="/sign-in"
+              className="font-label text-label-lg text-deep-forest transition-colors hover:text-emerald"
+            >
+              Sign in
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/register"
+              className="hidden rounded border-2 border-deep-forest bg-emerald px-4 py-1.5 font-label text-label-md text-on-emerald wami-btn-shadow hover:bg-deep-forest sm:inline-flex"
+            >
+              Get Started
+            </Link>
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded border-2 border-deep-forest bg-surface text-deep-forest lg:hidden"
+            >
+              <Icon name={menuOpen ? "close" : "menu"} />
+            </button>
+          </div>
         </div>
+
+        {menuOpen ? (
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-2 border-t-2 border-deep-forest bg-warm-ivory px-4 py-4 lg:hidden"
+          >
+            <a
+              href="#how-it-works"
+              onClick={() => setMenuOpen(false)}
+              className="py-1 font-label text-label-lg text-deep-forest"
+            >
+              How it works
+            </a>
+            <a
+              href="#why-wami"
+              onClick={() => setMenuOpen(false)}
+              className="py-1 font-label text-label-lg text-deep-forest"
+            >
+              Why Wámi
+            </a>
+            <a
+              href="#languages"
+              onClick={() => setMenuOpen(false)}
+              className="py-1 font-label text-label-lg text-deep-forest"
+            >
+              Languages
+            </a>
+            <Link href="/rider/deliveries" className="py-1 font-label text-label-lg text-deep-forest">
+              Rider portal
+            </Link>
+            <Link href="/sign-in" className="py-1 font-label text-label-lg text-deep-forest">
+              Sign in
+            </Link>
+          </nav>
+        ) : null}
       </header>
 
-      <KenteStripe id="kt" />
+      {/* Top Adire-inspired Square Color Stripe */}
+      <div className="adire-square-stripe w-full" aria-hidden="true" />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[#123C32]">
-        <svg
-          aria-hidden="true"
-          className="absolute right-0 top-0 h-full w-[58%]"
-        >
-          <defs>
-            <pattern id="ad" width="72" height="72" patternUnits="userSpaceOnUse">
-              <path d="M36 4 68 36 36 68 4 36Z" fill="none" stroke="#2A7A64" strokeWidth="3" />
-              <path d="M36 18 54 36 36 54 18 36Z" fill="#D9A441" />
-              <path d="M36 28 44 36 36 44 28 36Z" fill="#123C32" />
-              <circle cx="4" cy="4" r="4" fill="#C87553" />
-              <circle cx="68" cy="4" r="4" fill="#C87553" />
-              <circle cx="4" cy="68" r="4" fill="#C87553" />
-              <circle cx="68" cy="68" r="4" fill="#C87553" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#ad)" />
-        </svg>
-
+      {/* Deep Forest Hero Section matching LandingPage.html */}
+      <section className="relative overflow-hidden bg-deep-forest text-on-deep-forest">
         <div
           aria-hidden="true"
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(90deg,#123C32 36%,rgba(18,60,50,0) 72%)" }}
+          className="adire-hero-pattern absolute inset-x-0 bottom-0 h-1/2 opacity-45 lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[56%] lg:opacity-100"
         />
 
-        <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-8 px-5 pb-[88px] pt-16 md:grid-cols-[1.05fr_1fr] md:gap-14 md:px-8">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-16">
           {/* Left Copy */}
-          <div>
-            <span className="mb-5 inline-flex items-center rounded-full bg-[#D9A441] px-3.5 py-1.5 text-[14px] font-bold text-[#123C32]">
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <span className="inline-flex self-start rounded-full bg-nigerian-gold px-4 py-1 font-label text-label-md text-on-nigerian-gold">
               Built for Nigerian deliveries
             </span>
 
-            <h1
-              className="m-0 mb-6 text-[34px] font-black leading-[1.02] tracking-[-0.03em] text-[#FAF8F2] md:text-[68px]"
-              style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-            >
-              Every location has a way.{" "}
-              <span className="inline-block -rotate-[1.5deg] rounded-[14px] bg-[#D9A441] px-3.5 text-[#123C32]">
+            <div className="flex flex-col items-start gap-1">
+              <h1 className="font-display text-display-lg-mobile leading-tight text-on-deep-forest lg:text-display-lg">
+                Every location has a way.
+              </h1>
+              <div className="inline-block origin-left -rotate-2 rounded-md bg-nigerian-gold px-4 py-1 font-display text-display-lg-mobile leading-tight text-deep-forest lg:text-display-lg">
                 Wámi finds it.
-              </span>
-            </h1>
+              </div>
+            </div>
 
-            <p className="m-0 mb-8 max-w-[520px] text-[19px] text-[#DCE9DF]">
+            <p className="max-w-xl font-body text-body-lg text-on-deep-forest/90 text-pretty">
               Wámi AI helps delivery businesses understand difficult addresses through natural
               language, local landmarks and intelligent location verification.
             </p>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
               <Link
-                href="/register"
-                className="inline-flex min-h-[56px] items-center justify-center rounded-[10px] border border-[#0b241d] bg-[#D9A441] px-6 text-[16px] font-bold text-[#123C32] no-underline shadow-[4px_4px_0_#0b241d]"
+                href="/dashboard"
+                className="inline-flex min-h-[44px] items-center justify-center rounded border-2 border-deep-forest bg-nigerian-gold px-6 py-2.5 font-label text-label-lg text-on-nigerian-gold wami-btn-shadow hover:bg-gold-tint"
               >
-                Get Started
+                Open Vendor Portal
               </Link>
               <a
-                href="#how"
-                className="inline-flex min-h-[56px] items-center justify-center rounded-[10px] border border-[#123C32] bg-white px-6 text-[16px] font-bold text-[#123C32] no-underline shadow-[4px_4px_0_#D9A441]"
+                href="#how-it-works"
+                className="inline-flex min-h-[44px] items-center justify-center rounded border-2 border-deep-forest bg-surface px-6 py-2.5 font-label text-label-lg text-deep-forest wami-btn-shadow hover:bg-soft-sand"
               >
                 See How It Works
               </a>
             </div>
 
-            <p id="languages" className="m-0 mt-7 text-[14px] text-[#DCE9DF]">
+            <p id="languages" className="pt-1 font-body text-body-sm text-on-deep-forest/80">
               Designed for English, Yorùbá, Nigerian Pidgin and Hausa. Each language is tested
               before we call it supported.
             </p>
           </div>
 
-          {/* Right Call Concept Preview Card */}
-          <div
-            role="group"
-            aria-label="Concept preview of a Wámi call"
-            className="mx-auto w-full max-w-[400px]"
-          >
-            <div className="overflow-hidden rounded-[38px] border-[5px] border-[#0b241d] bg-[#FAF8F2] shadow-[10px_10px_0_#D9A441]">
-              <div className="flex items-center gap-3 bg-[#168568] px-5 py-[18px] text-white">
-                <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true">
-                  <rect width="32" height="32" rx="9" fill="#FAF8F2" />
-                  <path
-                    d="M16 7a6.5 6.5 0 0 0-6.5 6.5C9.5 18.5 16 25 16 25s6.5-6.5 6.5-11.5A6.5 6.5 0 0 0 16 7z"
-                    fill="#123C32"
-                  />
-                  <circle cx="16" cy="13.5" r="2.4" fill="#D9A441" />
-                </svg>
-                <div className="flex-1">
-                  <div className="text-[12px] font-bold tracking-[0.06em]">
-                    INCOMING CALL · WAMI-001
-                  </div>
-                  <div
-                    className="text-[22px] font-black leading-[1.1]"
-                    style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-                  >
-                    Wámi AI
+          {/* Right Interactive Concept Preview Card */}
+          <div className="flex flex-col items-center lg:col-span-6">
+            <div className="w-full max-w-xs rounded-xl border-2 border-deep-forest bg-warm-ivory p-3 text-charcoal wami-card-shadow-gold">
+              <div className="mb-2.5 flex items-center justify-between gap-2 rounded-md bg-emerald px-3 py-1.5 text-on-emerald">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-surface text-deep-forest">
+                    <Icon name="location_on" className="text-title-md" filled />
+                  </span>
+                  <div>
+                    <div className="font-label text-label-sm uppercase tracking-wider text-on-emerald">
+                      CLARIFICATION · WAMI-001
+                    </div>
+                    <div className="font-headline text-title-md text-on-emerald">Wámi AI</div>
                   </div>
                 </div>
-                <svg width="44" height="28" viewBox="0 0 44 28" aria-hidden="true">
-                  <rect x="2" y="9" width="4" height="10" rx="2" fill="#D9A441" />
-                  <rect x="10" y="4" width="4" height="20" rx="2" fill="#D9A441" />
-                  <rect x="18" y="8" width="4" height="12" rx="2" fill="#D9A441" />
-                  <rect x="26" y="1" width="4" height="26" rx="2" fill="#D9A441" />
-                  <rect x="34" y="6" width="4" height="16" rx="2" fill="#D9A441" />
-                </svg>
+                <Icon name="graphic_eq" className="text-nigerian-gold" />
               </div>
 
-              <div className="grid gap-2.5 p-4">
-                <div className="max-w-[86%] justify-self-start rounded-[16px_16px_16px_4px] bg-[#DCE9DF] px-3.5 py-2.5 text-[14px] text-[#123C32]">
-                  Good afternoon! I’m Wámi. I’m helping your rider find you. Where are you?
+              <div className="flex flex-col gap-1.5 text-body-sm">
+                <div className="max-w-[90%] rounded-md bg-muted-sage px-3 py-1.5 text-on-muted-sage">
+                  Good afternoon! I&apos;m Wámi. I&apos;m helping your rider find you. Where are you?
                 </div>
-                <div className="max-w-[86%] justify-self-end rounded-[16px_16px_4px_16px] border-2 border-[#123C32] bg-white px-3.5 py-2.5 text-[14px] text-[#202824]">
+                <div className="ml-auto max-w-[90%] rounded-md border-2 border-deep-forest bg-surface px-3 py-1.5 text-on-surface">
                   I dey Tanke, near the big filling station, opposite pharmacy.
                 </div>
-                <div className="max-w-[86%] justify-self-start rounded-[16px_16px_16px_4px] bg-[#DCE9DF] px-3.5 py-2.5 text-[14px] text-[#123C32]">
+                <div className="max-w-[90%] rounded-md bg-muted-sage px-3 py-1.5 text-on-muted-sage">
                   Plenty filling stations dey Tanke. Wetin be the name of the one wey dey near you?
                 </div>
+              </div>
 
-                <div>
-                  <p className="m-0 mb-1 mt-1 text-[12px] font-bold uppercase tracking-[0.04em] text-[#55645D]">
-                    Wámi understood
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="inline-flex items-center rounded-full bg-[#DCE9DF] px-2.5 py-1 text-[12px] font-bold text-[#0E5A45]">
-                      Area: Tanke
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-[#EEE8DA] px-2.5 py-1 text-[12px] font-bold text-[#4a463a]">
-                      Landmark: filling station
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-[#EEE8DA] px-2.5 py-1 text-[12px] font-bold text-[#4a463a]">
-                      Landmark: pharmacy
-                    </span>
-                  </div>
+              <div className="mt-2.5">
+                <div className="mb-1 font-label text-label-sm uppercase text-muted-text">
+                  WÁMI UNDERSTOOD
                 </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-muted-sage px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
+                    Area: Tanke
+                  </span>
+                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
+                    Landmark: filling station
+                  </span>
+                  <span className="rounded-full bg-soft-sand px-2.5 py-0.5 font-label text-label-sm text-deep-forest">
+                    Landmark: pharmacy
+                  </span>
+                </div>
+              </div>
 
-                <svg
-                  viewBox="0 0 360 130"
-                  width="100%"
-                  role="img"
-                  aria-label="Map with two possible locations, A and B, not yet verified"
-                  className="block rounded-[12px] border-2 border-[#123C32]"
-                >
-                  <rect width="360" height="130" fill="#EEE8DA" />
-                  <rect x="250" y="70" width="90" height="50" rx="8" fill="#DCE9DF" />
-                  <path d="M0 95 360 62" stroke="#fff" strokeWidth="10" fill="none" />
-                  <path d="M120 0 152 130" stroke="#fff" strokeWidth="10" fill="none" />
-                  <path d="M250 0 232 130" stroke="#fff" strokeWidth="7" fill="none" />
-                  <path d="M0 28 360 18" stroke="#fff" strokeWidth="6" fill="none" />
-                  <g transform="translate(150 66)">
-                    <path
-                      d="M0-14a10 10 0 0 1 10 10c0 8-10 17-10 17S-10 4-10-4a10 10 0 0 1 10-10z"
-                      fill="#C87553"
-                      stroke="#123C32"
-                      strokeWidth="2"
-                    />
-                    <text
-                      x="0"
-                      y="0"
-                      textAnchor="middle"
-                      fontSize="11"
-                      fontWeight="800"
-                      fill="#fff"
-                      fontFamily="Manrope,sans-serif"
-                    >
-                      A
-                    </text>
-                  </g>
-                  <g transform="translate(262 52)">
-                    <path
-                      d="M0-14a10 10 0 0 1 10 10c0 8-10 17-10 17S-10 4-10-4a10 10 0 0 1 10-10z"
-                      fill="#C87553"
-                      stroke="#123C32"
-                      strokeWidth="2"
-                    />
-                    <text
-                      x="0"
-                      y="0"
-                      textAnchor="middle"
-                      fontSize="11"
-                      fontWeight="800"
-                      fill="#fff"
-                      fontFamily="Manrope,sans-serif"
-                    >
-                      B
-                    </text>
-                  </g>
-                </svg>
+              <div className="mt-2.5">
+                <MapPreview
+                  mode="candidates"
+                  candidates={[
+                    { id: "a", label: "A" },
+                    { id: "b", label: "B" },
+                  ]}
+                  heightClass="h-20"
+                />
+              </div>
 
-                <span className="inline-flex items-center justify-self-start rounded-full bg-[#F8EBCB] px-2.5 py-1 text-[12px] font-bold text-[#6B4A00]">
+              <div className="mt-2.5 flex flex-col gap-1.5">
+                <span className="inline-flex self-start rounded-full bg-gold-soft px-2.5 py-0.5 font-label text-label-sm text-on-gold-soft">
                   ◆ 2 possible places · not verified
                 </span>
-
-                <div className="flex min-h-[46px] items-center justify-center rounded-[10px] border-2 border-dashed border-[#123C32] text-[14px] font-bold text-[#55645D]">
+                <div className="rounded-md border-2 border-dashed border-deep-forest bg-surface px-3 py-1.5 text-center font-label text-label-md text-deep-forest">
                   ○ Waiting for customer to confirm
                 </div>
               </div>
             </div>
-            <p className="m-0 mt-5 text-center text-[12px] text-[#DCE9DF]">
-              Concept preview of the call experience
+            <p className="mt-2 rounded bg-deep-forest/95 px-2.5 py-0.5 font-body text-body-sm text-on-deep-forest">
+              Illustrative preview of the clarification experience
             </p>
           </div>
         </div>
       </section>
 
-      <KenteStripe id="kt2" />
+      {/* Bottom Hero Adire Square Stripe */}
+      <div className="adire-square-stripe w-full" aria-hidden="true" />
 
       {/* How It Works */}
-      <section id="how" className="bg-[#EEE8DA] py-20">
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <h2
-            className="m-0 mb-2 text-[36px] font-black tracking-[-0.01em] text-[#123C32] md:text-[48px]"
-            style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-          >
+      <section id="how-it-works" className="bg-soft-sand py-12">
+        <div className="mx-auto max-w-7xl px-4 lg:px-8">
+          <h2 className="font-headline text-headline-lg font-extrabold text-deep-forest">
             How it works
           </h2>
-          <p className="m-0 mb-10 text-[17px] text-[#55645D]">
+          <p className="mb-6 mt-1 font-body text-body-md text-muted-text text-balance">
             From a vague description to a destination the rider can trust.
           </p>
 
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-            {HOW_CARDS.map((card) => (
-              <div
-                key={card.num}
-                className={`rounded-[16px] border-[2.5px] border-[#123C32] p-6 shadow-[6px_6px_0_#123C32] ${card.bg}`}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS.map((step) => (
+              <article
+                key={step.num}
+                className={`flex flex-col gap-2 rounded-lg border-2 border-deep-forest p-6 wami-card-shadow-sm ${step.bg}`}
               >
-                <span
-                  className="inline-flex items-center rounded-full bg-[#123C32] px-3.5 py-1.5 text-[16px] font-black text-white"
-                  style={{ fontFamily: "'Archivo', sans-serif" }}
-                >
-                  {card.num}
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-deep-forest font-label text-label-md text-on-deep-forest">
+                  {step.num}
                 </span>
-                <h3
-                  className="m-0 mb-1.5 mt-3.5 text-[18px] font-black tracking-[-0.02em] text-[#123C32]"
-                  style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-                >
-                  {card.title}
+                <h3 className="font-title text-title-md font-bold text-deep-forest">
+                  {step.title}
                 </h3>
-                <p className="m-0 text-[15px] text-[#3b4a43]">{card.body}</p>
-              </div>
+                <p className="font-body text-body-sm text-muted-text">{step.body}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Why delivery teams use Wámi */}
-      <section id="why" className="py-20">
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <h2
-            className="m-0 mb-10 text-[36px] font-black tracking-[-0.01em] text-[#123C32] md:text-[48px]"
-            style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-          >
-            Why delivery teams use Wámi
-          </h2>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {WHY_CARDS.map((card) => (
-              <div
-                key={card.title}
-                className={`rounded-[16px] border-[2.5px] border-[#123C32] p-6 shadow-[6px_6px_0_#123C32] ${card.bg}`}
-              >
-                <h3
-                  className="m-0 mb-2 text-[19px] font-black tracking-[-0.02em]"
-                  style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
+      {/* Why Delivery Teams Use Wámi + Live Health Check */}
+      <section id="why-wami" className="bg-warm-ivory py-10 lg:py-12">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 lg:gap-10 lg:px-8">
+          <div>
+            <h2 className="font-headline text-headline-md font-extrabold text-deep-forest lg:text-headline-lg">
+              Why delivery teams use Wámi
+            </h2>
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4">
+              {WHY_WAMI.map((item) => (
+                <article
+                  key={item.title}
+                  className={`flex flex-col gap-1.5 rounded-lg border-2 border-deep-forest p-4 wami-card-shadow-sm lg:p-6 ${item.cardClass}`}
                 >
-                  {card.title}
-                </h3>
-                <p className={`m-0 ${card.bodyColor}`}>{card.body}</p>
-              </div>
-            ))}
+                  <h3 className="font-title text-title-md font-bold">{item.title}</h3>
+                  <p className={`font-body text-body-sm ${item.bodyClass}`}>{item.body}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* Stop chasing addresses CTA */}
-      <section id="signin" className="pb-20">
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <div className="rounded-[20px] border-[3px] border-[#123C32] bg-[#D9A441] px-6 py-12 text-center shadow-[8px_8px_0_#123C32] md:px-10 md:py-14">
-            <h2
-              className="m-0 mb-3 text-[36px] font-black tracking-[-0.02em] text-[#123C32] md:text-[48px]"
-              style={{ fontFamily: "'Archivo', 'Manrope', sans-serif" }}
-            >
+          <HealthCheck />
+
+          {/* Bottom Gold CTA Banner */}
+          <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-deep-forest bg-nigerian-gold p-6 text-center wami-card-shadow lg:p-8">
+            <h2 className="font-headline text-headline-md font-extrabold text-deep-forest lg:text-headline-lg">
               Stop chasing addresses.
             </h2>
-            <p className="mx-auto mb-7 max-w-[480px] text-[18px] font-semibold text-[#123C32]">
+            <p className="font-body text-body-md text-deep-forest/90">
               Create your first delivery and let Wámi do the asking.
             </p>
             <Link
               href="/register"
-              className="inline-flex min-h-[56px] items-center justify-center rounded-[10px] border border-[#123C32] bg-[#168568] px-6 text-[16px] font-bold text-white no-underline shadow-[4px_4px_0_#123C32]"
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded border-2 border-deep-forest bg-emerald px-6 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest sm:w-auto"
             >
               Get Started
             </Link>
@@ -423,25 +357,122 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-[#E3DCCB] pb-10 pt-8">
-        <svg aria-hidden="true" width="100%" height="14" className="mb-6 block">
-          <defs>
-            <pattern id="ft" width="28" height="14" patternUnits="userSpaceOnUse">
-              <path
-                d="M14 1 26 7 14 13 2 7Z"
-                fill="none"
-                stroke="#D9A441"
-                strokeWidth="1.5"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="14" fill="url(#ft)" />
-        </svg>
-        <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-5 text-[14px] text-[#55645D] md:px-8">
-          <strong className="text-[#123C32]">Wámi AI</strong>
-          <span>Every location has a way. Wámi finds it.</span>
-          <span>© 2026 Wámi AI</span>
+      {/* 4-Column Footer */}
+      <footer className="mt-auto border-t-2 border-deep-forest bg-soft-sand">
+        <AdireFooterBand />
+
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 lg:grid-cols-4 lg:gap-8 lg:px-8 lg:py-10">
+          {/* Brand Column */}
+          <div className="col-span-2 flex flex-col gap-1.5 pb-1 lg:col-span-1 lg:pb-0">
+            <Link href="/" className="inline-flex items-center">
+              <BrandMark size="sm" />
+            </Link>
+            <p className="mt-1.5 font-body text-body-sm text-muted-text">
+              Every location has a way. Wámi finds it.
+            </p>
+            <p className="mt-1 font-label text-label-sm text-deep-forest">
+              English · Yorùbá · Nigerian Pidgin · Hausa
+            </p>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex flex-col gap-1.5">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Navigation
+            </h3>
+            <Link href="/" className="font-body text-body-sm text-muted-text hover:text-deep-forest">
+              Home
+            </Link>
+            <a
+              href="#how-it-works"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              How it works
+            </a>
+            <a
+              href="#why-wami"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Why Wámi
+            </a>
+            <a
+              href="#languages"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Supported Languages
+            </a>
+          </div>
+
+          {/* Platform */}
+          <div className="flex flex-col gap-1.5">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Platform
+            </h3>
+            <Link
+              href="/sign-in"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Vendor Sign In
+            </Link>
+            <Link
+              href="/register"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Create Vendor Account
+            </Link>
+            <Link
+              href="/dashboard"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Vendor Dashboard
+            </Link>
+            <Link
+              href="/rider/deliveries"
+              className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+            >
+              Rider View
+            </Link>
+          </div>
+
+          {/* Legal & Trust */}
+          <div className="col-span-2 flex flex-col gap-1.5 lg:col-span-1">
+            <h3 className="mb-1 font-headline text-title-md font-bold text-deep-forest">
+              Legal &amp; Trust
+            </h3>
+            <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
+              <a
+                href="#why-wami"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Privacy Policy
+              </a>
+              <a
+                href="#why-wami"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Terms of Service
+              </a>
+              <a
+                href="#how-it-works"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                Location &amp; Voice Consent
+              </a>
+              <a
+                href="#health-heading"
+                className="font-body text-body-sm text-muted-text hover:text-deep-forest"
+              >
+                System Status
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-outline-variant">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 font-body text-body-sm text-muted-text sm:flex-row lg:px-8">
+            <span>© 2026 Wámi AI. All rights reserved.</span>
+            <span>Built for Nigerian deliveries.</span>
+          </div>
         </div>
       </footer>
     </div>
