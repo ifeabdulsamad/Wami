@@ -27,6 +27,10 @@
     box-shadow: 3px 4px 0px #123c32;
   }
 
+  .wami-card-shadow-gold {
+    box-shadow: 5px 6px 0px #d9a441;
+  }
+
   .wami-card-shadow-emerald {
     box-shadow: 4px 4px 0px #168568;
   }
@@ -63,6 +67,23 @@
 
   .adire-hero-pattern {
     background-color: #123c32;
-    background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpolygon points='36,6 66,36 36,66 6,36' stroke='%23168568' stroke-width='2'/%3E%3Cpolygon points='36,16 56,36 36,56 16,36' stroke='%23D9A441' stroke-width='2'/%3E%3Cpolygon points='36,26 46,36 36,46 26,36' stroke='%23168568' stroke-width='1.5'/%3E%3Ccircle cx='36' cy='36' r='3' fill='%23C87553'/%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23168568'/%3E%3Ccircle cx='66' cy='6' r='2.5' fill='%23168568'/%3E%3Ccircle cx='6' cy='66' r='2.5' fill='%23168568'/%3E%3Ccircle cx='66' cy='66' r='2.5' fill='%23168568'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpolygon points='32,4 60,32 32,60 4,32' stroke='%23168568' stroke-width='2.8' opacity='0.9'/%3E%3Cpolygon points='32,14 50,32 32,50 14,32' stroke='%23D9A441' stroke-width='2.6' opacity='0.85'/%3E%3Cpolygon points='32,23 41,32 32,41 23,32' stroke='%23168568' stroke-width='2.2' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23C87553' opacity='0.9'/%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='58' cy='6' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='6' cy='58' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='58' cy='58' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3C/g%3E%3C/svg%3E");
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.8) 14%, #000 32%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.8) 14%, #000 32%);
+  }
+
+  .adire-square-stripe {
+    height: 14px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      #123c32 0px,
+      #123c32 16px,
+      #d9a441 16px,
+      #d9a441 32px,
+      #c87553 32px,
+      #c87553 48px,
+      #168568 48px,
+      #168568 64px
+    );
   }
 }
