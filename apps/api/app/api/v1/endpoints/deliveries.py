@@ -78,21 +78,13 @@ async def create_delivery(
     vendor: Annotated[VendorContext, Depends(get_current_vendor)],
     repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[DeliverySummary]:
-    """Create a delivery with its customer and initial address."""
-    customer = await repo.create_customer(
+    """Create a delivery with its customer and initial address in one transaction."""
+    delivery = await repo.create_delivery_bundle(
         vendor_id=vendor.vendor_id,
-        full_name=payload.customer.full_name,
-        phone_number=payload.customer.phone_number,
-        preferred_language=payload.customer.preferred_language,
-    )
-    address = await repo.create_address(
-        customer_id=str(customer["id"]),
+        customer_full_name=payload.customer.full_name,
+        customer_phone_number=payload.customer.phone_number,
+        customer_preferred_language=payload.customer.preferred_language,
         original_description=payload.address.original_description,
-    )
-    delivery = await repo.create_delivery(
-        vendor_id=vendor.vendor_id,
-        customer_id=str(customer["id"]),
-        address_id=str(address["id"]),
         order_reference=payload.order_reference,
         delivery_notes=payload.delivery_notes,
     )
