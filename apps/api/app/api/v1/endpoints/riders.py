@@ -384,6 +384,21 @@ async def report_delivery_status(
     view = _delivery_view({**assignment, "deliveries": updated})
     if view is None:  # pragma: no cover - _delivery_view only returns None for a missing row
         raise HTTPException(status_code=404, detail="Delivery not found")
+    if (
+        closes_assignment(payload.status)
+        and hasattr(repo, "get_vendor")
+        and hasattr(repo, "create_notification")
+        and delivery.get("vendor_id")
+    ):
+        vendor_row = await repo.get_vendor(str(delivery["vendor_id"]))
+        if vendor_row and vendor_row.get("profile_id"):
+            await repo.create_notification(
+                profile_id=str(vendor_row["profile_id"]),
+                delivery_id=delivery_id,
+                title=f"Delivery {payload.status.replace('_', ' ')}",
+                message=f"{delivery['reference']} was marked {payload.status.replace('_', ' ')}.",
+                notification_type=f"delivery_{payload.status}",
+            )
     return ApiSuccess(message="Delivery status updated", data=view)
 
 
@@ -397,7 +412,8 @@ async def report_issue(
     repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[IssueReported]:
     """Record why the rider cannot complete this delivery. Does not end the assignment."""
-    await _assignment_for_rider(repo, rider.rider_id, delivery_id)
+    assignment = await _assignment_for_rider(repo, rider.rider_id, delivery_id)
+    delivery = assignment.get("deliveries") or {}
     note = require_issue_note(payload.note)
     reported_at = datetime.now(UTC)
     await repo.append_audit(
@@ -410,6 +426,20 @@ async def report_issue(
             metadata={"note": note},
         )
     )
+    if (
+        hasattr(repo, "get_vendor")
+        and hasattr(repo, "create_notification")
+        and delivery.get("vendor_id")
+    ):
+        vendor_row = await repo.get_vendor(str(delivery["vendor_id"]))
+        if vendor_row and vendor_row.get("profile_id"):
+            await repo.create_notification(
+                profile_id=str(vendor_row["profile_id"]),
+                delivery_id=delivery_id,
+                title="Rider reported an issue",
+                message=f"{delivery.get('reference', 'Delivery')}: {note}",
+                notification_type="delivery_issue_reported",
+            )
     return ApiSuccess(
         message="Issue reported",
         data=IssueReported(

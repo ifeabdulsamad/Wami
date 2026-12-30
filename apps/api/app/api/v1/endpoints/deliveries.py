@@ -218,6 +218,14 @@ async def assign_rider(
     )
 
     view = assignment_view({**assignment, "riders": rider})
+    if hasattr(repo, "create_notification") and rider.get("profile_id"):
+        await repo.create_notification(
+            profile_id=str(rider["profile_id"]),
+            delivery_id=delivery_id,
+            title="New delivery assigned",
+            message=f"{delivery['reference']} has been assigned to you.",
+            notification_type="rider_assigned",
+        )
     return ApiSuccess(message="Rider assigned", data=view)
 
 

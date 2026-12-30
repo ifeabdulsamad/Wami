@@ -472,3 +472,54 @@ class Repository:
                 "metadata": event.metadata,
             },
         )
+
+    # -- notifications -----------------------------------------------------
+
+    async def create_notification(
+        self,
+        *,
+        profile_id: str,
+        title: str,
+        message: str,
+        delivery_id: str | None = None,
+        notification_type: str | None = None,
+    ) -> dict[str, Any]:
+        row: dict[str, Any] = {
+            "profile_id": profile_id,
+            "title": title,
+            "message": message,
+        }
+        if delivery_id:
+            row["delivery_id"] = delivery_id
+        if notification_type:
+            row["notification_type"] = notification_type
+        return await self.client.insert("notifications", row)
+
+    async def list_notifications(
+        self,
+        profile_id: str,
+        *,
+        unread_only: bool = False,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        params: dict[str, str] = {
+            "profile_id": f"eq.{profile_id}",
+            "select": "*",
+            "order": "created_at.desc",
+            "limit": str(limit),
+            "offset": str(offset),
+        }
+        if unread_only:
+            params["is_read"] = "eq.false"
+        return await self.client.select("notifications", params)
+
+    async def get_notification(self, notification_id: str) -> dict[str, Any] | None:
+        return await self.client.select_one(
+            "notifications", {"id": f"eq.{notification_id}", "select": "*"}
+        )
+
+    async def mark_notification_read(self, notification_id: str) -> list[dict[str, Any]]:
+        return await self.client.update(
+            "notifications", {"id": f"eq.{notification_id}"}, {"is_read": True}
+        )

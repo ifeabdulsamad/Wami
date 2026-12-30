@@ -905,3 +905,55 @@ export async function escalateVerificationSession(
     return { ok: false, reason };
   }
 }
+
+export type NotificationItem = {
+  id: string;
+  delivery_id: string | null;
+  title: string;
+  message: string;
+  notification_type: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+/** Fetch the signed-in user's notifications and unread count. */
+export async function fetchNotifications(): Promise<
+  { ok: true; items: NotificationItem[]; unreadCount: number } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/notifications?limit=20`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{
+      data: { items: NotificationItem[]; unread_count: number };
+    }>(response);
+    return { ok: true, items: body.data.items, unreadCount: body.data.unread_count };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Mark one notification as read. */
+export async function markNotificationRead(
+  notificationId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/notifications/${encodeURIComponent(notificationId)}/read`,
+      {
+        method: "PATCH",
+        headers: await authHeaders(),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
