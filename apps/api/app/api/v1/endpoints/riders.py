@@ -39,7 +39,11 @@ from app.domain.rider import (
     require_issue_note,
     require_reportable_status,
 )
-from app.domain.verification import DeliveryStatus, transition_delivery_status
+from app.domain.verification import (
+    DeliveryStatus,
+    are_coords_expired,
+    transition_delivery_status,
+)
 from app.infra.postgrest import PostgrestError
 from app.infra.repository import Repository
 from app.infra.supabase_auth import AuthUser
@@ -77,8 +81,8 @@ def _public(rider: dict[str, Any]) -> RiderPublic:
 
 
 def _confirmed_destination(address: dict[str, Any]) -> ConfirmedDestination | None:
-    """Only a customer-confirmed address is shown as a destination to navigate to."""
-    if address.get("verification_status") != "confirmed":
+    """Only a customer-confirmed, non-expired address is shown as a destination."""
+    if address.get("verification_status") != "confirmed" or are_coords_expired(address):
         return None
     return ConfirmedDestination(
         formatted_address=address.get("formatted_address"),

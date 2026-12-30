@@ -103,6 +103,30 @@ class Repository:
             row["phone_number"] = phone_number
         return await self.client.insert("customers", row)
 
+    async def get_customer(self, customer_id: str) -> dict[str, Any] | None:
+        return await self.client.select_one(
+            "customers", {"id": f"eq.{customer_id}", "select": "*"}
+        )
+
+    async def list_customers(
+        self, vendor_id: str, *, limit: int = 50, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        return await self.client.select(
+            "customers",
+            {
+                "vendor_id": f"eq.{vendor_id}",
+                "select": "*",
+                "order": "created_at.desc",
+                "limit": str(limit),
+                "offset": str(offset),
+            },
+        )
+
+    async def update_customer(
+        self, customer_id: str, patch: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        return await self.client.update("customers", {"id": f"eq.{customer_id}"}, patch)
+
     async def create_address(
         self, *, customer_id: str, original_description: str
     ) -> dict[str, Any]:
