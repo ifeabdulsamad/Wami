@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 SupportedLanguage = Literal["en", "yo", "pcm", "ha"]
 
@@ -57,3 +57,32 @@ class DeliverySummary(BaseModel):
     created_at: str
     customer: dict[str, object]
     address: dict[str, object]
+
+
+class DeliveryUpdateRequest(BaseModel):
+    """Body of PATCH /api/v1/deliveries/{delivery_id}."""
+
+    order_reference: str | None = Field(default=None, max_length=100)
+    delivery_notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("order_reference", "delivery_notes")
+    @classmethod
+    def _blank_becomes_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class DeliveryCancelRequest(BaseModel):
+    """Optional cancellation reason for POST /api/v1/deliveries/{delivery_id}/cancel."""
+
+    reason: str | None = Field(default=None, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason_blank_becomes_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None

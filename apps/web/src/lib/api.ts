@@ -802,3 +802,158 @@ export async function updateMyVendor(input: {
     return { ok: false, reason };
   }
 }
+
+/** Update order_reference or delivery_notes on an active delivery. */
+export async function updateDelivery(
+  deliveryId: string,
+  input: { order_reference?: string | null; delivery_notes?: string | null },
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}`, {
+      method: "PATCH",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Cancel an eligible delivery (awaiting_address, address_confirmed, or assigned). */
+export async function cancelDelivery(
+  deliveryId: string,
+  reason?: string | null,
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/cancel`,
+      {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(reason ? { reason } : {}),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const err = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason: err };
+  }
+}
+
+export type VerificationHistoryItem = {
+  id: string;
+  delivery_id: string;
+  delivery_reference: string;
+  customer_name: string;
+  original_description: string;
+  verification_status: string;
+  session_status: string;
+  verification_method: string;
+  token_prefix: string;
+  customer_confirmed: boolean;
+  confirmed_by_channel: string | null;
+  confirmed_at: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+/** Session-by-session verification attempt log for the signed-in vendor. */
+export async function fetchVerificationHistory(): Promise<
+  { ok: true; items: VerificationHistoryItem[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/verification/history?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: VerificationHistoryItem[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Escalate an unresolved verification session to needs_review. */
+export async function escalateVerificationSession(
+  sessionId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/verification/sessions/${encodeURIComponent(sessionId)}/escalate`,
+      {
+        method: "POST",
+        headers: await authHeaders(),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export type NotificationItem = {
+  id: string;
+  delivery_id: string | null;
+  title: string;
+  message: string;
+  notification_type: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+/** Fetch the signed-in user's notifications and unread count. */
+export async function fetchNotifications(): Promise<
+  { ok: true; items: NotificationItem[]; unreadCount: number } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/notifications?limit=20`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{
+      data: { items: NotificationItem[]; unread_count: number };
+    }>(response);
+    return { ok: true, items: body.data.items, unreadCount: body.data.unread_count };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Mark one notification as read. */
+export async function markNotificationRead(
+  notificationId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/notifications/${encodeURIComponent(notificationId)}/read`,
+      {
+        method: "PATCH",
+        headers: await authHeaders(),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}

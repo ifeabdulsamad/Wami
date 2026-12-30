@@ -19,8 +19,46 @@
 
 /* Tactile offset-shadow system matching the approved Stitch designs. */
 @layer components {
+  .font-archivo {
+    font-family: "Archivo", "Plus Jakarta Sans", sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-display-title {
+    font-size: 2.125rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .section-display-title {
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-display-title {
+      font-size: 4.25rem;
+      line-height: 1.02;
+    }
+
+    .section-display-title {
+      font-size: 3rem;
+      line-height: 1.08;
+    }
+  }
+
   .wami-card-shadow {
     box-shadow: 4px 5px 0px #123c32;
+  }
+
+  .wami-card-shadow-landing {
+    box-shadow: 6px 6px 0px #123c32;
+  }
+
+  .wami-card-shadow-lg {
+    box-shadow: 8px 8px 0px #123c32;
   }
 
   .wami-card-shadow-sm {
@@ -28,7 +66,7 @@
   }
 
   .wami-card-shadow-gold {
-    box-shadow: 5px 6px 0px #d9a441;
+    box-shadow: 8px 8px 0px #d9a441;
   }
 
   .wami-card-shadow-emerald {
@@ -44,6 +82,24 @@
     box-shadow: 1px 1px 0px #123c32;
   }
 
+  .wami-btn-shadow-lg {
+    box-shadow: 4px 4px 0px #123c32;
+  }
+
+  .wami-btn-shadow-lg:active:not(:disabled) {
+    transform: translate(1px, 2px);
+    box-shadow: 2px 2px 0px #123c32;
+  }
+
+  .wami-btn-shadow-dark {
+    box-shadow: 4px 4px 0px #0b241d;
+  }
+
+  .wami-btn-shadow-dark:active:not(:disabled) {
+    transform: translate(1px, 2px);
+    box-shadow: 2px 2px 0px #0b241d;
+  }
+
   .wami-btn-shadow-gold {
     box-shadow: 2px 3px 0px #d9a441;
   }
@@ -51,6 +107,15 @@
   .wami-btn-shadow-gold:active:not(:disabled) {
     transform: translate(1px, 2px);
     box-shadow: 1px 1px 0px #d9a441;
+  }
+
+  .wami-btn-shadow-gold-lg {
+    box-shadow: 4px 4px 0px #d9a441;
+  }
+
+  .wami-btn-shadow-gold-lg:active:not(:disabled) {
+    transform: translate(1px, 2px);
+    box-shadow: 2px 2px 0px #d9a441;
   }
 
   .material-symbols-outlined {
@@ -67,23 +132,23 @@
 
   .adire-hero-pattern {
     background-color: #123c32;
-    background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpolygon points='32,4 60,32 32,60 4,32' stroke='%23168568' stroke-width='2.8' opacity='0.9'/%3E%3Cpolygon points='32,14 50,32 32,50 14,32' stroke='%23D9A441' stroke-width='2.6' opacity='0.85'/%3E%3Cpolygon points='32,23 41,32 32,41 23,32' stroke='%23168568' stroke-width='2.2' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23C87553' opacity='0.9'/%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='58' cy='6' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='6' cy='58' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3Ccircle cx='58' cy='58' r='2.5' fill='%23D9A441' opacity='0.75'/%3E%3C/g%3E%3C/svg%3E");
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.8) 14%, #000 32%);
-    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.8) 14%, #000 32%);
+    background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 4 68 36 36 68 4 36Z' fill='none' stroke='%232A7A64' stroke-width='3'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z' fill='%23D9A441'/%3E%3Cpath d='M36 28 44 36 36 44 28 36Z' fill='%23123C32'/%3E%3Ccircle cx='4' cy='4' r='4' fill='%23C87553'/%3E%3Ccircle cx='68' cy='4' r='4' fill='%23C87553'/%3E%3Ccircle cx='4' cy='68' r='4' fill='%23C87553'/%3E%3Ccircle cx='68' cy='68' r='4' fill='%23C87553'/%3E%3C/svg%3E");
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.75) 20%, #000 45%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.75) 20%, #000 45%);
   }
 
   .adire-square-stripe {
-    height: 14px;
+    height: 16px;
     background-image: repeating-linear-gradient(
       90deg,
-      #123c32 0px,
-      #123c32 16px,
-      #d9a441 16px,
-      #d9a441 32px,
-      #c87553 32px,
+      #d9a441 0px,
+      #d9a441 24px,
+      #123c32 24px,
+      #123c32 48px,
       #c87553 48px,
-      #168568 48px,
-      #168568 64px
+      #c87553 72px,
+      #168568 72px,
+      #168568 96px
     );
   }
 }

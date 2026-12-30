@@ -8,10 +8,12 @@ import { Icon, LANGUAGE_LABELS, MapPreview } from "@/components/ui/BrandPrimitiv
 import { DeliveryStatusBadge, VerificationBadge } from "@/components/ui/StatusBadge";
 import {
   assignRiderToDelivery,
+  cancelDelivery,
   fetchDelivery,
   fetchDeliveryAssignments,
   fetchRiders,
   startVerificationSession,
+  updateDelivery,
   type DeliverySummary,
   type RiderAssignment,
   type RiderProfile,
@@ -44,6 +46,17 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
   const [assignError, setAssignError] = useState<string | null>(null);
   const [assignSuccess, setAssignSuccess] = useState<string | null>(null);
 
+  const [editingNotes, setEditingNotes] = useState(false);
+  const [orderRefDraft, setOrderRefDraft] = useState("");
+  const [notesDraft, setNotesDraft] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     const [delRes, assignRes, ridersRes] = await Promise.all([
       fetchDelivery(deliveryId),
@@ -52,6 +65,8 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
     ]);
     if (delRes.ok) {
       setDelivery(delRes.delivery);
+      setOrderRefDraft(delRes.delivery.order_reference ?? "");
+      setNotesDraft(delRes.delivery.delivery_notes ?? "");
       setError(null);
     } else {
       setError(delRes.reason);
@@ -113,6 +128,37 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
     }
   }, [assignNotes, deliveryId, load, overrideReason, selectedRiderId]);
 
+  const handleSaveNotes = useCallback(async () => {
+    setEditBusy(true);
+    setEditError(null);
+    const res = await updateDelivery(deliveryId, {
+      order_reference: orderRefDraft.trim() || null,
+      delivery_notes: notesDraft.trim() || null,
+    });
+    setEditBusy(false);
+    if (res.ok) {
+      setDelivery(res.delivery);
+      setEditingNotes(false);
+    } else {
+      setEditError(res.reason);
+    }
+  }, [deliveryId, notesDraft, orderRefDraft]);
+
+  const handleCancelDelivery = useCallback(async () => {
+    setCancelBusy(true);
+    setCancelError(null);
+    const res = await cancelDelivery(deliveryId, cancelReason.trim() || null);
+    setCancelBusy(false);
+    if (res.ok) {
+      setDelivery(res.delivery);
+      setCancelOpen(false);
+      setCancelReason("");
+      await load();
+    } else {
+      setCancelError(res.reason);
+    }
+  }, [cancelReason, deliveryId, load]);
+
   const topLeft = (
     <Link
       href="/deliveries"
@@ -170,6 +216,11 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
     delivery.status === "awaiting_address" ||
     delivery.status === "address_confirmed" ||
     delivery.status === "assigned";
+  const canCancel = canAssign;
+  const canEdit =
+    delivery.status !== "delivered" &&
+    delivery.status !== "delivery_failed" &&
+    delivery.status !== "cancelled";
   const needsOverride = delivery.status === "awaiting_address" && !confirmed;
   const coords =
     delivery.address.latitude !== null && delivery.address.longitude !== null
@@ -237,8 +288,63 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
               <span>{activeAssignment ? "Reassign Rider" : "Assign Rider"}</span>
             </a>
           ) : null}
+          {canCancel ? (
+            <button
+              type="button"
+              onClick={() => setCancelOpen((open) => !open)}
+              className="inline-flex items-center gap-1.5 rounded border-2 border-deep-forest bg-terracotta-soft px-4 py-2 font-label text-label-lg text-on-terracotta-soft hover:bg-terracotta-tint"
+            >
+              <Icon name="cancel" className="text-title-md" />
+              <span>Cancel delivery</span>
+            </button>
+          ) : null}
         </div>
       </section>
+
+      {cancelOpen && canCancel ? (
+        <section
+          role="region"
+          aria-label="Cancel delivery confirmation"
+          className="flex flex-col gap-3 rounded-lg border-2 border-deep-forest bg-terracotta-soft p-5 text-on-terracotta-soft wami-card-shadow-sm"
+        >
+          <h2 className="font-headline text-headline-sm text-deep-forest">
+            Cancel {delivery.reference}?
+          </h2>
+          <p className="font-body text-body-sm">
+            {activeAssignment
+              ? "This will unassign the current rider and mark the delivery as cancelled."
+              : "This will mark the delivery as cancelled."}
+          </p>
+          <input
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="Optional cancellation reason (e.g. Customer rescheduled)"
+            className="rounded-md border-2 border-deep-forest bg-surface px-3.5 py-2 font-body text-body-md text-on-surface"
+          />
+          {cancelError ? (
+            <p role="alert" className="font-body text-body-sm text-deep-forest">
+              {cancelError}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={cancelBusy}
+              onClick={() => void handleCancelDelivery()}
+              className="rounded border-2 border-deep-forest bg-deep-forest px-4 py-2 font-label text-label-md text-on-deep-forest disabled:opacity-50"
+            >
+              {cancelBusy ? "Cancelling..." : "Confirm cancellation"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCancelOpen(false)}
+              className="rounded border-2 border-deep-forest bg-surface px-4 py-2 font-label text-label-md text-deep-forest"
+            >
+              Keep delivery
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {/* 4-Step Verification Progress Stepper */}
       <section
@@ -366,14 +472,86 @@ export function DeliveryDetail({ deliveryId }: { deliveryId: string }) {
             </section>
           ) : null}
 
-          {delivery.delivery_notes ? (
-            <section className="rounded-lg border-2 border-deep-forest bg-surface p-5 wami-card-shadow sm:p-6">
-              <h2 className="font-headline text-headline-sm text-deep-forest">Delivery notes</h2>
-              <p className="mt-2 font-body text-body-md text-on-surface">
-                {delivery.delivery_notes}
-              </p>
-            </section>
-          ) : null}
+          <section className="rounded-lg border-2 border-deep-forest bg-surface p-5 wami-card-shadow sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-headline text-headline-sm text-deep-forest">
+                Order &amp; delivery notes
+              </h2>
+              {canEdit && !editingNotes ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingNotes(true)}
+                  className="inline-flex items-center gap-1 rounded border border-deep-forest bg-warm-ivory px-3 py-1 font-label text-label-sm text-deep-forest hover:bg-soft-sand"
+                >
+                  <Icon name="edit" className="text-label-md" />
+                  <span>Edit</span>
+                </button>
+              ) : null}
+            </div>
+
+            {editingNotes ? (
+              <div className="mt-3 flex flex-col gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-deep-forest">
+                    Order reference
+                  </span>
+                  <input
+                    value={orderRefDraft}
+                    onChange={(e) => setOrderRefDraft(e.target.value)}
+                    placeholder="ORD-8821"
+                    className="rounded-md border-2 border-deep-forest bg-warm-ivory px-3 py-2 font-body text-body-md"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-deep-forest">Delivery notes</span>
+                  <textarea
+                    rows={3}
+                    value={notesDraft}
+                    onChange={(e) => setNotesDraft(e.target.value)}
+                    placeholder="Gate instructions, fragile item note..."
+                    className="rounded-md border-2 border-deep-forest bg-warm-ivory px-3 py-2 font-body text-body-md"
+                  />
+                </label>
+                {editError ? (
+                  <p role="alert" className="font-body text-body-sm text-on-terracotta-soft">
+                    {editError}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={editBusy}
+                    onClick={() => void handleSaveNotes()}
+                    className="rounded border-2 border-deep-forest bg-emerald px-4 py-1.5 font-label text-label-md text-on-emerald disabled:opacity-50"
+                  >
+                    {editBusy ? "Saving..." : "Save changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingNotes(false);
+                      setOrderRefDraft(delivery.order_reference ?? "");
+                      setNotesDraft(delivery.delivery_notes ?? "");
+                      setEditError(null);
+                    }}
+                    className="rounded border-2 border-deep-forest bg-surface px-4 py-1.5 font-label text-label-md text-deep-forest"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 flex flex-col gap-1.5 font-body text-body-md text-on-surface">
+                <p>
+                  <span className="font-label text-label-sm uppercase text-muted-text">
+                    Order ref:{" "}
+                  </span>
+                  {delivery.order_reference || "—"}
+                </p>
+                <p>{delivery.delivery_notes || "No delivery notes."}</p>
+              </div>
+            )}
+          </section>
 
           {/* Rider Assignment & History (wired to T-015 backend endpoints!) */}
           <section
