@@ -500,7 +500,7 @@ class Repository:
             "rider_id": f"eq.{rider_id}",
             "select": (
                 "*,deliveries(*,customers(id,full_name,phone_number,preferred_language),"
-                "addresses(*))"
+                "addresses(*,address_landmarks(id,landmark_name,landmark_type,relationship)))"
             ),
             "order": "assigned_at.desc",
         }
