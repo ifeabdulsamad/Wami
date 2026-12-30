@@ -576,12 +576,13 @@ export async function setRiderAvailability(
   }
 }
 
-/** Deliveries actively assigned to the signed in rider. */
-export async function fetchRiderDeliveries(): Promise<
-  { ok: true; items: RiderDelivery[] } | { ok: false; reason: string }
-> {
+/** Deliveries assigned to the signed in rider (active only, or including completed history). */
+export async function fetchRiderDeliveries(
+  includeCompleted = false,
+): Promise<{ ok: true; items: RiderDelivery[] } | { ok: false; reason: string }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/riders/me/deliveries?limit=50`, {
+    const query = includeCompleted ? "limit=50&include_completed=true" : "limit=50";
+    const response = await fetch(`${API_BASE_URL}/riders/me/deliveries?${query}`, {
       headers: await authHeaders(),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),

@@ -10,6 +10,7 @@ import { isAuthConfigured, signUpWithPassword } from "@/lib/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [role, setRole] = useState<"vendor" | "rider">("vendor");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,8 +49,10 @@ export default function RegisterPage() {
       setConfirmSent(true);
       return;
     }
-    router.push("/register/business");
+    router.push(role === "rider" ? "/register/rider" : "/register/business");
   }
+
+  const nextPath = role === "rider" ? "/register/rider" : "/register/business";
 
   return (
     <AuthShell>
@@ -59,18 +62,52 @@ export default function RegisterPage() {
       >
         <div className="flex flex-col gap-2">
           <span className="inline-flex self-start rounded-full bg-nigerian-gold px-3.5 py-1 font-label text-label-sm uppercase tracking-wider text-on-nigerian-gold">
-            Step 1 of 2 · New Vendor Account
+            {role === "rider"
+              ? "Step 1 of 2 · New Rider Account"
+              : "Step 1 of 2 · New Vendor Account"}
           </span>
           <h1
             id="reg-heading"
             className="font-headline text-headline-md text-deep-forest sm:text-headline-lg"
           >
-            Create your vendor account
+            {role === "rider" ? "Create your rider account" : "Create your vendor account"}
           </h1>
           <p className="font-body text-body-md text-muted-text text-pretty">
-            Start verifying customer delivery locations in minutes — no formal street addresses
-            required.
+            {role === "rider"
+              ? "Receive assigned deliveries with customer-confirmed pins, landmarks, and navigation."
+              : "Start verifying customer delivery locations in minutes — no formal street addresses required."}
           </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === "vendor"}
+            onClick={() => setRole("vendor")}
+            className={`flex items-center justify-center gap-2 rounded-md border-2 border-deep-forest px-3 py-2 font-label text-label-md transition-colors ${
+              role === "vendor"
+                ? "bg-deep-forest text-on-deep-forest"
+                : "bg-warm-ivory text-deep-forest hover:bg-soft-sand"
+            }`}
+          >
+            <Icon name="storefront" className="text-title-md" />
+            <span>Delivery Vendor</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === "rider"}
+            onClick={() => setRole("rider")}
+            className={`flex items-center justify-center gap-2 rounded-md border-2 border-deep-forest px-3 py-2 font-label text-label-md transition-colors ${
+              role === "rider"
+                ? "bg-deep-forest text-on-deep-forest"
+                : "bg-warm-ivory text-deep-forest hover:bg-soft-sand"
+            }`}
+          >
+            <Icon name="two_wheeler" className="text-title-md" />
+            <span>Delivery Rider</span>
+          </button>
         </div>
 
         {!configured ? (
@@ -95,12 +132,13 @@ export default function RegisterPage() {
                 </h2>
                 <p className="mt-1 font-body text-body-md">
                   We created the account for <strong>{email.trim()}</strong>. Confirm the address
-                  using the link in the email, then sign in to finish registering your business.
+                  using the link in the email, then sign in to finish{" "}
+                  {role === "rider" ? "setting up your rider profile" : "registering your business"}.
                 </p>
               </div>
             </div>
             <Link
-              href="/sign-in"
+              href={`/sign-in?next=${encodeURIComponent(nextPath)}`}
               className="inline-flex w-full items-center justify-center rounded border-2 border-deep-forest bg-emerald px-5 py-2.5 font-label text-label-lg text-on-emerald wami-btn-shadow hover:bg-deep-forest"
             >
               Go to sign in
@@ -216,12 +254,18 @@ export default function RegisterPage() {
                 {submitting ? (
                   <Icon name="progress_activity" className="animate-spin text-title-md" />
                 ) : null}
-                <span>{submitting ? "Creating account..." : "Continue to business details"}</span>
+                <span>
+                  {submitting
+                    ? "Creating account..."
+                    : role === "rider"
+                      ? "Continue to rider details"
+                      : "Continue to business details"}
+                </span>
               </button>
             </form>
 
             <div className="border-t border-outline-variant pt-4 text-center font-body text-body-sm text-muted-text">
-              Already have a vendor account?{" "}
+              Already have an account?{" "}
               <Link
                 href="/sign-in"
                 className="font-label text-label-md text-deep-forest underline hover:text-emerald"
