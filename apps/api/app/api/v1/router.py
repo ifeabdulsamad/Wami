@@ -8,6 +8,7 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
     addresses,
+    admin,
     auth,
     deliveries,
     health,
@@ -31,3 +32,4 @@ api_router.include_router(verification.session_router)
 api_router.include_router(public_verify.router)
 api_router.include_router(riders.router)
 api_router.include_router(notifications.router)
+api_router.include_router(admin.router)

@@ -957,3 +957,131 @@ export async function markNotificationRead(
     return { ok: false, reason };
   }
 }
+
+export type AdminVendorItem = {
+  id: string;
+  profile_id: string;
+  business_name: string;
+  business_phone: string | null;
+  business_email: string | null;
+  default_language: string;
+  is_active: boolean;
+  owner_name: string | null;
+  created_at: string;
+};
+
+export type AuditLogItem = {
+  id: string;
+  actor_id: string | null;
+  actor_role: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+};
+
+export type AdminOverview = {
+  total_vendors: number;
+  active_vendors: number;
+  total_riders: number;
+  available_riders: number;
+  total_deliveries: number;
+  confirmed_deliveries: number;
+  recent_audit_logs: AuditLogItem[];
+};
+
+export async function fetchAdminOverview(): Promise<
+  { ok: true; overview: AdminOverview } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/overview`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: AdminOverview }>(response);
+    return { ok: true, overview: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function fetchAdminVendors(): Promise<
+  { ok: true; items: AdminVendorItem[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/vendors?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: AdminVendorItem[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function setAdminVendorStatus(
+  vendorId: string,
+  isActive: boolean,
+): Promise<{ ok: true; vendor: AdminVendorItem } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/admin/vendors/${encodeURIComponent(vendorId)}/status`,
+      {
+        method: "PATCH",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ is_active: isActive }),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: AdminVendorItem }>(response);
+    return { ok: true, vendor: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function fetchAdminRiders(): Promise<
+  { ok: true; items: RiderProfile[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/riders?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: RiderProfile[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+export async function fetchAdminAuditLogs(): Promise<
+  { ok: true; items: AuditLogItem[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/audit-logs?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: AuditLogItem[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
