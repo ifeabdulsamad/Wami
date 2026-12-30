@@ -523,3 +523,61 @@ class Repository:
         return await self.client.update(
             "notifications", {"id": f"eq.{notification_id}"}, {"is_read": True}
         )
+
+    # -- admin -------------------------------------------------------------
+
+    async def list_all_vendors(
+        self, *, limit: int = 50, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        return await self.client.select(
+            "vendors",
+            {
+                "select": "*,profiles(full_name,email,phone_number)",
+                "order": "created_at.desc",
+                "limit": str(limit),
+                "offset": str(offset),
+            },
+        )
+
+    async def list_all_deliveries(
+        self, *, limit: int = 100, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        return await self.client.select(
+            "deliveries",
+            {
+                "select": "id,reference,status,vendor_id,created_at,addresses(verification_status)",
+                "order": "created_at.desc",
+                "limit": str(limit),
+                "offset": str(offset),
+            },
+        )
+
+    async def list_audit_logs(
+        self, *, action: str | None = None, limit: int = 50, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        params: dict[str, str] = {
+            "select": "*",
+            "order": "created_at.desc",
+            "limit": str(limit),
+            "offset": str(offset),
+        }
+        if action:
+            params["action"] = f"eq.{action}"
+        return await self.client.select("audit_logs", params)
+
+    async def list_failed_calls(
+        self, *, limit: int = 50, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        return await self.client.select(
+            "voice_calls",
+            {
+                "call_status": "in.(failed,no_answer,busy,incomplete)",
+                "select": (
+                    "id,conversation_id,verification_session_id,provider,"
+                    "call_status,failure_reason,duration_seconds,created_at"
+                ),
+                "order": "created_at.desc",
+                "limit": str(limit),
+                "offset": str(offset),
+            },
+        )

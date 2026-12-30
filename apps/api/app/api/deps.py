@@ -81,6 +81,18 @@ class RiderContext:
 
 
 @dataclass(frozen=True)
+class AdminContext:
+    """The authenticated platform administrator."""
+
+    profile: dict[str, Any]
+    identity_source: IdentitySource = "access_token"
+
+    @property
+    def profile_id(self) -> str:
+        return str(self.profile["id"])
+
+
+@dataclass(frozen=True)
 class SessionContext:
     """A verification session reached through its scoped token."""
 
@@ -280,6 +292,17 @@ async def get_current_rider(
         rider=actor.rider,
         identity_source=actor.identity_source,
     )
+
+
+async def get_current_admin(
+    actor: Annotated[Actor, Depends(get_current_actor)],
+) -> AdminContext:
+    """Authorize platform admin routes using profiles.role == 'admin'."""
+    if actor.profile.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    if not actor.profile.get("is_active", True):
+        raise HTTPException(status_code=403, detail="This account is disabled")
+    return AdminContext(profile=actor.profile, identity_source=actor.identity_source)
 
 
 async def get_verification_session(

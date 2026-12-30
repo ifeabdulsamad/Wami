@@ -41,6 +41,11 @@ export default function SignInPage() {
     const me = await fetchAuthMe();
     setSubmitting(false);
 
+    if (me.ok && me.me.role === "admin") {
+      setSuccessMessage("Signed in. Opening admin portal...");
+      router.push("/admin");
+      return;
+    }
     if (me.ok && me.me.role === "rider") {
       setSuccessMessage("Signed in. Opening your rider deliveries...");
       router.push("/rider/deliveries");
