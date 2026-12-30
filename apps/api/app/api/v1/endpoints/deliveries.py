@@ -21,9 +21,16 @@ from app.api.deps import VendorContext, get_current_vendor, get_repository
 from app.api.v1.endpoints.riders import assignment_view
 from app.domain.audit import build_audit_event
 from app.domain.rider import assignment_override, require_rider_assignable
+from app.domain.verification import DeliveryStatus, transition_delivery_status
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
-from app.schemas.deliveries import DeliveryCreateRequest, DeliveryList, DeliverySummary
+from app.schemas.deliveries import (
+    DeliveryCancelRequest,
+    DeliveryCreateRequest,
+    DeliveryList,
+    DeliverySummary,
+    DeliveryUpdateRequest,
+)
 from app.schemas.riders import (
     AssignmentList,
     AssignmentView,
@@ -211,6 +218,14 @@ async def assign_rider(
     )
 
     view = assignment_view({**assignment, "riders": rider})
+    if hasattr(repo, "create_notification") and rider.get("profile_id"):
+        await repo.create_notification(
+            profile_id=str(rider["profile_id"]),
+            delivery_id=delivery_id,
+            title="New delivery assigned",
+            message=f"{delivery['reference']} has been assigned to you.",
+            notification_type="rider_assigned",
+        )
     return ApiSuccess(message="Rider assigned", data=view)
 
 
@@ -230,4 +245,93 @@ async def list_rider_assignments(
         message="Rider assignments",
         data=AssignmentList(items=[assignment_view(row) for row in rows]),
         meta={"count": len(rows)},
+    )
+
+
+@router.patch("/{delivery_id}", response_model=ApiSuccess[DeliverySummary])
+async def update_delivery(
+    delivery_id: str,
+    payload: DeliveryUpdateRequest,
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
+) -> ApiSuccess[DeliverySummary]:
+    """Update order_reference or delivery_notes on a non-terminal delivery."""
+    delivery = await repo.get_delivery(delivery_id)
+    if delivery is None or str(delivery["vendor_id"]) != vendor.vendor_id:
+        raise HTTPException(status_code=404, detail="Delivery not found")
+
+    if str(delivery["status"]) in ("delivered", "delivery_failed", "cancelled"):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot edit a delivery in status '{delivery['status']}'",
+        )
+
+    patch = payload.model_dump(exclude_unset=True)
+    if not patch:
+        raise HTTPException(status_code=400, detail="No delivery fields provided to update")
+
+    await repo.update_delivery(delivery_id, patch)
+    await repo.append_audit(
+        build_audit_event(
+            action="delivery.updated",
+            entity_type="deliveries",
+            entity_id=delivery_id,
+            actor_role="vendor",
+            actor_id=vendor.profile_id,
+            metadata={"fields": sorted(patch.keys())},
+        )
+    )
+
+    updated = await repo.get_delivery(delivery_id)
+    return ApiSuccess(message="Delivery updated", data=_summary(updated or {**delivery, **patch}))
+
+
+@router.post("/{delivery_id}/cancel", response_model=ApiSuccess[DeliverySummary])
+async def cancel_delivery(
+    delivery_id: str,
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
+    payload: DeliveryCancelRequest | None = None,
+) -> ApiSuccess[DeliverySummary]:
+    """Cancel an eligible delivery, freeing any actively assigned rider."""
+    delivery = await repo.get_delivery(delivery_id)
+    if delivery is None or str(delivery["vendor_id"]) != vendor.vendor_id:
+        raise HTTPException(status_code=404, detail="Delivery not found")
+
+    current = DeliveryStatus(str(delivery["status"]))
+    address = delivery.get("addresses") or {}
+    transition_delivery_status(
+        current,
+        DeliveryStatus.CANCELLED,
+        verified_address=address.get("verification_status") == "confirmed",
+    )
+
+    now = datetime.now(UTC).isoformat()
+    active_assignment = await repo.get_active_assignment(delivery_id)
+    if active_assignment is not None:
+        await repo.update_assignment(
+            str(active_assignment["id"]),
+            {"status": "unassigned", "ended_at": now},
+        )
+        await repo.update_rider(
+            str(active_assignment["rider_id"]),
+            {"availability_status": "available"},
+        )
+
+    await repo.update_delivery(delivery_id, {"status": "cancelled", "rider_id": None})
+    await repo.append_audit(
+        build_audit_event(
+            action="delivery.cancelled",
+            entity_type="deliveries",
+            entity_id=delivery_id,
+            actor_role="vendor",
+            actor_id=vendor.profile_id,
+            metadata={"from": str(current), "reason": payload.reason if payload else None},
+        )
+    )
+
+    updated = await repo.get_delivery(delivery_id)
+    return ApiSuccess(
+        message="Delivery cancelled",
+        data=_summary(updated or {**delivery, "status": "cancelled"}),
     )

@@ -94,3 +94,35 @@ class ConfirmationResult(BaseModel):
     latitude: float
     longitude: float
     confirmed_candidate_id: UUID
+
+
+class VerificationHistoryItem(BaseModel):
+    """One verification session attempt as shown in Verification History."""
+
+    id: UUID
+    delivery_id: UUID
+    delivery_reference: str
+    customer_name: str
+    original_description: str
+    verification_status: str
+    session_status: str
+    verification_method: str
+    token_prefix: str
+    customer_confirmed: bool
+    confirmed_by_channel: str | None = None
+    confirmed_at: str | None = None
+    expires_at: str
+    revoked_at: str | None = None
+    created_at: str
+
+
+class VerificationHistoryList(BaseModel):
+    items: list[VerificationHistoryItem]
+    limit: int
+    offset: int
+
+
+class EscalateResult(BaseModel):
+    session_id: UUID
+    session_status: str
+    verification_status: str
