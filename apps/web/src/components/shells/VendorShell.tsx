@@ -17,6 +17,7 @@ import { isAuthConfigured, signOut } from "@/lib/auth";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "grid_view" },
   { href: "/deliveries", label: "Deliveries", icon: "local_shipping" },
+  { href: "/riders", label: "Riders", icon: "two_wheeler" },
   { href: "/verification-history", label: "Verification History", icon: "history" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ] as const;
