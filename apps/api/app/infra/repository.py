@@ -218,6 +218,31 @@ class Repository:
             "verification_sessions", {"id": f"eq.{session_id}"}, patch
         )
 
+    async def list_verification_sessions_for_vendor(
+        self,
+        vendor_id: str,
+        *,
+        session_status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Session-by-session verification attempt log scoped to one vendor."""
+        params: dict[str, str] = {
+            "select": (
+                "id,delivery_id,address_id,session_status,verification_method,token_prefix,"
+                "customer_confirmed,confirmed_by_channel,confirmed_at,expires_at,revoked_at,"
+                "created_at,deliveries!inner(id,reference,vendor_id,status,"
+                "customers(full_name),addresses(id,original_description,verification_status))"
+            ),
+            "deliveries.vendor_id": f"eq.{vendor_id}",
+            "order": "created_at.desc",
+            "limit": str(limit),
+            "offset": str(offset),
+        }
+        if session_status:
+            params["session_status"] = f"eq.{session_status}"
+        return await self.client.select("verification_sessions", params)
+
     async def update_address(self, address_id: str, patch: dict[str, Any]) -> list[dict[str, Any]]:
         return await self.client.update("addresses", {"id": f"eq.{address_id}"}, patch)
 

@@ -847,3 +847,61 @@ export async function cancelDelivery(
     return { ok: false, reason: err };
   }
 }
+
+export type VerificationHistoryItem = {
+  id: string;
+  delivery_id: string;
+  delivery_reference: string;
+  customer_name: string;
+  original_description: string;
+  verification_status: string;
+  session_status: string;
+  verification_method: string;
+  token_prefix: string;
+  customer_confirmed: boolean;
+  confirmed_by_channel: string | null;
+  confirmed_at: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+/** Session-by-session verification attempt log for the signed-in vendor. */
+export async function fetchVerificationHistory(): Promise<
+  { ok: true; items: VerificationHistoryItem[] } | { ok: false; reason: string }
+> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/verification/history?limit=50`, {
+      headers: await authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: { items: VerificationHistoryItem[] } }>(response);
+    return { ok: true, items: body.data.items };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Escalate an unresolved verification session to needs_review. */
+export async function escalateVerificationSession(
+  sessionId: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/verification/sessions/${encodeURIComponent(sessionId)}/escalate`,
+      {
+        method: "POST",
+        headers: await authHeaders(),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
