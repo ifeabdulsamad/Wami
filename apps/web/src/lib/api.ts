@@ -802,3 +802,48 @@ export async function updateMyVendor(input: {
     return { ok: false, reason };
   }
 }
+
+/** Update order_reference or delivery_notes on an active delivery. */
+export async function updateDelivery(
+  deliveryId: string,
+  input: { order_reference?: string | null; delivery_notes?: string | null },
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}`, {
+      method: "PATCH",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Cancel an eligible delivery (awaiting_address, address_confirmed, or assigned). */
+export async function cancelDelivery(
+  deliveryId: string,
+  reason?: string | null,
+): Promise<{ ok: true; delivery: DeliverySummary } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/deliveries/${encodeURIComponent(deliveryId)}/cancel`,
+      {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(reason ? { reason } : {}),
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: DeliverySummary }>(response);
+    return { ok: true, delivery: body.data };
+  } catch (error) {
+    const err = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason: err };
+  }
+}
