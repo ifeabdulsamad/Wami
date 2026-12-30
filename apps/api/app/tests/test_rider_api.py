@@ -763,3 +763,41 @@ def test_a_short_issue_note_is_refused_and_a_real_one_is_recorded(
     assert real.json()["data"]["note"] == "the gate was locked by security and nobody answered"
     assert repo.audit[-1].action == "delivery.issue_reported"
     assert repo.deliveries[DELIVERY_ID]["status"] == "assigned"  # reporting does not end the job
+
+
+def test_include_completed_lists_finished_deliveries_and_excludes_reassigned(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _repo()
+    client = _client(monkeypatch, repo=repo)
+    _assign(client)
+    for status in ("picked_up", "in_transit", "arrived", "delivered"):
+        client.post(
+            f"/api/v1/riders/me/deliveries/{DELIVERY_ID}/status", json={"status": status}
+        )
+
+    other_delivery_id = str(uuid4())
+    repo.deliveries[other_delivery_id] = {
+        **repo.deliveries[DELIVERY_ID],
+        "id": other_delivery_id,
+        "reference": "WAMI-2026-00002",
+        "status": "address_confirmed",
+        "rider_id": None,
+    }
+    _assign(client, delivery_id=other_delivery_id, rider_id=RIDER_ID)
+    _assign(client, delivery_id=other_delivery_id, rider_id=OTHER_RIDER_ID)
+
+    active_only = client.get("/api/v1/riders/me/deliveries")
+    with_history = client.get("/api/v1/riders/me/deliveries?include_completed=true")
+    detail = client.get(f"/api/v1/riders/me/deliveries/{DELIVERY_ID}")
+    reassigned_detail = client.get(f"/api/v1/riders/me/deliveries/{other_delivery_id}")
+
+    assert active_only.status_code == 200
+    assert active_only.json()["data"]["items"] == []
+    assert with_history.status_code == 200
+    items = with_history.json()["data"]["items"]
+    assert [item["id"] for item in items] == [DELIVERY_ID]
+    assert items[0]["status"] == "delivered"
+    assert detail.status_code == 200
+    assert detail.json()["data"]["status"] == "delivered"
+    assert reassigned_detail.status_code == 404

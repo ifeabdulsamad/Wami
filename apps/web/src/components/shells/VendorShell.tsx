@@ -10,12 +10,14 @@ import {
   BrandMark,
   Icon,
 } from "@/components/ui/BrandPrimitives";
+import { NotificationBell } from "@/components/ui/NotificationBell";
 import { fetchAuthMe, type AuthMe } from "@/lib/api";
 import { isAuthConfigured, signOut } from "@/lib/auth";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "grid_view" },
   { href: "/deliveries", label: "Deliveries", icon: "local_shipping" },
+  { href: "/riders", label: "Riders", icon: "two_wheeler" },
   { href: "/verification-history", label: "Verification History", icon: "history" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ] as const;
@@ -161,6 +163,7 @@ export function VendorShell({
                 <span>Sign out</span>
               </button>
             ) : null}
+            <NotificationBell />
             <span
               title={identity?.vendor?.business_name || identity?.full_name || "Vendor"}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border-2 border-deep-forest bg-muted-sage font-label text-label-md text-on-muted-sage"

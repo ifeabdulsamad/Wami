@@ -21,8 +21,11 @@ const AVAILABILITY_LABELS: Record<string, string> = {
   busy: "Busy",
 };
 
+const TERMINAL_STATUSES = new Set(["delivered", "delivery_failed"]);
+
 export function RiderDeliveries() {
   const [phase, setPhase] = useState<"loading" | "ready" | "register" | "error">("loading");
+  const [tab, setTab] = useState<"active" | "history">("active");
   const [rider, setRider] = useState<RiderProfile | null>(null);
   const [items, setItems] = useState<RiderDelivery[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
@@ -35,7 +38,7 @@ export function RiderDeliveries() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const loadDeliveries = useCallback(async () => {
-    const result = await fetchRiderDeliveries();
+    const result = await fetchRiderDeliveries(true);
     if (result.ok) {
       setItems(result.items);
       setProblem(null);
@@ -97,9 +100,13 @@ export function RiderDeliveries() {
     }
   }, [fullName, loadDeliveries, phone, vehicleRegistration, vehicleType]);
 
+  const activeItems = items.filter((item) => !TERMINAL_STATUSES.has(item.status));
+  const historyItems = items.filter((item) => TERMINAL_STATUSES.has(item.status));
+  const visibleItems = tab === "active" ? activeItems : historyItems;
+
   const subtitle =
     phase === "ready"
-      ? `${items.length} ${items.length === 1 ? "delivery" : "deliveries"} assigned`
+      ? `${activeItems.length} ${activeItems.length === 1 ? "delivery" : "deliveries"} assigned`
       : "Rider Portal";
 
   if (phase === "loading") {
@@ -254,17 +261,48 @@ export function RiderDeliveries() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-headline text-headline-sm text-deep-forest">Assigned deliveries</h2>
-        {items.length === 0 ? (
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-headline text-headline-sm text-deep-forest">
+            {tab === "active" ? "Assigned deliveries" : "Completed & failed"}
+          </h2>
+          <div className="inline-flex rounded-md border-2 border-deep-forest bg-surface p-0.5">
+            <button
+              type="button"
+              onClick={() => setTab("active")}
+              className={`rounded px-3 py-1 font-label text-label-sm transition-colors ${
+                tab === "active"
+                  ? "bg-deep-forest text-on-deep-forest"
+                  : "text-deep-forest hover:bg-soft-sand"
+              }`}
+            >
+              Active ({activeItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("history")}
+              className={`rounded px-3 py-1 font-label text-label-sm transition-colors ${
+                tab === "history"
+                  ? "bg-deep-forest text-on-deep-forest"
+                  : "text-deep-forest hover:bg-soft-sand"
+              }`}
+            >
+              History ({historyItems.length})
+            </button>
+          </div>
+        </div>
+
+        {visibleItems.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-deep-forest bg-surface p-8 text-center">
             <Icon name="two_wheeler" className="text-display-lg-mobile text-muted-text" />
             <p className="font-body text-body-md text-muted-text">
-              Nothing assigned to you right now.
+              {tab === "active"
+                ? "Nothing assigned to you right now."
+                : "No completed or failed deliveries yet."}
             </p>
           </div>
         ) : (
           <ul className="flex flex-col gap-4">
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/rider/deliveries/${item.id}`}

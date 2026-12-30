@@ -16,12 +16,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.deps import get_auth_user, get_repository
+from app.api.deps import VendorContext, get_auth_user, get_current_vendor, get_repository
 from app.domain.audit import build_audit_event
 from app.infra.postgrest import PostgrestError
 from app.infra.repository import Repository
 from app.infra.supabase_auth import AuthUser
-from app.schemas.auth import VendorCreateRequest, VendorPublic
+from app.schemas.auth import VendorCreateRequest, VendorPublic, VendorUpdateRequest
 from app.schemas.common import ApiSuccess
 
 router = APIRouter(prefix="/vendors", tags=["vendors"])
@@ -103,3 +103,39 @@ async def create_vendor(
     )
 
     return ApiSuccess(message="Vendor registered", data=_public(vendor))
+
+
+@router.get("/me", response_model=ApiSuccess[VendorPublic])
+async def get_own_vendor(
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+) -> ApiSuccess[VendorPublic]:
+    """Return the calling vendor's business profile."""
+    return ApiSuccess(message="Vendor profile", data=_public(vendor.vendor))
+
+
+@router.patch("/me", response_model=ApiSuccess[VendorPublic])
+async def update_own_vendor(
+    payload: VendorUpdateRequest,
+    vendor: Annotated[VendorContext, Depends(get_current_vendor)],
+    repo: Annotated[Repository, Depends(get_repository)],
+) -> ApiSuccess[VendorPublic]:
+    """Update the calling vendor's business details."""
+    patch = payload.model_dump(exclude_unset=True)
+    if not patch:
+        raise HTTPException(status_code=400, detail="No vendor fields provided to update")
+
+    updated_rows = await repo.update_vendor(vendor.vendor_id, patch)
+    updated = updated_rows[0] if updated_rows else {**vendor.vendor, **patch}
+
+    await repo.append_audit(
+        build_audit_event(
+            action="vendor.updated",
+            entity_type="vendors",
+            entity_id=vendor.vendor_id,
+            actor_role="vendor",
+            actor_id=vendor.profile_id,
+            metadata={"fields": sorted(patch.keys())},
+        )
+    )
+
+    return ApiSuccess(message="Vendor profile updated", data=_public(updated))
