@@ -299,12 +299,32 @@ async def set_own_availability(
 async def list_own_deliveries(
     rider: Annotated[RiderContext, Depends(get_current_rider)],
     repo: Annotated[Repository, Depends(get_repository)],
+    include_completed: bool = Query(default=False),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> ApiSuccess[RiderDeliveryList]:
-    """Deliveries actively assigned to the caller, newest assignment first."""
-    assignments = await repo.list_rider_assignments(rider.rider_id, status="active")
-    views = [view for row in assignments if (view := _delivery_view(row)) is not None]
+    """Deliveries assigned to the caller, newest assignment first.
+
+    By default only active assignments are returned. Pass ``include_completed=true`` to
+    also include finished deliveries (``delivered`` / ``delivery_failed``) that this rider
+    closed; assignments that were ``reassigned`` away to another rider remain excluded.
+    """
+    if include_completed:
+        assignments = await repo.list_rider_assignments(rider.rider_id, status=None)
+        filtered = [
+            row
+            for row in assignments
+            if row.get("status") == "active"
+            or (
+                row.get("status") == "unassigned"
+                and (row.get("deliveries") or {}).get("status")
+                in ("delivered", "delivery_failed")
+            )
+        ]
+    else:
+        filtered = await repo.list_rider_assignments(rider.rider_id, status="active")
+
+    views = [view for row in filtered if (view := _delivery_view(row)) is not None]
     page = views[offset : offset + limit]
     return ApiSuccess(
         message="Your deliveries",
@@ -319,7 +339,20 @@ async def get_own_delivery(
     rider: Annotated[RiderContext, Depends(get_current_rider)],
     repo: Annotated[Repository, Depends(get_repository)],
 ) -> ApiSuccess[RiderDelivery]:
-    assignment = await _assignment_for_rider(repo, rider.rider_id, delivery_id)
+    assignments = await repo.list_rider_assignments(rider.rider_id, status=None)
+    assignment: dict[str, Any] | None = None
+    for candidate in assignments:
+        delivery = candidate.get("deliveries") or {}
+        if str(delivery.get("id")) != delivery_id or str(candidate["rider_id"]) != rider.rider_id:
+            continue
+        if candidate.get("status") == "active" or (
+            candidate.get("status") == "unassigned"
+            and delivery.get("status") in ("delivered", "delivery_failed")
+        ):
+            assignment = candidate
+            break
+    if assignment is None:
+        raise HTTPException(status_code=404, detail="Delivery not found")
     view = _delivery_view(assignment)
     if view is None:
         raise HTTPException(status_code=404, detail="Delivery not found")
