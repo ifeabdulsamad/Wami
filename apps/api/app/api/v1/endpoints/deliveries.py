@@ -21,7 +21,11 @@ from app.api.deps import VendorContext, get_current_vendor, get_repository
 from app.api.v1.endpoints.riders import assignment_view
 from app.domain.audit import build_audit_event
 from app.domain.rider import assignment_override, require_rider_assignable
-from app.domain.verification import DeliveryStatus, transition_delivery_status
+from app.domain.verification import (
+    DeliveryStatus,
+    are_coords_expired,
+    transition_delivery_status,
+)
 from app.infra.repository import Repository
 from app.schemas.common import ApiSuccess
 from app.schemas.deliveries import (
@@ -43,6 +47,7 @@ router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 def _summary(delivery: dict[str, Any]) -> DeliverySummary:
     customer = delivery.get("customers") or {}
     address = delivery.get("addresses") or {}
+    expired = are_coords_expired(address)
     return DeliverySummary(
         id=delivery["id"],
         reference=delivery["reference"],
@@ -58,9 +63,11 @@ def _summary(delivery: dict[str, Any]) -> DeliverySummary:
         address={
             "id": address.get("id"),
             "original_description": address.get("original_description"),
-            "verification_status": address.get("verification_status"),
-            "latitude": address.get("latitude"),
-            "longitude": address.get("longitude"),
+            "verification_status": (
+                "needs_review" if expired else address.get("verification_status")
+            ),
+            "latitude": None if expired else address.get("latitude"),
+            "longitude": None if expired else address.get("longitude"),
         },
     )
 

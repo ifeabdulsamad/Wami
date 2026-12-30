@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     addresses,
     admin,
     auth,
+    customers,
     deliveries,
     health,
     notifications,
@@ -25,6 +26,7 @@ api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(profiles.router)
 api_router.include_router(vendors.router)
+api_router.include_router(customers.router)
 api_router.include_router(addresses.router)
 api_router.include_router(deliveries.router)
 api_router.include_router(verification.router)

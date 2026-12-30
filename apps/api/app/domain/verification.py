@@ -16,7 +16,9 @@ Transition tables are defined in Docs/STATE_MACHINES.md. Change them there first
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Any
 
 from app.domain.errors import ActorNotPermitted, ConfirmationRequired
 from app.domain.transitions import require_transition
@@ -449,3 +451,26 @@ def transition_delivery_status(
         target=str(target),
     )
     return target
+
+
+def are_coords_expired(
+    address: dict[str, Any], *, now: datetime | None = None
+) -> bool:
+    """True when cached provider coordinates passed coords_expires_at (ADR-008 D-4).
+
+    Customer GPS pins never expire. Stale provider coordinates must never be presented
+    as a confirmed destination.
+    """
+    if not address or address.get("source") == "customer_gps":
+        return False
+    raw = address.get("coords_expires_at")
+    if not raw:
+        return False
+    try:
+        expires_at = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=UTC)
+    current = now or datetime.now(UTC)
+    return expires_at <= current
