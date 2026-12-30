@@ -83,10 +83,12 @@ export function AdireSidebarMotif() {
 /** Wámi AI location-pin brand mark. */
 export function BrandMark({
   inverted = false,
+  label = "Wámi AI",
   subtitle,
   size = "md",
 }: {
   inverted?: boolean;
+  label?: string;
   subtitle?: string;
   size?: "sm" | "md";
 }) {
@@ -109,7 +111,7 @@ export function BrandMark({
         </span>
       </span>
       <span className="flex flex-col leading-tight">
-        <span className={`font-headline text-headline-sm ${textClass}`}>Wámi AI</span>
+        <span className={`font-headline text-headline-sm ${textClass}`}>{label}</span>
         {subtitle ? <span className={`font-body text-body-sm ${subClass}`}>{subtitle}</span> : null}
       </span>
     </span>

@@ -84,12 +84,19 @@ def _confirmed_destination(address: dict[str, Any]) -> ConfirmedDestination | No
     """Only a customer-confirmed, non-expired address is shown as a destination."""
     if address.get("verification_status") != "confirmed" or are_coords_expired(address):
         return None
+    raw_landmarks = address.get("address_landmarks") or []
+    landmarks = [
+        str(item["landmark_name"])
+        for item in raw_landmarks
+        if isinstance(item, dict) and item.get("landmark_name")
+    ]
     return ConfirmedDestination(
         formatted_address=address.get("formatted_address"),
         neighbourhood=address.get("neighbourhood"),
         latitude=address.get("latitude"),
         longitude=address.get("longitude"),
         precision_type=str(address.get("precision_type") or "unknown"),
+        landmarks=landmarks,
     )
 
 

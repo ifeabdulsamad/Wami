@@ -599,6 +599,10 @@ def test_the_rider_sees_the_confirmed_destination_next_to_the_original_words(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     repo = _repo()
+    repo.deliveries[DELIVERY_ID]["addresses"]["address_landmarks"] = [
+        {"landmark_name": "Big mosque"},
+        {"landmark_name": "Filling station"},
+    ]
     client = _client(monkeypatch, repo=repo)
     _assign(client)
 
@@ -610,6 +614,7 @@ def test_the_rider_sees_the_confirmed_destination_next_to_the_original_words(
     assert item["confirmed_destination"]["formatted_address"] == "Tanke, Ilorin, Kwara"
     assert item["confirmed_destination"]["neighbourhood"] == "Tanke"
     assert item["confirmed_destination"]["latitude"] == 8.4966
+    assert item["confirmed_destination"]["landmarks"] == ["Big mosque", "Filling station"]
     assert item["original_description"].startswith("my house dey behind")
 
 

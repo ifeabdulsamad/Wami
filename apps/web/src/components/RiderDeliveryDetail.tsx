@@ -141,7 +141,10 @@ export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
   const phone = delivery.customer.phone_number ?? null;
 
   return (
-    <RiderShell subtitle={STATUS_LABELS[delivery.status] ?? delivery.status}>
+    <RiderShell
+      maxWidthClass="max-w-lg"
+      subtitle={STATUS_LABELS[delivery.status] ?? delivery.status}
+    >
       <Link
         href="/rider/deliveries"
         className="inline-flex items-center gap-1 self-start font-label text-label-md text-emerald underline"
@@ -197,6 +200,23 @@ export function RiderDeliveryDetail({ deliveryId }: { deliveryId: string }) {
               {PRECISION_LABELS[destination.precision_type] ?? destination.precision_type}
             </p>
           </div>
+
+          {destination.landmarks && destination.landmarks.length > 0 ? (
+            <ul
+              aria-label="Confirmed landmarks"
+              className="divide-y divide-outline-variant border-t border-outline-variant pt-1"
+            >
+              {destination.landmarks.map((landmark, idx) => (
+                <li
+                  key={`${landmark}-${idx}`}
+                  className="flex items-center gap-2.5 py-2 font-body text-body-md text-deep-forest"
+                >
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-deep-forest" />
+                  <span>{landmark}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           {delivery.delivery_notes ? (
             <p className="border-t border-outline-variant pt-2.5 font-body text-body-sm text-on-surface">

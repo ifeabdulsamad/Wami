@@ -78,6 +78,7 @@ class ConfirmedDestination(BaseModel):
     latitude: float | None
     longitude: float | None
     precision_type: str
+    landmarks: list[str] = []
 
 
 class RiderDelivery(BaseModel):

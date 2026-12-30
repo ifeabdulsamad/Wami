@@ -214,17 +214,21 @@ export function RiderDeliveries() {
 
   return (
     <RiderShell subtitle={subtitle}>
-      <section className="flex flex-col gap-3 rounded-lg border-2 border-deep-forest bg-surface p-4 wami-card-shadow-sm">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="font-headline text-headline-sm text-deep-forest">
-              {rider?.full_name ?? "Your rider profile"}
-            </h1>
-            <p className="font-body text-body-sm text-muted-text">
-              {rider?.vehicle_type ?? "No vehicle on file"}
-              {rider?.vehicle_registration ? ` · ${rider.vehicle_registration}` : ""}
-            </p>
-          </div>
+      <section className="flex flex-col gap-4 rounded-lg border-2 border-deep-forest bg-surface p-5 wami-card-shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span className="font-label text-label-sm uppercase tracking-wider text-muted-text">
+            Rider Profile
+          </span>
+          <h1 className="font-headline text-headline-sm text-deep-forest">
+            {rider?.full_name ?? "Your rider profile"}
+          </h1>
+          <p className="font-body text-body-sm text-muted-text">
+            {rider?.vehicle_type ?? "No vehicle on file"}
+            {rider?.vehicle_registration ? ` · ${rider.vehicle_registration}` : ""}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <span
             className={`rounded-full px-3 py-1 font-label text-label-md ${
               availability === "available"
@@ -236,32 +240,47 @@ export function RiderDeliveries() {
           >
             {AVAILABILITY_LABELS[availability] ?? availability}
           </span>
-        </div>
 
-        {availability === "busy" ? (
-          <p className="font-body text-body-sm text-muted-text">
-            You are holding an active delivery. Availability resets once it closes.
-          </p>
-        ) : (
+          {availability !== "busy" ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void toggleAvailability()}
+              className="rounded border-2 border-deep-forest bg-surface px-4 py-2 font-label text-label-md text-deep-forest wami-btn-shadow-gold hover:bg-soft-sand disabled:opacity-50"
+            >
+              {availability === "offline" ? "Go available" : "Go offline"}
+            </button>
+          ) : null}
+
           <button
             type="button"
             disabled={busy}
-            onClick={() => void toggleAvailability()}
-            className="w-full rounded border-2 border-deep-forest bg-surface px-4 py-2 font-label text-label-md text-deep-forest wami-btn-shadow-gold hover:bg-soft-sand disabled:opacity-50"
+            onClick={() => void loadDeliveries()}
+            className="inline-flex items-center gap-1.5 rounded border-2 border-deep-forest bg-warm-ivory px-3 py-2 font-label text-label-md text-deep-forest hover:bg-soft-sand"
           >
-            {availability === "offline" ? "Go available" : "Go offline"}
+            <Icon name="refresh" className="text-label-lg" />
+            <span>Refresh</span>
           </button>
-        )}
-
-        {problem ? (
-          <p role="alert" className="font-body text-body-sm text-on-terracotta-soft">
-            {problem}
-          </p>
-        ) : null}
+        </div>
       </section>
 
+      {availability === "busy" ? (
+        <p className="font-body text-body-sm text-muted-text">
+          You are holding an active delivery. Availability resets once it closes.
+        </p>
+      ) : null}
+
+      {problem ? (
+        <p
+          role="alert"
+          className="rounded-lg border-2 border-deep-forest bg-terracotta-soft p-3 font-body text-body-sm text-on-terracotta-soft"
+        >
+          {problem}
+        </p>
+      ) : null}
+
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-headline text-headline-sm text-deep-forest">
             {tab === "active" ? "Assigned deliveries" : "Completed & failed"}
           </h2>
@@ -301,40 +320,42 @@ export function RiderDeliveries() {
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-4">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {visibleItems.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/rider/deliveries/${item.id}`}
-                  className="flex flex-col gap-3 rounded-lg border-2 border-deep-forest bg-surface p-4 wami-card-shadow-sm hover:bg-warm-ivory"
+                  className="flex h-full flex-col justify-between gap-3 rounded-lg border-2 border-deep-forest bg-surface p-4 wami-card-shadow-sm hover:bg-warm-ivory"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-mono-sm font-bold text-deep-forest">
-                      {item.reference}
-                    </span>
-                    <DeliveryStatusBadge status={item.status} />
-                  </div>
-                  <p className="font-title text-title-md text-deep-forest">
-                    {item.customer.full_name ?? "Customer"}
-                  </p>
-
-                  {item.confirmed_destination ? (
-                    <div className="rounded-md border-2 border-emerald bg-surface p-3">
-                      <span className="inline-flex items-center gap-1 font-label text-label-sm uppercase text-emerald">
-                        <Icon name="check" className="text-label-md" />
-                        <span>Confirmed destination</span>
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-mono-sm font-bold text-deep-forest">
+                        {item.reference}
                       </span>
-                      <p className="mt-1 font-body text-body-md text-deep-forest">
-                        {item.confirmed_destination.formatted_address ??
-                          item.confirmed_destination.neighbourhood ??
-                          `${item.confirmed_destination.latitude?.toFixed(5)}, ${item.confirmed_destination.longitude?.toFixed(5)}`}
-                      </p>
+                      <DeliveryStatusBadge status={item.status} />
                     </div>
-                  ) : (
-                    <div className="rounded-md border-2 border-dashed border-nigerian-gold bg-warm-ivory p-3 font-body text-body-sm text-on-gold-soft">
-                      Not confirmed yet. Contact the vendor before navigating.
-                    </div>
-                  )}
+                    <p className="font-title text-title-md text-deep-forest">
+                      {item.customer.full_name ?? "Customer"}
+                    </p>
+
+                    {item.confirmed_destination ? (
+                      <div className="rounded-md border-2 border-emerald bg-surface p-3">
+                        <span className="inline-flex items-center gap-1 font-label text-label-sm uppercase text-emerald">
+                          <Icon name="check" className="text-label-md" />
+                          <span>Confirmed destination</span>
+                        </span>
+                        <p className="mt-1 font-body text-body-md text-deep-forest">
+                          {item.confirmed_destination.formatted_address ??
+                            item.confirmed_destination.neighbourhood ??
+                            `${item.confirmed_destination.latitude?.toFixed(5)}, ${item.confirmed_destination.longitude?.toFixed(5)}`}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="rounded-md border-2 border-dashed border-nigerian-gold bg-warm-ivory p-3 font-body text-body-sm text-on-gold-soft">
+                        Not confirmed yet. Contact the vendor before navigating.
+                      </div>
+                    )}
+                  </div>
 
                   <div className="rounded-md border-2 border-dashed border-deep-forest bg-warm-ivory p-2.5">
                     <span className="block font-label text-label-sm uppercase text-muted-text">

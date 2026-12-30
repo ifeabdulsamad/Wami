@@ -200,7 +200,7 @@ async def get_current_actor(
         if profile is None:
             raise HTTPException(
                 status_code=403,
-                detail="This account has no Wami profile yet. Complete vendor registration.",
+                detail="This account has no Wami profile yet. Complete registration.",
             )
         if not profile.get("is_active", True):
             raise HTTPException(status_code=403, detail="This account is disabled")

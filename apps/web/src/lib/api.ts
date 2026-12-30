@@ -487,6 +487,7 @@ export type ConfirmedDestination = {
   latitude: number | null;
   longitude: number | null;
   precision_type: string;
+  landmarks?: string[];
 };
 
 /**
