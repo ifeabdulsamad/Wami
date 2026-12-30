@@ -81,3 +81,69 @@ class VendorCreateRequest(BaseModel):
             return None
         cleaned = value.strip()
         return cleaned or None
+
+
+class ProfilePublic(BaseModel):
+    """Editable profile fields returned from PATCH /api/v1/profiles/me."""
+
+    id: str
+    full_name: str
+    email: str | None = None
+    phone_number: str | None = None
+    role: str
+    preferred_language: str
+    is_active: bool = True
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Allowed self-service profile updates (never role or is_active)."""
+
+    full_name: str | None = Field(default=None, min_length=1, max_length=160)
+    phone_number: str | None = Field(default=None, max_length=40)
+    preferred_language: LanguageCode | None = None
+
+    @field_validator("full_name")
+    @classmethod
+    def _full_name_not_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("full_name cannot be blank")
+        return cleaned
+
+    @field_validator("phone_number")
+    @classmethod
+    def _phone_blank_becomes_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class VendorUpdateRequest(BaseModel):
+    """Allowed vendor business profile updates."""
+
+    business_name: str | None = Field(default=None, min_length=1, max_length=160)
+    business_phone: str | None = Field(default=None, max_length=40)
+    business_email: str | None = Field(default=None, max_length=200)
+    business_address: str | None = Field(default=None, max_length=300)
+    default_language: LanguageCode | None = None
+
+    @field_validator("business_name")
+    @classmethod
+    def _vendor_name_not_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("business_name cannot be blank")
+        return cleaned
+
+    @field_validator("business_phone", "business_email", "business_address")
+    @classmethod
+    def _optional_blank_becomes_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
