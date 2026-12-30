@@ -190,7 +190,15 @@ export type AuthMe = {
   preferred_language: string;
   is_active: boolean;
   identity_source: "access_token" | "development_bypass";
-  vendor: { id: string; business_name: string; default_language: string } | null;
+  vendor: {
+    id: string;
+    business_name: string;
+    business_phone?: string | null;
+    business_email?: string | null;
+    business_address?: string | null;
+    default_language: string;
+    is_active?: boolean;
+  } | null;
   rider: { id: string; availability_status: string } | null;
 };
 
@@ -744,6 +752,51 @@ export async function assignRiderToDelivery(
     if (!response.ok) return { ok: false, reason: await readError(response) };
     const body = await readJson<{ data: RiderAssignment }>(response);
     return { ok: true, assignment: body.data };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Update the authenticated user's profile fields (never role). */
+export async function updateMyProfile(input: {
+  full_name?: string | null;
+  phone_number?: string | null;
+  preferred_language?: string | null;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/profiles/me`, {
+      method: "PATCH",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    return { ok: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown network error";
+    return { ok: false, reason };
+  }
+}
+
+/** Update the authenticated vendor's business profile. */
+export async function updateMyVendor(input: {
+  business_name?: string;
+  business_phone?: string | null;
+  business_email?: string | null;
+  business_address?: string | null;
+  default_language?: string;
+}): Promise<{ ok: true; vendor: AuthMe["vendor"] } | { ok: false; reason: string }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/vendors/me`, {
+      method: "PATCH",
+      headers: await authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, reason: await readError(response) };
+    const body = await readJson<{ data: NonNullable<AuthMe["vendor"]> }>(response);
+    return { ok: true, vendor: body.data };
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown network error";
     return { ok: false, reason };

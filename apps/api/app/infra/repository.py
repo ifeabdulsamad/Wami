@@ -40,6 +40,16 @@ class Repository:
             "riders", {"profile_id": f"eq.{profile_id}", "select": "*"}
         )
 
+    async def update_profile(
+        self, profile_id: str, patch: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        return await self.client.update("profiles", {"id": f"eq.{profile_id}"}, patch)
+
+    async def update_vendor(
+        self, vendor_id: str, patch: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        return await self.client.update("vendors", {"id": f"eq.{vendor_id}"}, patch)
+
     async def create_profile(
         self,
         *,

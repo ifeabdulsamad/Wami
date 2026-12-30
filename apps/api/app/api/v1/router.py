@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     auth,
     deliveries,
     health,
+    profiles,
     public_verify,
     riders,
     vendors,
@@ -20,6 +21,7 @@ from app.api.v1.endpoints import (
 api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
+api_router.include_router(profiles.router)
 api_router.include_router(vendors.router)
 api_router.include_router(addresses.router)
 api_router.include_router(deliveries.router)
