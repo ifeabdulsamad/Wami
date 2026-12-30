@@ -156,3 +156,7 @@ class PostgrestClient:
             prefer="return=representation",
         )
         return result if isinstance(result, list) else []
+
+    async def rpc(self, function_name: str, args: dict[str, Any]) -> Any:
+        """Invoke a Postgres function exposed under /rest/v1/rpc/<function_name>."""
+        return await self._request("POST", f"rpc/{function_name}", body=args)

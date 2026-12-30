@@ -133,6 +133,32 @@ class Repository:
             row["delivery_notes"] = delivery_notes
         return await self.client.insert("deliveries", row)
 
+    async def create_delivery_bundle(
+        self,
+        *,
+        vendor_id: str,
+        customer_full_name: str,
+        customer_phone_number: str | None,
+        customer_preferred_language: str,
+        original_description: str,
+        order_reference: str | None = None,
+        delivery_notes: str | None = None,
+    ) -> dict[str, Any]:
+        """Atomically create customer, address, and delivery in one Postgres transaction."""
+        result = await self.client.rpc(
+            "create_delivery_bundle",
+            {
+                "p_vendor_id": vendor_id,
+                "p_customer_full_name": customer_full_name,
+                "p_customer_phone_number": customer_phone_number,
+                "p_customer_preferred_language": customer_preferred_language,
+                "p_original_description": original_description,
+                "p_order_reference": order_reference,
+                "p_delivery_notes": delivery_notes,
+            },
+        )
+        return result if isinstance(result, dict) else {}
+
     async def list_deliveries(
         self,
         *,
