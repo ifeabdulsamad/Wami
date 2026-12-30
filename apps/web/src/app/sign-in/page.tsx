@@ -56,6 +56,14 @@ export default function SignInPage() {
       return;
     }
     if (!me.ok && me.status === 403) {
+      const nextParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      if (nextParam === "/register/rider") {
+        router.push("/register/rider");
+        return;
+      }
       router.push("/register/business");
       return;
     }
